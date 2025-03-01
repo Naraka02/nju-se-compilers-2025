@@ -25,7 +25,7 @@ public class Main {
         }
 
         public void printLexerErrorInformation() {
-            System.err.println("Error type A at Line " + line + ": " + offendingSymbol);
+            System.err.println("Error type A at Line " + line + ": Mysterious character \"" + offendingSymbol + "\".");
         }
     }
 
