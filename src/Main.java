@@ -19,7 +19,7 @@ public class Main {
 
     List<? extends Token> tokens = sysYLexer.getAllTokens();
     for (Token token : tokens) {
-      System.out.println(token);
+        System.out.println(token.getText());
     }
   }
 }
