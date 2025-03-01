@@ -5,6 +5,6 @@ public class Main {
             System.exit(1);
         }
 
-        System.out.println(args);
+        System.out.println(args[0]);
     }
 }
