@@ -30,6 +30,11 @@ public class Main {
     }
 
     public static void printSysYTokenInformation(Token token) {
+        if (token.getType() == SysYLexer.WS ||
+            token.getType() == SysYLexer.LINE_COMMENT ||
+            token.getType() == SysYLexer.MULTILINE_COMMENT) {
+            return;
+        }
         String tokenName = tokenNames[token.getType() - 1];
         String tokenText = token.getText();
         int line = token.getLine();
