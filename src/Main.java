@@ -24,6 +24,7 @@ public class Main {
             Main.hasError = true;
             lines[errorCount] = line;
             offendingSymbols[errorCount] = msg.substring(msg.indexOf("'") + 1, msg.lastIndexOf("'"));
+            errorCount++;
         }
 
         public void printLexerErrorInformation() {
