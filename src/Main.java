@@ -10,6 +10,7 @@ public class Main {
         String filePath = args[0];
 
         FileInputStream fileInputStream = new FileInputStream(filePath);
+        int byteRead;
         while ((byteRead = fileInputStream.read()) != -1) {
             System.out.print((char) byteRead);
         }
