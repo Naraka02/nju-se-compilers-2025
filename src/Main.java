@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.util.List;
+import java.util.Queue;
 
 import org.antlr.v4.runtime.*;
 
@@ -15,17 +16,15 @@ public class Main {
     private static boolean hasError = false;
 
     public static class LexerErrorListener extends BaseErrorListener {
-        private int line = 1;
-        private String offendingSymbol = "";
+
 
         public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int charPositionInLine, String msg, RecognitionException e) {
             Main.hasError = true;
-            this.line = line;
-            this.offendingSymbol = msg.substring(msg.indexOf("'") + 1, msg.lastIndexOf("'"));
+            System.err.println(msg +  e);
         }
 
         public void printLexerErrorInformation() {
-            System.err.println("Error type A at Line " + line + ": Mysterious character \"" + offendingSymbol + "\".");
+
         }
     }
 
