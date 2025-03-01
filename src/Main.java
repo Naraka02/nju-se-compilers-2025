@@ -1,9 +1,7 @@
 import java.io.IOException;
 import java.util.List;
 
-import org.antlr.v4.runtime.CharStream;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.*;
 
 public class Main {
     private final static String[] tokenNames = {
@@ -13,6 +11,31 @@ public class Main {
             "R_BRACE", "L_BRACKT", "R_BRACKT", "COMMA", "SEMICOLON", "IDENT",
             "INTEGER_CONST", "WS", "LINE_COMMENT", "MULTILINE_COMMENT"
     };
+
+    private static boolean hasError = false;
+
+    public static class LexerErrorListener extends BaseErrorListener {
+        private int line = 1;
+        private String offendingSymbol = "";
+
+        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int charPositionInLine, String msg, RecognitionException e) {
+            Main.hasError = true;
+            this.line = line;
+            this.offendingSymbol = msg.substring(msg.indexOf("'") + 1, msg.lastIndexOf("'"));
+        }
+
+        public void printLexerErrorInformation() {
+            System.err.println("Error type A at Line " + line + ": " + offendingSymbol);
+        }
+    }
+
+    public static void printSysYTokenInformation(Token token) {
+        String tokenName = tokenNames[token.getType() - 1];
+        String tokenText = token.getText();
+        int line = token.getLine();
+        System.out.println(tokenName + " " + tokenText + " at Line " + line + ".");
+    }
+
 
     public static void main(String[] args) throws IOException {
         if (args.length < 1) {
@@ -27,23 +50,13 @@ public class Main {
         sysYLexer.addErrorListener(lexerErrorListener);
 
         List<? extends Token> tokens = sysYLexer.getAllTokens();
-        for (Token token : tokens) {
-            if (token.getType() == SysYLexer.WS ||
-                    token.getType() == SysYLexer.LINE_COMMENT ||
-                    token.getType() == SysYLexer.MULTILINE_COMMENT) {
-                continue;
+
+        if (hasError) {
+            lexerErrorListener.printLexerErrorInformation();
+        } else {
+            for (Token token : tokens) {
+                printSysYTokenInformation(token);
             }
-            String tokenName = tokenNames[token.getType() - 1];
-            String tokenText = token.getText();
-            if (token.getType() == SysYLexer.INTEGER_CONST) {
-                if (tokenText.startsWith("0x") || tokenText.startsWith("0X")) {
-                    tokenText = String.valueOf(Integer.parseInt(tokenText.substring(2), 10));
-                } else if (tokenText.length() > 1 && tokenText.startsWith("0")) {
-                    tokenText = String.valueOf(Integer.parseInt(tokenText, 10));
-                }
-            }
-            int line = token.getLine();
-            System.out.println(tokenName + " " + tokenText + " at Line " + line + ".");
         }
     }
 }
