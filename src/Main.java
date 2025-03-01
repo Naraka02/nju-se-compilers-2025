@@ -6,6 +6,14 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Token;
 
 public class Main {
+  private final static String[] tokenNames = {
+    "CONST", "INT", "VOID", "IF", "ELSE", "WHILE", "BREAK", "CONTINUE", "RETURN",
+    "PLUS", "MINUS", "MUL", "DIV", "MOD", "ASSIGN", "EQ", "NEQ", "LT",
+    "GT", "LE", "GE", "NOT", "AND", "OR", "L_PAREN", "R_PAREN", "L_BRACE",
+    "R_BRACE", "L_BRACKT", "R_BRACKT", "COMMA", "SEMICOLON", "IDENT",
+    "INTEGER_CONST", "WS", "LINE_COMMENT", "MULTILINE_COMMENT"
+  };
+
   public static void main(String[] args) throws IOException {
     if (args.length < 1) {
       System.err.println("input path is required");
@@ -19,7 +27,11 @@ public class Main {
 
     List<? extends Token> tokens = sysYLexer.getAllTokens();
     for (Token token : tokens) {
-        System.out.println(token.getType() + " " + token.getText());
+        String tokenName = tokenNames[token.getType() - 1];
+        String tokenText = token.getText();
+        int line = token.getLine();
+        int charPositionInLine = token.getCharPositionInLine();
+        System.out.println(tokenName + " " + tokenText + " at Line " + line + charPositionInLine + ".");
     }
   }
 }
