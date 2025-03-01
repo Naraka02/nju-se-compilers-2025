@@ -16,15 +16,20 @@ public class Main {
     private static boolean hasError = false;
 
     public static class LexerErrorListener extends BaseErrorListener {
-
+        private int[] lines = new int[1005];
+        private String[] offendingSymbols = new String[1005];
+        private int errorCount = 0;
 
         public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int charPositionInLine, String msg, RecognitionException e) {
             Main.hasError = true;
-            System.err.println(msg +  e);
+            lines[errorCount] = line;
+            offendingSymbols[errorCount] = msg.substring(msg.indexOf("'") + 1, msg.lastIndexOf("'"));
         }
 
         public void printLexerErrorInformation() {
-
+            for (int i = 0; i < errorCount; i++) {
+                System.out.println("Error type A at Line " + lines[i] + ": Mysterious character \"" + offendingSymbols[i] + "\".");
+            }
         }
     }
 
