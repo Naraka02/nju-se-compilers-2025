@@ -1,24 +1,12 @@
-import java.io.FileInputStream;
 import java.io.IOException;
+import org.antlr.v4.runtime.CharStream;
+import org.antlr.v4.runtime.CharStreams;
 
-public class Main {
-
-    public static void main(String[] args) {
-        if (args.length == 0) {
-            System.exit(1);
-        }
-
-        String filePath = args[0];
-
-        FileInputStream fileInputStream = null;
-        try{
-          fileInputStream = new FileInputStream(filePath);
-          int byteRead;
-          while ((byteRead = fileInputStream.read()) != -1) {
-            System.out.print((char) byteRead);
-          }
-        } catch (IOException e) {
-          e.printStackTrace();
-        }
-    }
+public static void main(String[] args) throws IOException {
+  if (args.length < 1) {
+    System.err.println("input path is required");
+  }
+  String source = args[0];
+  CharStream input = CharStreams.fromFileName(source);
+  SysYLexer sysYLexer = new SysYLexer(input);
 }
