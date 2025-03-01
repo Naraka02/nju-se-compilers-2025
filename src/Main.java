@@ -35,7 +35,13 @@ public class Main {
             }
             String tokenName = tokenNames[token.getType() - 1];
             String tokenText = token.getText();
-            
+            if (token.getType() == SysYLexer.INTEGER_CONST) {
+                if (tokenText.startsWith("0x") || tokenText.startsWith("0X")) {
+                    tokenText = String.valueOf(Integer.parseInt(tokenText.substring(2), 10));
+                } else if (tokenText.length() > 1 && tokenText.startsWith("0")) {
+                    tokenText = String.valueOf(Integer.parseInt(tokenText, 10));
+                }
+            }
             int line = token.getLine();
             System.out.println(tokenName + " " + tokenText + " at Line " + line + ".");
         }
