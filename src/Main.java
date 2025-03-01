@@ -1,3 +1,5 @@
+import java.io.FileInputStream;
+
 public class Main {
 
     public static void main(String[] args) {
@@ -5,6 +7,11 @@ public class Main {
             System.exit(1);
         }
 
-        System.out.println(args[0]);
+        String filePath = args[0];
+
+        FileInputStream fileInputStream = new FileInputStream(filePath);
+        while ((byteRead = fileInputStream.read()) != -1) {
+            System.out.print((char) byteRead);
+        }
     }
 }
