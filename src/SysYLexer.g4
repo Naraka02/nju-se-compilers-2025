@@ -69,7 +69,7 @@ IDENT
    ;
 
 INTEGER_CONST
-   : [1-9]+ | '0' | '0' [xX] [0-9a-fA-F]+
+   : [1-9]+ | '0' 
    ;
 
 WS
