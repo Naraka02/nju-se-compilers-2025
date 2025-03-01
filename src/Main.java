@@ -27,6 +27,9 @@ public class Main {
 
     List<? extends Token> tokens = sysYLexer.getAllTokens();
     for (Token token : tokens) {
+        if (token.getType() == SysYLexer.WS || token.getType() == SysYLexer.LINE_COMMENT || token.getType() == SysYLexer.MULTILINE_COMMENT) {
+            continue;
+        }
         String tokenName = tokenNames[token.getType() - 1];
         String tokenText = token.getText();
         int line = token.getLine();
