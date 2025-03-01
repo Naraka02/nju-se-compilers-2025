@@ -30,8 +30,7 @@ public class Main {
         String tokenName = tokenNames[token.getType() - 1];
         String tokenText = token.getText();
         int line = token.getLine();
-        int charPositionInLine = token.getCharPositionInLine();
-        System.out.println(tokenName + " " + tokenText + " at Line " + line + charPositionInLine + ".");
+        System.out.println(tokenName + " " + tokenText + " at Line " + line + ".");
     }
   }
 }
