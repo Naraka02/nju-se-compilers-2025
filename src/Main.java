@@ -168,7 +168,159 @@ public class Main {
             return ctx.getText();
         }
 
+        @Override
+        public String visitConstDecl(SysYParser.ConstDeclContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append("const ").append(visit(ctx.bType())).append(" ");
+            for (int i = 0; i < ctx.constDef().size(); i++) {
+                if (i > 0) {
+                    builder.append(", ");
+                }
+                builder.append(visit(ctx.constDef(i)));
+            }
+            builder.append(";");
+            return builder.toString();
+        }
 
+        @Override
+        public String visitConstDef(SysYParser.ConstDefContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(ctx.IDENT().getText());
+            for (SysYParser.ConstExpContext constExp : ctx.constExp()) {
+                builder.append("[").append(visit(constExp)).append("]");
+            }
+            builder.append(" = ").append(visit(ctx.constInitVal()));
+            return builder.toString();
+        }
+
+        @Override
+        public String visitConstInitVal(SysYParser.ConstInitValContext ctx) {
+            if (ctx.constExp() != null) {
+                return visit(ctx.constExp());
+            } else {
+                StringBuilder builder = new StringBuilder();
+                builder.append("{");
+                for (int i = 0; i < ctx.constInitVal().size(); i++) {
+                    if (i > 0) {
+                        builder.append(", ");
+                    }
+                    builder.append(visit(ctx.constInitVal(i)));
+                }
+                builder.append("}");
+                return builder.toString();
+            }
+        }
+
+        @Override
+        public String visitVarDecl(SysYParser.VarDeclContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(visit(ctx.bType())).append(" ");
+            for (int i = 0; i < ctx.varDef().size(); i++) {
+                if (i > 0) {
+                    builder.append(", ");
+                }
+                builder.append(visit(ctx.varDef(i)));
+            }
+            builder.append(";");
+            return builder.toString();
+        }
+
+        @Override
+        public String visitVarDef(SysYParser.VarDefContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(ctx.IDENT().getText());
+            for (SysYParser.ConstExpContext constExp : ctx.constExp()) {
+                builder.append("[").append(visit(constExp)).append("]");
+            }
+            if (ctx.initVal() != null) {
+                builder.append(" = ").append(visit(ctx.initVal()));
+            }
+            return builder.toString();
+        }
+
+        @Override
+        public String visitInitVal(SysYParser.InitValContext ctx) {
+            if (ctx.exp() != null) {
+                return visit(ctx.exp());
+            } else {
+                StringBuilder builder = new StringBuilder();
+                builder.append("{");
+                for (int i = 0; i < ctx.initVal().size(); i++) {
+                    if (i > 0) {
+                        builder.append(", ");
+                    }
+                    builder.append(visit(ctx.initVal(i)));
+                }
+                builder.append("}");
+                return builder.toString();
+            }
+        }
+
+        @Override
+        public String visitFuncFParams(SysYParser.FuncFParamsContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < ctx.funcFParam().size(); i++) {
+                if (i > 0) {
+                    builder.append(", ");
+                }
+                builder.append(visit(ctx.funcFParam(i)));
+            }
+            return builder.toString();
+        }
+
+        @Override
+        public String visitFuncFParam(SysYParser.FuncFParamContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(visit(ctx.bType())).append(" ").append(ctx.IDENT().getText());
+            if (ctx.L_BRACKT() != null) {
+                builder.append("[]");
+                for (SysYParser.ExpContext exp : ctx.exp()) {
+                    builder.append("[").append(visit(exp)).append("]");
+                }
+            }
+            return builder.toString();
+        }
+
+        @Override
+        public String visitFuncRParams(SysYParser.FuncRParamsContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < ctx.param().size(); i++) {
+                if (i > 0) {
+                    builder.append(", ");
+                }
+                builder.append(visit(ctx.param(i)));
+            }
+            return builder.toString();
+        }
+
+        @Override
+        public String visitCond(SysYParser.CondContext ctx) {
+            if (ctx.exp() != null) {
+                return visit(ctx.exp());
+            } else {
+                return visit(ctx.cond(0)) + " " + ctx.getChild(1).getText() + " " + visit(ctx.cond(1));
+            }
+        }
+
+        @Override
+        public String visitConstExp(SysYParser.ConstExpContext ctx) {
+            return visit(ctx.exp());
+        }
+
+        @Override
+        public String visitBType(SysYParser.BTypeContext ctx) {
+            return ctx.getText();
+        }
+
+        @Override
+        public String visitFuncType(SysYParser.FuncTypeContext ctx) {
+            return ctx.getText();
+        }
+
+        @Override
+        public String visitParam(SysYParser.ParamContext ctx) {
+            return visit(ctx.exp());
+        }
     }
 
 
