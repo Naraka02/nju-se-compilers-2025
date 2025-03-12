@@ -64,7 +64,7 @@ funcFParam
     ;
 
 block
-    : L_BRACE blockItem+ R_BRACE
+    : L_BRACE blockItem* R_BRACE
     ;
 
 blockItem
