@@ -91,7 +91,7 @@ public class Main {
             builder.append("{\n");
             indentLevel++;
             for (SysYParser.BlockItemContext item : ctx.blockItem()) {
-                builder.append(indent()).append(visit(item)).append("\n");
+                builder.append(indent()).append(visit(item));
             }
             indentLevel--;
             builder.append(indent()).append("}");
@@ -101,7 +101,7 @@ public class Main {
         @Override
         public String visitStmt(SysYParser.StmtContext ctx) {
             if (ctx.ASSIGN() != null) {
-                return visit(ctx.lVal()) + " = " + visit(ctx.exp()) + ";\n";
+                return visit(ctx.lVal()) + " = " + visit(ctx.exp()) + ";";
             } else if (ctx.IF() != null) {
                 return formatIfStatement(ctx);
             } else if (ctx.WHILE() != null) {
