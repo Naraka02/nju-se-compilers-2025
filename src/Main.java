@@ -107,6 +107,7 @@ public class Main {
             } else if (ctx.WHILE() != null) {
                 return formatWhileStatement(ctx);
             } else if (ctx.RETURN() != null) {
+                System.out.println(ctx.RETURN());
                 return "return " + (ctx.exp() != null ? visit(ctx.exp()) : "") + ";";
             } else if (ctx.BREAK() != null) {
                 return "break;";
