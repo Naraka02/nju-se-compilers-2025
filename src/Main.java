@@ -81,7 +81,7 @@ public class Main {
             if (ctx.funcFParams() != null) {
                 builder.append(visit(ctx.funcFParams()));
             }
-            builder.append(") ").append(visit(ctx.block())).append("\n\n");
+            builder.append(") ").append(visit(ctx.block())).append("\n");
             return builder.toString();
         }
 
