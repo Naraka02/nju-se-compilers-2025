@@ -68,7 +68,9 @@ public class Main {
         public String visitCompUnit(SysYParser.CompUnitContext ctx) {
             StringBuilder builder = new StringBuilder();
             for (ParseTree child : ctx.children) {
-                System.out.println(child.getText());
+                if (child.getText().equals("<EOF>")){
+                    continue;
+                }
                 builder.append(visit(child));
             }
             return builder.substring(0, builder.length() - 4);
