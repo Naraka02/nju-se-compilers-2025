@@ -61,7 +61,7 @@ public class Main {
 
         @Override
         public String visitProgram(SysYParser.ProgramContext ctx) {
-            return visit(ctx.compUnit()) + "\n";
+            return visit(ctx.compUnit());
         }
 
         @Override
