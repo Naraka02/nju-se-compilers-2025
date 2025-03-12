@@ -17,7 +17,7 @@ decl
     ;
 
 constDecl
-    : CONST bType constDef (COMMA constDef)* SEMICOLON
+    : CONST
     ;
 
 bType
