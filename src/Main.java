@@ -70,7 +70,7 @@ public class Main {
             for (ParseTree child : ctx.children) {
                 builder.append(visit(child));
             }
-            return builder.toString();
+            return builder.toString().substring(0, builder.length() - 2);
         }
 
         @Override
