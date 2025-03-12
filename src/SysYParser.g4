@@ -17,7 +17,7 @@ decl
     ;
 
 constDecl
-    : CONST
+    : CONST bType constDef (COMMA constDef)* SEMICOLON
     ;
 
 bType
@@ -25,7 +25,7 @@ bType
     ;
 
 constDef
-    : IDENT (L_BRACKT constExp R_BRACKT)* EQ constInitVal
+    : IDENT
     ;
 
 constInitVal
