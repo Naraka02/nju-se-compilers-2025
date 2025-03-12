@@ -91,10 +91,10 @@ public class Main {
             builder.append("{\n");
             indentLevel++;
             for (SysYParser.BlockItemContext item : ctx.blockItem()) {
-                builder.append(indent()).append(visit(item)).append("\n");
+                builder.append(indent()).append(visit(item));
             }
             indentLevel--;
-            builder.append(indent()).append("}");
+            builder.append("\n").append(indent()).append("}");
             return builder.toString();
         }
 
