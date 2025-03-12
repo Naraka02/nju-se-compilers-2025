@@ -107,7 +107,7 @@ public class Main {
             } else if (ctx.WHILE() != null) {
                 return formatWhileStatement(ctx);
             } else if (ctx.RETURN() != null) {
-                return "\nreturn " + (ctx.exp() != null ? visit(ctx.exp()) : "") + ";";
+                return "return " + (ctx.exp() != null ? visit(ctx.exp()) : "") + ";";
             } else if (ctx.BREAK() != null) {
                 return "break;";
             } else if (ctx.CONTINUE() != null) {
