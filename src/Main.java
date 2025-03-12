@@ -115,7 +115,7 @@ public class Main {
             } else if (ctx.exp() != null) {
                 return visit(ctx.exp()) + ";";
             } else {
-                return "a;";
+                return visit(ctx.block());
             }
         }
 
