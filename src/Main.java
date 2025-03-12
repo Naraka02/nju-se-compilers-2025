@@ -113,7 +113,7 @@ public class Main {
             } else if (ctx.CONTINUE() != null) {
                 return "continue;";
             } else if (ctx.exp() != null) {
-                return visit(ctx.exp()) + ";";
+                return visit(ctx.exp()) + ";\n";
             } else if (ctx.block() != null){
                 return visit(ctx.block());
             } else {
