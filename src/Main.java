@@ -1,9 +1,7 @@
 import java.io.IOException;
-import java.util.Arrays;
 
 import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.tree.ParseTree;
-import org.antlr.v4.runtime.tree.RuleNode;
 
 public class Main {
     private final static String[] tokenNames = {
@@ -54,13 +52,127 @@ public class Main {
         }
     }
 
-    public static class Visitor extends SysYParserBaseVisitor<Void> {
-        @Override
-        public Void visitChildren(RuleNode node) {
-            if (node.getRuleContext().getChildCount() == 1)
-            System.err.println(node.getRuleContext().getText());
-            return super.visitChildren(node);
+    public static class Visitor extends SysYParserBaseVisitor<String> {
+        private int indentLevel = 0;
+
+        private String ident() {
+            return "    ".repeat(indentLevel);
         }
+
+        @Override
+        public String visitProgram(SysYParser.ProgramContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            for (SysYParser.CompUnitContext compUnit : ctx.compUnit()) {
+                builder.append(visit(compUnit)).append("\n");
+            }
+            return builder.toString();
+        }
+
+        @Override
+        public String visitCompUnit(SysYParser.CompUnitContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            for (ParseTree child : ctx.children) {
+                builder.append(visit(child));
+            }
+            return builder.toString();
+        }
+
+        @Override
+        public String visitFuncDef(SysYParser.FuncDefContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(visit(ctx.funcType())).append(" ")
+                    .append(ctx.IDENT().getText()).append("(");
+            if (ctx.funcFParams() != null) {
+                builder.append(visit(ctx.funcFParams()));
+            }
+            builder.append(") ").append(visit(ctx.block())).append("\n");
+            return builder.toString();
+        }
+
+        @Override
+        public String visitBlock(SysYParser.BlockContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append("{\n");
+            indentLevel++;
+            for (SysYParser.BlockItemContext item : ctx.blockItem()) {
+                builder.append(indent()).append(visit(item)).append("\n");
+            }
+            indentLevel--;
+            builder.append(indent()).append("}");
+            return builder.toString();
+        }
+
+        @Override
+        public String visitStmt(SysYParser.StmtContext ctx) {
+            if (ctx.ASSIGN() != null) {
+                return visit(ctx.lVal()) + " = " + visit(ctx.exp()) + ";";
+            } else if (ctx.IF() != null) {
+                return formatIfStatement(ctx);
+            } else if (ctx.WHILE() != null) {
+                return formatWhileStatement(ctx);
+            } else if (ctx.RETURN() != null) {
+                return "return " + (ctx.exp() != null ? visit(ctx.exp()) : "") + ";";
+            } else if (ctx.BREAK() != null) {
+                return "break;";
+            } else if (ctx.CONTINUE() != null) {
+                return "continue;";
+            } else if (ctx.exp() != null) {
+                return visit(ctx.exp()) + ";";
+            } else {
+                return ";";
+            }
+        }
+
+        private String formatIfStatement(SysYParser.StmtContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append("if (").append(visit(ctx.cond())).append(") ")
+                    .append(visit(ctx.stmt(0)));
+            if (ctx.ELSE() != null) {
+                builder.append(" else ").append(visit(ctx.stmt(1)));
+            }
+            return builder.toString();
+        }
+
+        private String formatWhileStatement(SysYParser.StmtContext ctx) {
+            return "while (" + visit(ctx.cond()) + ") " + visit(ctx.stmt(0));
+        }
+
+        @Override
+        public String visitExp(SysYParser.ExpContext ctx) {
+            if (ctx.lVal() != null) {
+                return visit(ctx.lVal());
+            } else if (ctx.number() != null) {
+                return visit(ctx.number());
+            } else if (ctx.unaryOp() != null) {
+                return visit(ctx.unaryOp()) + visit(ctx.exp(0));
+            } else if (ctx.getChildCount() == 3) {
+                return visit(ctx.exp(0)) + " " + ctx.getChild(1).getText() + " " + visit(ctx.exp(1));
+            } else {
+                return ctx.getText();
+            }
+        }
+
+        @Override
+        public String visitLVal(SysYParser.LValContext ctx) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(ctx.IDENT().getText());
+            for (SysYParser.ExpContext exp : ctx.exp()) {
+                builder.append("[").append(visit(exp)).append("]");
+            }
+            return builder.toString();
+        }
+
+        @Override
+        public String visitNumber(SysYParser.NumberContext ctx) {
+            return ctx.INTEGER_CONST().getText();
+        }
+
+        @Override
+        public String visitUnaryOp(SysYParser.UnaryOpContext ctx) {
+            return ctx.getText();
+        }
+
+
     }
 
     public static void printSysYTokenInformation(Token token) {
