@@ -87,16 +87,6 @@ public class Main {
         sysYLexer.removeErrorListeners();
         sysYLexer.addErrorListener(lexerErrorListener);
 
-        List<? extends Token> tokens = sysYLexer.getAllTokens();
-
-        if (lexerErrorListener.hasError) {
-            lexerErrorListener.printLexerErrorInformation();
-        } else {
-            for (Token token : tokens) {
-                printSysYTokenInformation(token);
-            }
-        }
-
         SysYParser sysYParser = new SysYParser(new CommonTokenStream(sysYLexer));
         ParserErrorListener parserErrorListener = new ParserErrorListener();
         sysYParser.removeErrorListeners();
