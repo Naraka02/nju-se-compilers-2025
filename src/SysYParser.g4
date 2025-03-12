@@ -38,8 +38,7 @@ varDecl
     ;
 
 varDef
-    : IDENT (L_BRACKT constExp R_BRACKT)*
-    | IDENT (L_BRACKT constExp R_BRACKT)* EQ initVal
+    : IDENT (L_BRACKT constExp R_BRACKT)* (EQ initVal)?
     ;
 
 initVal
