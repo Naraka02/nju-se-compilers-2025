@@ -57,8 +57,8 @@ public class Main {
     public static class Visitor extends SysYParserBaseVisitor<Void> {
         @Override
         public Void visitChildren(RuleNode node) {
-
-            System.err.println(node.getRuleContext().getChild(0).getText());
+            if (node.getRuleContext().getChildCount() == 1)
+            System.err.println(node.getRuleContext().getText());
             return super.visitChildren(node);
         }
     }
