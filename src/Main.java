@@ -107,7 +107,7 @@ public class Main {
             } else if (ctx.WHILE() != null) {
                 return formatWhileStatement(ctx);
             } else if (ctx.RETURN() != null) {
-                System.out.println(ctx.RETURN());
+
                 return "return " + (ctx.exp() != null ? visit(ctx.exp()) : "") + ";";
             } else if (ctx.BREAK() != null) {
                 return "break;";
@@ -122,7 +122,7 @@ public class Main {
 
         private String formatIfStatement(SysYParser.StmtContext ctx) {
             StringBuilder builder = new StringBuilder();
-            builder.append("if (").append(visit(ctx.cond())).append(") ")
+            builder.append("if (").append(visit(ctx.cond())).append(") \n")
                     .append(visit(ctx.stmt(0)));
             if (ctx.ELSE() != null) {
                 builder.append("\n").append(indent()).append("else ").append(visit(ctx.stmt(1)));
