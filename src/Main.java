@@ -343,7 +343,7 @@ public class Main {
 
         ParseTree tree = sysYParser.program();
         Visitor visitor = new Visitor();
-        String formattedCode = visitor.visit(tree);
+        String formattedCode = visitor.visit(tree).trim();
 
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
