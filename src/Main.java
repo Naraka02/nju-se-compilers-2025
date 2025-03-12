@@ -128,7 +128,7 @@ public class Main {
                 builder.append(visit(ctx.stmt(0)));
             } else {
                 indentLevel++;
-                builder.append("\n").append(visit(ctx.stmt(0)));
+                builder.append("\n").append(indent()).append(visit(ctx.stmt(0)));
                 indentLevel--;
             }
             if (ctx.ELSE() != null) {
