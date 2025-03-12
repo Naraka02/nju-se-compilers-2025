@@ -132,7 +132,7 @@ public class Main {
                 indentLevel--;
             }
             if (ctx.ELSE() != null) {
-                builder.append("\n").append(indent()).append("else ");
+                builder.append(indent()).append("else ");
                 if (ctx.stmt(1).block() != null || ctx.stmt(1).IF() != null) {
                     builder.append(visit(ctx.stmt(1)));
                 } else {
