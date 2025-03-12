@@ -13,8 +13,6 @@ public class Main {
             "INTEGER_CONST", "WS", "LINE_COMMENT", "MULTILINE_COMMENT"
     };
 
-
-
     public static class LexerErrorListener extends BaseErrorListener {
         private final int[] lines = new int[1005];
         private final String[] offendingSymbols = new String[1005];
