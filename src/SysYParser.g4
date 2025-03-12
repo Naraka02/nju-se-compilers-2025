@@ -8,7 +8,7 @@ program
     : compUnit
     ;
 compUnit
-    : (funcDef | decl)+ EOF
+    : (funcDef | decl)+
     ;
 
 decl
