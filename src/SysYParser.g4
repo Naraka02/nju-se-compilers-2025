@@ -25,7 +25,7 @@ bType
     ;
 
 constDef
-    : IDENT (L_BRACKT constExp R_BRACKT)* EQ constInitVal
+    : IDENT (L_BRACKT constExp R_BRACKT)* ASSIGN constInitVal
     ;
 
 constInitVal
