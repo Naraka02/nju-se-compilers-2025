@@ -58,7 +58,7 @@ public class Main {
         @Override
         public Void visitChildren(RuleNode node) {
 
-            System.err.println(node.getRuleContext().getChildCount());
+            System.err.println(node.getRuleContext().getChild(0).getText());
             return super.visitChildren(node);
         }
     }
