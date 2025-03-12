@@ -17,7 +17,7 @@ decl
     ;
 
 constDecl
-    : CONST bType constDef (COMMA constDef)+ SEMICOLON
+    : CONST bType constDef (COMMA constDef)* SEMICOLON
     ;
 
 bType
@@ -25,26 +25,26 @@ bType
     ;
 
 constDef
-    : IDENT (L_BRACKT constExp R_BRACKT)+ EQ constInitVal
+    : IDENT (L_BRACKT constExp R_BRACKT)* EQ constInitVal
     ;
 
 constInitVal
     : constExp
-    | L_BRACE (constInitVal (COMMA constInitVal)+)? R_BRACE
+    | L_BRACE (constInitVal (COMMA constInitVal)*)? R_BRACE
     ;
 
 varDecl
-    : bType varDef (COMMA varDef)+ SEMICOLON
+    : bType varDef (COMMA varDef)* SEMICOLON
     ;
 
 varDef
-    : IDENT (L_BRACKT constExp R_BRACKT)+
-    | IDENT (L_BRACKT constExp R_BRACKT)+ EQ initVal
+    : IDENT (L_BRACKT constExp R_BRACKT)*
+    | IDENT (L_BRACKT constExp R_BRACKT)* EQ initVal
     ;
 
 initVal
     : exp
-    | L_BRACE (initVal (COMMA initVal)+)? R_BRACE
+    | L_BRACE (initVal (COMMA initVal)*)? R_BRACE
     ;
 
 funcDef
@@ -61,7 +61,7 @@ funcFParams
     ;
 
 funcFParam
-    : bType IDENT (L_BRACKT R_BRACKT (L_BRACKT exp R_BRACKT)+)?
+    : bType IDENT (L_BRACKT R_BRACKT (L_BRACKT exp R_BRACKT)*)?
     ;
 
 block
@@ -77,7 +77,7 @@ stmt
     : lVal EQ exp SEMICOLON
     | exp? SEMICOLON
     | block
-    | IF L_PAREN cond R_PAREN stmt (ELSE stmt)?
+    | IF L_PAREN cond R_PAREN stmt (ELSE stmt)*
     | WHILE L_PAREN cond R_PAREN stmt
     | BREAK SEMICOLON
     | CONTINUE SEMICOLON
