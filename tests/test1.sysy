@@ -1,4 +1,1 @@
-int main(){
-    int a[];
-    return a][;
-}
+const int kMax=1000;
