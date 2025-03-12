@@ -191,13 +191,12 @@ public class Main {
 
         ParseTree tree = sysYParser.program();
         Visitor visitor = new Visitor();
-        visitor.visit(tree);
+        String formattedCode = visitor.visit(tree);
 
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
         } else {
-            String[] ruleNames = sysYParser.getRuleNames();
-
+            System.out.println(formattedCode);
         }
     }
 }
