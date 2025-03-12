@@ -114,8 +114,10 @@ public class Main {
                 return "continue;";
             } else if (ctx.exp() != null) {
                 return visit(ctx.exp()) + ";";
-            } else {
+            } else if (ctx.block() != null){
                 return visit(ctx.block());
+            } else {
+                return ";";
             }
         }
 
