@@ -372,6 +372,9 @@ public class Main {
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
         } else {
+            if (formattedCode.startsWith("\n")) {
+                formattedCode = formattedCode.substring(1);
+            }
             System.out.println(formattedCode);
         }
     }
