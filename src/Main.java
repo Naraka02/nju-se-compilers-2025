@@ -76,12 +76,12 @@ public class Main {
         @Override
         public String visitFuncDef(SysYParser.FuncDefContext ctx) {
             StringBuilder builder = new StringBuilder();
-            builder.append(visit(ctx.funcType())).append(" ")
+            builder.append("\n").append(visit(ctx.funcType())).append(" ")
                     .append(ctx.IDENT().getText()).append("(");
             if (ctx.funcFParams() != null) {
                 builder.append(visit(ctx.funcFParams()));
             }
-            builder.append(") ").append(visit(ctx.block())).append("\n");
+            builder.append(") ").append(visit(ctx.block())).append("\n\n");
             return builder.toString();
         }
 
