@@ -124,7 +124,7 @@ public class Main {
             builder.append("if (").append(visit(ctx.cond())).append(") ")
                     .append(visit(ctx.stmt(0)));
             if (ctx.ELSE() != null) {
-                builder.append("\nelse ").append(visit(ctx.stmt(1)));
+                builder.append(indent()).append("else ").append(visit(ctx.stmt(1)));
             }
             return builder.toString();
         }
