@@ -1,9 +1,9 @@
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.List;
 
 import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.tree.ParseTree;
+import org.antlr.v4.runtime.tree.RuleNode;
 
 public class Main {
     private final static String[] tokenNames = {
@@ -54,6 +54,14 @@ public class Main {
         }
     }
 
+    public static class Visitor extends SysYParserBaseVisitor<Void> {
+        @Override
+        public Void visitChildren(RuleNode node) {
+            System.err.println("@");
+            return super.visitChildren(node);
+        }
+    }
+
     public static void printSysYTokenInformation(Token token) {
         if (token.getType() == SysYLexer.WS ||
             token.getType() == SysYLexer.LINE_COMMENT ||
@@ -92,7 +100,7 @@ public class Main {
         sysYParser.addErrorListener(parserErrorListener);
 
         ParseTree tree = sysYParser.program();
-        SysYParserBaseVisitor visitor = new SysYParserBaseVisitor();
+        Visitor visitor = new Visitor();
         visitor.visit(tree);
 
         if (parserErrorListener.hasError) {
