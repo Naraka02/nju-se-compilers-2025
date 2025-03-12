@@ -56,7 +56,7 @@ funcType
     ;
 
 funcFParams
-    : funcFParam (COMMA funcFParam)+
+    : funcFParam (COMMA funcFParam)*
     ;
 
 funcFParam
