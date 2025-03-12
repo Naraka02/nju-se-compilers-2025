@@ -94,7 +94,7 @@ public class Main {
                 builder.append(indent()).append(visit(item)).append("\n");
             }
             indentLevel--;
-            builder.append(indent()).append("}\n");
+            builder.append(indent()).append("}");
             return builder.toString();
         }
 
