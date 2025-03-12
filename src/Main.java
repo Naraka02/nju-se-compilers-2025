@@ -101,7 +101,7 @@ public class Main {
         @Override
         public String visitStmt(SysYParser.StmtContext ctx) {
             if (ctx.ASSIGN() != null) {
-                return visit(ctx.lVal()) + " = " + visit(ctx.exp()) + ";";
+                return visit(ctx.lVal()) + " = " + visit(ctx.exp()) + ";\n";
             } else if (ctx.IF() != null) {
                 return formatIfStatement(ctx);
             } else if (ctx.WHILE() != null) {
