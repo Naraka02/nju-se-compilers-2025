@@ -297,7 +297,6 @@ public class Main {
             StringBuilder builder = new StringBuilder();
             builder.append(visit(ctx.bType())).append(" ").append(ctx.IDENT().getText());
             if (ctx.L_BRACKT() != null) {
-                builder.append("[]");
                 for (SysYParser.ExpContext exp : ctx.exp()) {
                     builder.append("[").append(visit(exp)).append("]");
                 }
