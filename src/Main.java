@@ -178,7 +178,7 @@ public class Main {
                 }
                 builder.append(visit(ctx.constDef(i)));
             }
-            builder.append(";");
+            builder.append(";\n");
             return builder.toString();
         }
 
