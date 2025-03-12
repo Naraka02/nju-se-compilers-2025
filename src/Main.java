@@ -145,7 +145,16 @@ public class Main {
         }
 
         private String formatWhileStatement(SysYParser.StmtContext ctx) {
-            return "while (" + visit(ctx.cond()) + ") " + visit(ctx.stmt(0));
+            StringBuilder builder = new StringBuilder();
+            builder.append("while (").append(visit(ctx.cond())).append(") ");
+            if (ctx.stmt(0).block() != null) {
+                builder.append(visit(ctx.stmt(0)));
+            } else {
+                indentLevel++;
+                builder.append("\n").append(indent()).append(visit(ctx.stmt(0)));
+                indentLevel--;
+            }
+            return builder.toString();
         }
 
         @Override
