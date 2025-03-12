@@ -73,7 +73,7 @@ public class Main {
                 }
                 builder.append(visit(child));
             }
-            return builder.substring(0, builder.length() - 4);
+            return builder.toString();
         }
 
         @Override
