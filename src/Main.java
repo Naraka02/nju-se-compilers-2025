@@ -189,7 +189,7 @@ public class Main {
             for (SysYParser.ConstExpContext constExp : ctx.constExp()) {
                 builder.append("[").append(visit(constExp)).append("]");
             }
-            builder.append(" = ").append(visit(ctx.constInitVal()));
+            builder.append(" = ").append(visit(ctx.constInitVal())).append("\n");
             return builder.toString();
         }
 
