@@ -12,15 +12,16 @@ public class Main {
             "INTEGER_CONST", "WS", "LINE_COMMENT", "MULTILINE_COMMENT"
     };
 
-    private static boolean hasError = false;
+
 
     public static class LexerErrorListener extends BaseErrorListener {
-        private int[] lines = new int[1005];
-        private String[] offendingSymbols = new String[1005];
+        private final int[] lines = new int[1005];
+        private final String[] offendingSymbols = new String[1005];
         private int errorCount = 0;
+        public boolean hasError = false;
 
         public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int charPositionInLine, String msg, RecognitionException e) {
-            Main.hasError = true;
+            hasError = true;
             lines[errorCount] = line;
             offendingSymbols[errorCount] = msg.substring(msg.indexOf("'") + 1, msg.lastIndexOf("'"));
             errorCount++;
@@ -29,6 +30,26 @@ public class Main {
         public void printLexerErrorInformation() {
             for (int i = 0; i < errorCount; i++) {
                 System.err.println("Error type A at Line " + lines[i] + ": Mysterious character \"" + offendingSymbols[i] + "\".");
+            }
+        }
+    }
+
+    public static class ParserErrorListener extends BaseErrorListener {
+        private final int[] lines = new int[1005];
+        private final String[] errorMsg = new String[1005];
+        private int errorCount = 0;
+        public boolean hasError = false;
+
+        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int charPositionInLine, String msg, RecognitionException e) {
+            hasError = true;
+            lines[errorCount] = line;
+            errorMsg[errorCount] = msg;
+            errorCount++;
+        }
+
+        public void printParserErrorInformation() {
+            for (int i = 0; i < errorCount; i++) {
+                System.err.println("Error type B at Line " + lines[i] + ": " + errorMsg[i] + ".");
             }
         }
     }
@@ -67,12 +88,23 @@ public class Main {
 
         List<? extends Token> tokens = sysYLexer.getAllTokens();
 
-        if (hasError) {
+        if (lexerErrorListener.hasError) {
             lexerErrorListener.printLexerErrorInformation();
         } else {
             for (Token token : tokens) {
                 printSysYTokenInformation(token);
             }
+        }
+
+        SysYParser sysYParser = new SysYParser(new CommonTokenStream(sysYLexer));
+        ParserErrorListener parserErrorListener = new ParserErrorListener();
+        sysYParser.removeErrorListeners();
+        sysYParser.addErrorListener(parserErrorListener);
+
+        if (parserErrorListener.hasError) {
+            parserErrorListener.printParserErrorInformation();
+        } else {
+            System.out.println("ok");
         }
     }
 }
