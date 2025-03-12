@@ -296,7 +296,7 @@ public class Main {
         public String visitFuncFParam(SysYParser.FuncFParamContext ctx) {
             StringBuilder builder = new StringBuilder();
             builder.append(visit(ctx.bType())).append(" ").append(ctx.IDENT().getText());
-            if (ctx.R_BRACKT() != null) {
+            if (ctx.L_BRACKT(0) != null) {
                 builder.append("[]");
                 for (SysYParser.ExpContext exp : ctx.exp()) {
                     builder.append("[").append(visit(exp)).append("]");
