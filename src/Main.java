@@ -122,7 +122,7 @@ public class Main {
 
         private String formatIfStatement(SysYParser.StmtContext ctx) {
             StringBuilder builder = new StringBuilder();
-            builder.append("if (").append(visit(ctx.cond())).append(") \n")
+            builder.append("if (").append(visit(ctx.cond())).append(") ")
                     .append(visit(ctx.stmt(0)));
             if (ctx.ELSE() != null) {
                 builder.append("\n").append(indent()).append("else ").append(visit(ctx.stmt(1)));
