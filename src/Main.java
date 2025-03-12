@@ -221,7 +221,7 @@ public class Main {
                 }
                 builder.append(visit(ctx.varDef(i)));
             }
-            builder.append(";");
+            builder.append(";\n");
             return builder.toString();
         }
 
