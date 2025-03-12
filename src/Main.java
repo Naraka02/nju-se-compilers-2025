@@ -186,9 +186,7 @@ public class Main {
         public String visitConstDef(SysYParser.ConstDefContext ctx) {
             StringBuilder builder = new StringBuilder();
             builder.append(ctx.IDENT().getText());
-            for (SysYParser.ConstExpContext constExp : ctx.constExp()) {
-                builder.append("[").append(visit(constExp)).append("]");
-            }
+
             builder.append(" = ").append(visit(ctx.constInitVal()));
             return builder.toString();
         }
