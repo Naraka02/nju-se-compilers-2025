@@ -123,9 +123,9 @@ public class Main {
 
         private String formatIfStatement(SysYParser.StmtContext ctx) {
             StringBuilder builder = new StringBuilder();
-            builder.append("if (").append(visit(ctx.cond())).append(") ");
+            builder.append("if (").append(visit(ctx.cond())).append(")");
             if (ctx.stmt(0).block() != null) {
-                builder.append(visit(ctx.stmt(0)));
+                builder.append(" ").append(visit(ctx.stmt(0)));
             } else {
                 indentLevel++;
                 builder.append("\n").append(indent()).append(visit(ctx.stmt(0)));
