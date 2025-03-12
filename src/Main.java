@@ -71,7 +71,7 @@ public class Main {
             }
         }
         int line = token.getLine();
-        System.err.println(tokenName + " " + tokenText + " at Line " + line + ".");
+        System.out.println(tokenName + " " + tokenText + " at Line " + line + ".");
     }
 
 
