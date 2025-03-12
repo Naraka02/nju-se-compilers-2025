@@ -107,9 +107,7 @@ public class Main {
             parserErrorListener.printParserErrorInformation();
         } else {
             String[] ruleNames = sysYParser.getRuleNames();
-            for (String ruleName : ruleNames) {
-                System.out.println(ruleName);
-            }
+
         }
     }
 }
