@@ -61,9 +61,7 @@ public class Main {
 
         @Override
         public String visitProgram(SysYParser.ProgramContext ctx) {
-            StringBuilder builder = new StringBuilder();
-            builder.append(visit(ctx.compUnit())).append("\n");
-            return builder.toString();
+            return visit(ctx.compUnit()) + "\n";
         }
 
         @Override
