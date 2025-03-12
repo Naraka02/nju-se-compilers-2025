@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 import org.antlr.v4.runtime.*;
@@ -97,7 +98,7 @@ public class Main {
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
         } else {
-            System.out.println("ok");
+            System.out.println(Arrays.toString(sysYParser.getRuleNames()));
         }
     }
 }
