@@ -38,7 +38,7 @@ varDecl
     ;
 
 varDef
-    : IDENT (L_BRACKT constExp R_BRACKT)* (EQ initVal)?
+    : IDENT (L_BRACKT constExp R_BRACKT)* (ASSIGN initVal)?
     ;
 
 initVal
@@ -73,7 +73,7 @@ blockItem
     ;
 
 stmt
-    : lVal EQ exp SEMICOLON
+    : lVal ASSIGN exp SEMICOLON
     | exp? SEMICOLON
     | block
     | IF L_PAREN cond R_PAREN stmt (ELSE stmt)*
