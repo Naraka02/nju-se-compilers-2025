@@ -109,9 +109,9 @@ public class Main {
             } else if (ctx.RETURN() != null) {
                 return "return" + (ctx.exp() != null ? " " + visit(ctx.exp()) : "") + ";\n";
             } else if (ctx.BREAK() != null) {
-                return "break;";
+                return "break;\n";
             } else if (ctx.CONTINUE() != null) {
-                return "continue;";
+                return "continue;\n";
             } else if (ctx.exp() != null) {
                 return visit(ctx.exp()) + ";\n";
             } else if (ctx.block() != null){
