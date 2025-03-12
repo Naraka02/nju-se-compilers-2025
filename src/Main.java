@@ -2,6 +2,7 @@ import java.io.IOException;
 import java.util.List;
 
 import org.antlr.v4.runtime.*;
+import org.antlr.v4.runtime.tree.ParseTree;
 
 public class Main {
     private final static String[] tokenNames = {
@@ -100,6 +101,10 @@ public class Main {
         ParserErrorListener parserErrorListener = new ParserErrorListener();
         sysYParser.removeErrorListeners();
         sysYParser.addErrorListener(parserErrorListener);
+
+        ParseTree tree = sysYParser.program();
+        SysYParserBaseVisitor visitor = new SysYParserBaseVisitor();
+        visitor.visit(tree);
 
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
