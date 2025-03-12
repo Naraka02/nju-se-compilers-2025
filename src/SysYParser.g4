@@ -34,7 +34,7 @@ constInitVal
     ;
 
 varDecl
-    : bType varDef (COMMA varDef)*
+    : bType varDef (COMMA varDef)* SEMICOLON
     ;
 
 varDef
