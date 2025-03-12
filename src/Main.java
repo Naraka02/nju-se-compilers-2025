@@ -55,16 +55,14 @@ public class Main {
     public static class Visitor extends SysYParserBaseVisitor<String> {
         private int indentLevel = 0;
 
-        private String ident() {
+        private String indent() {
             return "    ".repeat(indentLevel);
         }
 
         @Override
         public String visitProgram(SysYParser.ProgramContext ctx) {
             StringBuilder builder = new StringBuilder();
-            for (SysYParser.CompUnitContext compUnit : ctx.compUnit()) {
-                builder.append(visit(compUnit)).append("\n");
-            }
+            builder.append(visit(ctx.compUnit())).append("\n");
             return builder.toString();
         }
 
