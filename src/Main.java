@@ -106,7 +106,10 @@ public class Main {
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
         } else {
-            System.out.println(Arrays.toString(sysYParser.getRuleNames()));
+            String[] ruleNames = sysYParser.getRuleNames();
+            for (String ruleName : ruleNames) {
+                System.out.println(ruleName);
+            }
         }
     }
 }
