@@ -121,8 +121,8 @@ public class Main {
 
         private String formatIfStatement(SysYParser.StmtContext ctx) {
             StringBuilder builder = new StringBuilder();
-            builder.append("if (").append(visit(ctx.cond())).append(") {\n")
-                    .append(visit(ctx.stmt(0))).append("}");
+            builder.append("if (").append(visit(ctx.cond())).append(")")
+                    .append(visit(ctx.stmt(0)))
             if (ctx.ELSE() != null) {
                 builder.append(" else ").append(visit(ctx.stmt(1)));
             }
