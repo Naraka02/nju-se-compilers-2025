@@ -162,9 +162,15 @@ public class Main {
 
         @Override
         public String visitExp(SysYParser.ExpContext ctx) {
-
+            if (ctx.lVal() != null) {
+                return visit(ctx.lVal());
+            } else if (ctx.number() != null) {
+                return visit(ctx.number());
+            } else if (ctx.unaryOp() != null) {
+                return visit(ctx.unaryOp()) + visit(ctx.exp(0));
+            } else {
                 return ctx.getText();
-
+            }
         }
 
         @Override
