@@ -177,7 +177,7 @@ public class Main {
             } else if (ctx.L_PAREN() != null) {
                 return "(" + visit(ctx.exp(0)) + ")";
             } else if (ctx.exp(1) != null) {
-                return visit(ctx.exp(0)) + ctx.getChild(1).getText() + visit(ctx.exp(1));
+                return visit(ctx.exp(0)) + " " +ctx.getChild(1).getText() + " " + visit(ctx.exp(1));
             } else {
                 return ctx.getText();
             }
