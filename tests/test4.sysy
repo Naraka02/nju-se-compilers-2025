@@ -8,15 +8,3 @@ int array()
     return arr[a1] + arr[a2] + arr[a3] + arr[a4] + arr[a7] + arr[a8];
 }
 
-int main()
-{
-    int q = 1, r = 2, s = 04, t = 0x7, u = 0xA, v = 0xb, w = 0xcD, x = 077;
-
-    int sum1 = q + r + s + t + u + v + w + x;
-
-    int sum2 = array();
-
-    int sum3 = sum1 + sum2;
-
-    return 0;
-}
