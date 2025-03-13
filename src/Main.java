@@ -168,8 +168,16 @@ public class Main {
                 return visit(ctx.number());
             } else if (ctx.unaryOp() != null) {
                 return visit(ctx.unaryOp()) + visit(ctx.exp(0));
-            } else if (ctx.getChildCount() == 3) {
-                return visit(ctx.exp(0)) + " " + ctx.getChild(1).getText() + " " + visit(ctx.exp(1));
+            } else if (ctx.IDENT() != null) {
+                if (ctx.funcRParams() != null){
+                    return ctx.IDENT().getText() + "(" + visit(ctx.funcRParams()) + ")";
+                } else {
+                    return ctx.IDENT().getText() + "()";
+                }
+            } else if (ctx.L_PAREN() != null) {
+                return "(" + visit(ctx.exp(0)) + ")";
+            } else if (ctx.exp(1) != null) {
+                return visit(ctx.exp(0)) + ctx.getChild(1).getText() + visit(ctx.exp(1));
             } else {
                 return ctx.getText();
             }
