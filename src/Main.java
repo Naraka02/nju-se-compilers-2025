@@ -375,9 +375,6 @@ public class Main {
             parserErrorListener.printParserErrorInformation();
         } else {
             String formattedCode = visitor.visit(tree).trim();
-            if (formattedCode.startsWith("\n")) {
-                formattedCode = formattedCode.substring(1);
-            }
             System.out.println(formattedCode);
         }
     }
