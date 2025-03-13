@@ -7,5 +7,7 @@ int main()
 
 
 
+    int sum3 = sum1 + sum2;
+
     return 0;
 }
