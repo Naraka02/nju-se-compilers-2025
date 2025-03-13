@@ -12,8 +12,7 @@ compUnit
     ;
 
 decl
-    : constDecl
-    | varDecl
+    : constDecl | varDecl
     ;
 
 constDecl
