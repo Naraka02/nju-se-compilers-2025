@@ -371,7 +371,6 @@ public class Main {
         ParseTree tree = sysYParser.program();
         Visitor visitor = new Visitor();
 
-
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
         } else {
