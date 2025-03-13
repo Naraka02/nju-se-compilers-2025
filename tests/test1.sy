@@ -7,7 +7,8 @@ int main(){
 }
 int main() {
     int a[5];
-    return a[3;
+    return a[3];
     {
+    }
     }
 }
