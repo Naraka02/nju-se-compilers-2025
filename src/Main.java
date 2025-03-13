@@ -370,11 +370,12 @@ public class Main {
 
         ParseTree tree = sysYParser.program();
         Visitor visitor = new Visitor();
-        String formattedCode = visitor.visit(tree).trim();
+
 
         if (parserErrorListener.hasError) {
             parserErrorListener.printParserErrorInformation();
         } else {
+            String formattedCode = visitor.visit(tree).trim();
             if (formattedCode.startsWith("\n")) {
                 formattedCode = formattedCode.substring(1);
             }
