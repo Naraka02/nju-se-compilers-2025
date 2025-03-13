@@ -168,6 +168,8 @@ public class Main {
                 return visit(ctx.number());
             } else if (ctx.unaryOp() != null) {
                 return visit(ctx.unaryOp()) + visit(ctx.exp(0));
+            } else if (ctx.getChildCount() == 3) {
+                return visit(ctx.exp(0)) + " " + ctx.getChild(1).getText() + " " + visit(ctx.exp(1));
             } else {
                 return ctx.getText();
             }

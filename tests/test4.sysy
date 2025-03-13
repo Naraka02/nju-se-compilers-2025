@@ -5,9 +5,9 @@ int main()
 
     int sum1 = q + r + s + t + u + v + w + x;
 
-    int sum2 = array();
+    //int sum2 = array();
 
-    int sum3 = sum1 + sum2;
+    int sum3 = (sum1 + sum2);
 
     return 0;
 }
