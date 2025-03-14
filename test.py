@@ -16,7 +16,7 @@ def run_tests(test_folder):
         with open(output_path, 'w') as output_file:
             output_file.write(result.stdout)
 
-        diff_result = subprocess.run(['diff', output_path, expected_output_path, '-b'], capture_output=True, text=True)
+        diff_result = subprocess.run(['colordiff', output_path, expected_output_path, '-b'], capture_output=True, text=True)
 
         if diff_result.stdout:
             print(f"Test {test_file} failed. Differences:")
