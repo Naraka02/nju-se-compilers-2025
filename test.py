@@ -22,6 +22,5 @@ def run_tests(test_folder):
             print(f"Test {test_file} passed.")
         os.remove(output_path)
 
-if __name__ == "__main__":
-    test_folder = "./tests"
-    run_tests(test_folder)
+test_folder = "./tests"
+run_tests(test_folder)
