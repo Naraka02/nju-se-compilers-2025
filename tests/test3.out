@@ -1,4 +1,3 @@
-
 const int kMax = 1000;
 const int kMod = 1000000007;
 
