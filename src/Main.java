@@ -47,7 +47,7 @@ public class Main {
 
         public void printParserErrorInformation() {
             for (int i = 0; i < errorCount; i++) {
-                System.out.println("Error type B at Line " + lines[i] + ":" + errorMsg[i]);
+                System.out.println("Error type B at Line " + lines[i] + ": " + errorMsg[i]);
             }
         }
     }
