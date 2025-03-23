@@ -188,8 +188,47 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     @Override
     public Void visitExp(SysYParser.ExpContext ctx) {
-        visitChildren(ctx);
-        return null;
+        if (ctx.lVal() != null) {
+            return visit(ctx.lVal());
+        } else if (ctx.number() != null) {
+            return visit(ctx.number());
+        } else if (ctx.unaryOp() != null) {
+            return visit(ctx.exp(0));
+        } else if (ctx.IDENT() != null) {
+            Type type = curScope.find(ctx.IDENT().getText());
+            if (type == null) {
+                OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
+                return null;
+            }
+            if (!(type instanceof FunctionType)) {
+                OutputHelper.printSemanticError(ErrorType.INVALID_FUNC_CALL, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
+                return null;
+            }
+            FunctionType functionType = (FunctionType) type;
+            if (ctx.funcRParams() != null) {
+                visit(ctx.funcRParams());
+                if (ctx.funcRParams().getChildCount() != functionType.getParamsType().size()) {
+                    OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
+                    return null;
+                }
+                for (int i = 0; i < ctx.funcRParams().getChildCount(); i++) {
+                    visit(ctx.funcRParams().getChild(i));
+                    if (!ctx.funcRParams().getChild(i).getText().equals(functionType.getParamsType().get(i).toString())) {
+                        OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
+                        return null;
+                    }
+                }
+            }
+            return null;
+        } else if (ctx.L_PAREN() != null) {
+            return visit(ctx.exp(0));
+        } else if (ctx.exp(1) != null) {
+            visit(ctx.exp(0));
+            visit(ctx.exp(1));
+            return null;
+        } else {
+            return null;
+        }
     }
 
     @Override
