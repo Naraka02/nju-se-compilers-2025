@@ -1,6 +1,6 @@
 import org.antlr.v4.runtime.tree.ParseTree;
 
-public class Visitor extends SysYParserBaseVisitor<String> {
+public class FormatVisitor extends SysYParserBaseVisitor<String> {
     private int indentLevel = 0;
 
     private String indent() {

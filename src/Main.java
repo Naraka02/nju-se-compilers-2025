@@ -52,15 +52,13 @@ public class Main {
         }
     }
 
-
-
-
     public static void main(String[] args) throws IOException {
         if (args.length < 1) {
             System.err.println("input path is required");
             return;
         }
         String source = args[0];
+
         CharStream input = CharStreams.fromFileName(source);
         SysYLexer sysYLexer = new SysYLexer(input);
         LexerErrorListener lexerErrorListener = new LexerErrorListener();
@@ -73,13 +71,11 @@ public class Main {
         sysYParser.addErrorListener(parserErrorListener);
 
         ParseTree tree = sysYParser.program();
-        Visitor visitor = new Visitor();
+        TypeCheckVisitor typeCheckVisitor = new TypeCheckVisitor();
+        typeCheckVisitor.visit(tree);
 
-        if (parserErrorListener.hasError) {
-            parserErrorListener.printParserErrorInformation();
-        } else {
-            String formattedCode = visitor.visit(tree).trim();
-            System.out.println(formattedCode);
+        if (!OutputHelper.hasError) {
+            System.err.println("No semantic errors in the program!");
         }
     }
 }
