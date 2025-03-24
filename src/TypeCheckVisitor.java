@@ -1,3 +1,5 @@
+import org.antlr.v4.runtime.ParserRuleContext;
+
 import java.util.ArrayList;
 
 public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
@@ -193,16 +195,19 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return visitCond(ctx.cond());
         } else if (ctx.RETURN() != null) {
             Type retType;
-            while (ctx.getParent() != null) {
-                if (ctx.getParent() instanceof SysYParser.FuncDefContext) {
-                    retType = ((FunctionType) curScope.find(((SysYParser.FuncDefContext) ctx.getParent()).IDENT().getText())).getRetTy();
-                    Type expType = getExpType(ctx.exp());
-                    if (!curScope.isSameType(retType, expType)) {
-                        OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "Return type mismatch");
-                    }
-                    break;
-                }
-                ctx = (SysYParser.StmtContext) ctx.getParent();
+            ParserRuleContext funcDefCtx = (ParserRuleContext) ctx.getParent();
+            while (!(funcDefCtx instanceof SysYParser.FuncDefContext)) {
+                funcDefCtx = (ParserRuleContext) funcDefCtx.getParent();
+            }
+            String funcName = ((SysYParser.FuncDefContext) funcDefCtx).IDENT().getText();
+            Type funcType = curScope.find(funcName);
+            if (ctx.exp() != null) {
+                retType = getExpType(ctx.exp());
+            } else {
+                retType = VoidType.getVoid();
+            }
+            if (!curScope.isSameType(funcType, retType)) {
+                OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "Return type mismatch");
             }
             return null;
         } else if (ctx.exp() != null) {
