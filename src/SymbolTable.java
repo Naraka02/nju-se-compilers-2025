@@ -16,7 +16,6 @@ class SymbolTable {
     }
 
     public Type find(String name) {
-        System.out.println(name);
         Type type;
         if (name.contains("[")) {
             String arrayName = name.substring(0, name.indexOf("["));
@@ -30,11 +29,17 @@ class SymbolTable {
         } else {
             type = symbols.get(name);
         }
-        System.out.println(type);
         if (type == null && parent != null) {
             return parent.find(name);
         }
         return type;
+    }
+
+    public boolean isSameType(Type lType, Type rType) {
+        if (lType instanceof ArrayType && rType instanceof ArrayType) {
+            return isSameType(((ArrayType) lType).getContained(), ((ArrayType) rType).getContained());
+        }
+        return lType.equals(rType);
     }
 
     public boolean containsInCurrentScope(String name) {

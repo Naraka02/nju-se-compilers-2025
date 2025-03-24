@@ -185,7 +185,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         if (ctx.ASSIGN() != null) {
             Type lType = curScope.find(ctx.lVal().getText());
             Type rType = curScope.find(ctx.exp().getText());
-
+            if (!curScope.isSameType(lType, rType)) {
+                OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "Assignment type mismatch");
+            }
+            return null;
         } else if (ctx.IF() != null || ctx.WHILE() != null) {
             return visitCond(ctx.cond());
         } else if (ctx.RETURN() != null) {
