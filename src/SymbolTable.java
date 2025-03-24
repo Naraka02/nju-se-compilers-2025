@@ -17,8 +17,19 @@ class SymbolTable {
 
     public Type find(String name) {
         System.out.println(name);
-        Type type = symbols.get(name);
-        System.out.println(type);
+        Type type;
+        if (name.contains("[")) {
+            String arrayName = name.substring(0, name.indexOf("["));
+            type = symbols.get(arrayName);
+            ArrayType arrayType = (ArrayType) type;
+            while (name.endsWith("]")) {
+                 type = arrayType.getContained();
+                 arrayType = (ArrayType) type;
+                 name = name.substring(0, name.lastIndexOf("["));
+            }
+        } else {
+            type = symbols.get(name);
+        }
         if (type == null && parent != null) {
             return parent.find(name);
         }
