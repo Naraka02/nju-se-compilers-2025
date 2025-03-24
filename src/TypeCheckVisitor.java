@@ -108,7 +108,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitInitVal(SysYParser.InitValContext ctx) {
         if (ctx.exp() != null) {
-            visit(ctx.exp());
+            getExpType(ctx.exp());
         }
         return null;
     }
@@ -184,7 +184,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Void visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
             Type lType = curScope.find(ctx.lVal().getText());
-            Type rType = curScope.find(ctx.exp().getText());
+            Type rType = getExpType(ctx.exp());
             if (!curScope.isSameType(lType, rType)) {
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "Assignment type mismatch");
             }
@@ -192,9 +192,22 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else if (ctx.IF() != null || ctx.WHILE() != null) {
             return visitCond(ctx.cond());
         } else if (ctx.RETURN() != null) {
+            Type retType;
+            while (ctx.getParent() != null) {
+                if (ctx.getParent() instanceof SysYParser.FuncDefContext) {
+                    retType = ((FunctionType) curScope.find(((SysYParser.FuncDefContext) ctx.getParent()).IDENT().getText())).getRetTy();
+                    Type expType = getExpType(ctx.exp());
+                    if (!curScope.isSameType(retType, expType)) {
+                        OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "Return type mismatch");
+                    }
+                    break;
+                }
+                ctx = (SysYParser.StmtContext) ctx.getParent();
+            }
             return null;
         } else if (ctx.exp() != null) {
-            return visit(ctx.exp());
+            getExpType(ctx.exp());
+            return null;
         } else if (ctx.block() != null){
             return visit(ctx.block());
         } else {
@@ -202,16 +215,19 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
     }
 
-    @Override
-    public Void visitExp(SysYParser.ExpContext ctx) {
+    public Type getExpType(SysYParser.ExpContext ctx) {
+        Type type = null;
         if (ctx.lVal() != null) {
-            return visit(ctx.lVal());
+            type = curScope.find(ctx.lVal().getText());
+            if (type == null) {
+                OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.lVal().getStart().getLine(), ctx.lVal().getText());
+            }
         } else if (ctx.number() != null) {
-            return visit(ctx.number());
+            return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
-            return visit(ctx.exp(0));
+            return getExpType(ctx.exp(0));
         } else if (ctx.IDENT() != null) {
-            Type type = curScope.find(ctx.IDENT().getText());
+            type = curScope.find(ctx.IDENT().getText());
             if (type == null) {
                 OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
@@ -235,16 +251,22 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                     }
                 }
             }
-            return null;
+            return functionType.getRetTy();
         } else if (ctx.L_PAREN() != null) {
-            return visit(ctx.exp(0));
+            return getExpType(ctx.exp(0));
         } else if (ctx.exp(1) != null) {
-            visit(ctx.exp(0));
-            visit(ctx.exp(1));
-            return null;
-        } else {
-            return null;
+            Type lType = getExpType(ctx.exp(0));
+            Type rType = getExpType(ctx.exp(1));
+            if (lType == null || rType == null) {
+                return null;
+            }
+            if (lType != IntType.getI32() || rType != IntType.getI32()) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "Operator type mismatch");
+                return null;
+            }
+            return IntType.getI32();
         }
+        return type;
     }
 
     @Override
