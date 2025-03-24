@@ -17,6 +17,7 @@ class SymbolTable {
 
     public Type find(String name) {
         Type type;
+        System.out.println(name);
         if (name.contains("[")) {
             String arrayName = name.substring(0, name.indexOf("["));
             type = symbols.get(arrayName);
