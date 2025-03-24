@@ -200,7 +200,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else {
             return null;
         }
-        return null;
     }
 
     @Override
