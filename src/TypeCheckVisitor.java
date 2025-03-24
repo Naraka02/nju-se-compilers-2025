@@ -182,7 +182,21 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     @Override
     public Void visitStmt(SysYParser.StmtContext ctx) {
-        visitChildren(ctx);
+        if (ctx.ASSIGN() != null) {
+            Type lType = curScope.find(ctx.lVal().IDENT().getText());
+            Type rType = curScope.find(ctx.exp().getText());
+
+        } else if (ctx.IF() != null || ctx.WHILE() != null) {
+            return visitCond(ctx.cond());
+        } else if (ctx.RETURN() != null) {
+            return null;
+        } else if (ctx.exp() != null) {
+            return visit(ctx.exp());
+        } else if (ctx.block() != null){
+            return visit(ctx.block());
+        } else {
+            return null;
+        }
         return null;
     }
 
