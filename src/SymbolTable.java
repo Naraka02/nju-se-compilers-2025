@@ -24,7 +24,7 @@ class SymbolTable {
             ArrayType arrayType = (ArrayType) type;
             while (name.endsWith("]")) {
                  type = arrayType.getContained();
-                 arrayType = (ArrayType) type;
+                 arrayType = type instanceof ArrayType ? (ArrayType) type : null;
                  name = name.substring(0, name.lastIndexOf("["));
             }
         } else if (name.contains("(")) {
