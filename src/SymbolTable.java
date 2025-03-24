@@ -30,6 +30,7 @@ class SymbolTable {
         } else {
             type = symbols.get(name);
         }
+        System.out.println(type);
         if (type == null && parent != null) {
             return parent.find(name);
         }
