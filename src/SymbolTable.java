@@ -26,6 +26,9 @@ class SymbolTable {
                  arrayType = (ArrayType) type;
                  name = name.substring(0, name.lastIndexOf("["));
             }
+        } else if (name.contains("(")) {
+            name = name.substring(0, name.indexOf("("));
+            type = symbols.get(name);
         } else {
             type = symbols.get(name);
         }
