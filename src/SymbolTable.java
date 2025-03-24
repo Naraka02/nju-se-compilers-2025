@@ -16,6 +16,7 @@ class SymbolTable {
     }
 
     public Type find(String name) {
+        System.out.println(name);
         Type type = symbols.get(name);
         if (type == null && parent != null) {
             return parent.find(name);
