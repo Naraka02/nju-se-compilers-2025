@@ -61,7 +61,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     @Override
     public Type visitVarDef(SysYParser.VarDefContext ctx) {
         String varName = ctx.IDENT().getText();
-        if (curScope.find(varName) != null) {
+        if (curScope.inCurrentScope(varName)) {
             OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
             return null;
         }
