@@ -110,6 +110,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
 
     @Override
     public Type visitConstDef(SysYParser.ConstDefContext ctx) {
+        System.out.println("constDef");
         String varName = ctx.IDENT().getText();
         if (curScope.inCurrentScope(varName)) {
             OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
@@ -165,7 +166,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         } else if (ctx.unaryOp() != null) {
             Type type = visit(ctx.exp(0));
             if (type instanceof ArrayType || type instanceof FuncType) {
-                System.out.println(ctx.getText());
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.unaryOp().getStart().getLine(), "");
                 return null;
             }
