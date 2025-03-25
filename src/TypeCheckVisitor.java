@@ -100,7 +100,12 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         if (ctx.lVal() != null) {
             return visit(ctx.lVal());
         } else if (ctx.unaryOp() != null) {
-            return visit(ctx.exp(0));
+            Type type = visit(ctx.exp(0));
+            if (type instanceof ArrayType || type instanceof FuncType) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.unaryOp().getStart().getLine(), "");
+                return null;
+            }
+            return type;
         } else if (ctx.IDENT() != null) {
             String funcName = ctx.IDENT().getText();
             Type funcType = curScope.find(funcName);
