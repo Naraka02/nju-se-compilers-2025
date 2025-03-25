@@ -227,6 +227,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     }
 
     public Type getExpType(SysYParser.ExpContext ctx) {
+        System.out.println(ctx.getText());
         Type type = null;
         if (ctx.lVal() != null) {
             type = getLvalType(ctx.lVal());
