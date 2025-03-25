@@ -229,7 +229,14 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             }
             return null;
         } else if (ctx.IF() != null || ctx.WHILE() != null) {
-            return visitCond(ctx.cond());
+            visitCond(ctx.cond());
+            if (ctx.stmt(0) != null) {
+                visit(ctx.stmt(0));
+            }
+            if (ctx.stmt(1) != null) {
+                visit(ctx.stmt(1));
+            }
+            return null;
         } else if (ctx.RETURN() != null) {
             Type retType;
             ParserRuleContext funcDefCtx = (ParserRuleContext) ctx.getParent();
