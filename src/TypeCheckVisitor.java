@@ -333,7 +333,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Void visitCond(SysYParser.CondContext ctx) {
         if (ctx.exp() != null) {
             Type type = getExpType(ctx.exp());
-            if (type != IntType.getI32()) {
+            if (type != IntType.getI32() && ctx.getChildCount() > 1) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
