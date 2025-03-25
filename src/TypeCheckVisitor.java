@@ -81,8 +81,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 Type initValType = getInitValType(ctx.initVal());
                 if (!(initValType instanceof IntType)) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
-                } else {
-                    visit(ctx.initVal());
                 }
             }
             curScope.put(varName, IntType.getI32());
@@ -109,14 +107,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
         if (ctx.exp() != null) {
             return getExpType(ctx.exp());
-        }
-        return null;
-    }
-
-    @Override
-    public Void visitInitVal(SysYParser.InitValContext ctx) {
-        if (ctx.exp() != null) {
-            visitExp(ctx.exp());
         }
         return null;
     }
@@ -272,45 +262,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
             type = getExpType(ctx.exp(0));
-            return type;
-        } else if (ctx.IDENT() != null) {
-            type = curScope.find(ctx.IDENT().getText());
-            FunctionType functionType = (FunctionType) type;
-            if (ctx.funcRParams() != null) {
-                for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
-                    Type paramType = getExpType(ctx.funcRParams().param(i).exp());
-                    if (i >= functionType.getParamsType().size()) {
-                        break;
-                    }
-                }
-            }
-            return functionType.getRetTy();
-        } else if (ctx.L_PAREN() != null) {
-            return getExpType(ctx.exp(0));
-        } else if (ctx.exp(1) != null) {
-            Type lType = getExpType(ctx.exp(0));
-            Type rType = getExpType(ctx.exp(1));
-            if (lType == null || rType == null) {
-                return null;
-            }
-            return IntType.getI32();
-        }
-        return type;
-    }
-
-    @Override
-    public Void visitExp(SysYParser.ExpContext ctx) {
-        Type type = null;
-        if (ctx.lVal() != null) {
-            type = getLValType(ctx.lVal());
-        } else if (ctx.number() != null) {
-            return null;
-        } else if (ctx.unaryOp() != null) {
-            type = getExpType(ctx.exp(0));
             if (!(type instanceof IntType)) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
             }
-            return null;
+            return type;
         } else if (ctx.IDENT() != null) {
             type = curScope.find(ctx.IDENT().getText());
             if (type == null) {
@@ -339,25 +294,26 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                     }
                 }
             }
-            return null;
+            return functionType.getRetTy();
         } else if (ctx.L_PAREN() != null) {
-            return visitExp(ctx.exp(0));
+            return getExpType(ctx.exp(0));
         } else if (ctx.exp(1) != null) {
             Type lType = getExpType(ctx.exp(0));
             if (lType != IntType.getI32() && lType != null) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
-            visit(ctx.exp(0));
             Type rType = getExpType(ctx.exp(1));
+            if (lType == null || rType == null) {
+                return null;
+            }
             if (rType != IntType.getI32()) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
-            visit(ctx.exp(1));
-            return null;
+            return IntType.getI32();
         }
-        return null;
+        return type;
     }
 
     @Override
