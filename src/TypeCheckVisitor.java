@@ -94,7 +94,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 if (initValType instanceof ArrayType) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
                 }
-
+                if (initValType instanceof FunctionType) {
+                    if (((FunctionType) initValType).getRetTy() != IntType.getI32()) {
+                        OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
+                    }
+                }
             }
             curScope.put(varName, IntType.getI32());
         } else {
@@ -106,7 +110,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 arrayType = new ArrayType(arrayType, numElements);
             }
             if (ctx.ASSIGN() != null) {
-                visitInitVal(ctx.initVal());
+                getInitValType(ctx.initVal());
             }
             curScope.put(varName, arrayType);
         }
