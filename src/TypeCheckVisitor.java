@@ -280,7 +280,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else if (ctx.unaryOp() != null) {
             type = getExpType(ctx.exp(0));
             if (!(type instanceof IntType)) {
-                //OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
             }
             return type;
         } else if (ctx.IDENT() != null) {
@@ -317,7 +317,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else if (ctx.exp(1) != null) {
             Type lType = getExpType(ctx.exp(0));
             if (lType != IntType.getI32()) {
-                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
+                //OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
             Type rType = getExpType(ctx.exp(1));
