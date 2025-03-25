@@ -105,8 +105,27 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             return visit(ctx.exp(0));
         } else if (ctx.IDENT() != null) {
             String funcName = ctx.IDENT().getText();
-            FuncType funcType = (FuncType) curScope.find(funcName);
-            return funcType.returnType;
+            Type funcType = curScope.find(funcName);
+            if (funcType == null) {
+                OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), funcName);
+                return null;
+            }
+            if (!(funcType instanceof FuncType)) {
+                OutputHelper.printSemanticError(ErrorType.INVALID_FUNC_CALL, ctx.IDENT().getSymbol().getLine(), funcName);
+                return null;
+            }
+            if (ctx.funcRParams().param().size() != ((FuncType) funcType).paramTypes.length) {
+                OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
+                return null;
+            }
+            for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
+                Type paramType = visit(ctx.funcRParams().param(i));
+                if (!paramType.isSameType(((FuncType) funcType).paramTypes[i])) {
+                    OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
+                    return null;
+                }
+            }
+            return ((FuncType) funcType).returnType;
         } else if (ctx.L_PAREN() != null) {
             return visit(ctx.exp(0));
         } else if (ctx.exp(1) != null) {
