@@ -1,5 +1,6 @@
 int main() {
 const int a = 1;
 const int b[2] = {2, 2};
-const int c[2][] = {1, 2};
+const int c[2][5] = {1, 2};
+const int a;
 }
