@@ -111,7 +111,21 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             return visit(ctx.exp(0));
         } else if (ctx.exp(1) != null) {
             Type leftType = visit(ctx.exp(0));
+            if (leftType instanceof ArrayType || leftType instanceof FuncType) {
+                OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.exp(0).getStart().getLine(), "");
+                return null;
+            }
+            if (leftType == null) {
+                return null;
+            }
             Type rightType = visit(ctx.exp(1));
+            if (rightType instanceof ArrayType || rightType instanceof FuncType) {
+                OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.exp(1).getStart().getLine(), "");
+                return null;
+            }
+            if (rightType == null) {
+                return null;
+            }
             if (!leftType.isSameType(rightType)) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.exp(0).getStart().getLine(), "");
             }
