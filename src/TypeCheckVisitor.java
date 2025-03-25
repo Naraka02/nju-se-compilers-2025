@@ -348,6 +348,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
         if (type == null) {
             OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.getStart().getLine(), ctx.getText());
+            return null;
         }
         for (int i = 0; i < ctx.exp().size(); i++) {
             getExpType(ctx.exp(i));
