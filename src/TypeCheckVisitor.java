@@ -42,6 +42,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         visit(ctx.block());
         curScope = curScope.parent;
         curFuncType = null;
+        System.out.println(funcName);
         return funcType;
     }
 
@@ -85,7 +86,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
 
     @Override
     public Type visitInitVal(SysYParser.InitValContext ctx) {
-        System.out.println(ctx.getText());
         if (ctx.exp() != null) {
             return visit(ctx.exp());
         } else {
