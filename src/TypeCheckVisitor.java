@@ -128,6 +128,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         int dim = ctx.exp().size();
         for (int i = 0; i < dim; i++) {
             visit(ctx.exp(i));
+            if (!(varType instanceof ArrayType)) {
+                OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.IDENT().getSymbol().getLine(), varName);
+                return null;
+            }
             varType = ((ArrayType) varType).baseType;
         }
         return varType;
