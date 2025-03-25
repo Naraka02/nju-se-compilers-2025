@@ -165,6 +165,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         } else if (ctx.unaryOp() != null) {
             Type type = visit(ctx.exp(0));
             if (type instanceof ArrayType || type instanceof FuncType) {
+                System.out.println(type);
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.unaryOp().getStart().getLine(), "");
                 return null;
             }
