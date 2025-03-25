@@ -278,7 +278,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 return null;
             }
             if (!(type instanceof FunctionType)) {
-                System.out.println(ctx.getText());
+                System.out.println(type);
                 OutputHelper.printSemanticError(ErrorType.INVALID_FUNC_CALL, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
             }
