@@ -119,6 +119,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitFuncDef(SysYParser.FuncDefContext ctx) {
         String funcName = ctx.IDENT().getText();
+        System.out.println("Function " + funcName + " is defined");
         if (curScope.find(funcName) != null) {
             OutputHelper.printSemanticError(ErrorType.FUNC_REDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
             return null;
