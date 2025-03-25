@@ -1,234 +1,173 @@
-import org.antlr.v4.runtime.*;
-import org.antlr.v4.runtime.tree.*;
-import java.util.*;
-
-class Type {
-    TypeCheckVisitor.SymbolType type;
-    int dimensions;
-
-    Type(TypeCheckVisitor.SymbolType type, int dimensions) {
-        this.type = type;
-        this.dimensions = dimensions;
-    }
-}
 
 public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
-    private final List<String> errors = new ArrayList<>();
-    private final Stack<Scope> scopes = new Stack<>();
-    private FunctionSymbol currentFunction = null;
+    SymbolTable globalScope = new SymbolTable(null);
+    SymbolTable curScope = globalScope;
+    FuncType curFuncType = null;
 
-    // 符号类型定义
-    enum SymbolType { INT, ARRAY, FUNCTION }
-
-    static class Symbol {
-        public SymbolType returnType;
-        String name;
-        SymbolType type;
-        int dimensions;
-        List<ParamType> params; // 函数参数
-
-        Symbol(String name, SymbolType type, int dimensions) {
-            this(name, type, dimensions, null);
-        }
-
-        Symbol(String name, SymbolType type, int dimensions, List<ParamType> params) {
-            this.name = name;
-            this.type = type;
-            this.dimensions = dimensions;
-            this.params = params;
-        }
-    }
-
-    static class ParamType {
-        SymbolType type;
-        int dimensions;
-
-        ParamType(SymbolType type, int dimensions) {
-            this.type = type;
-            this.dimensions = dimensions;
-        }
-    }
-
-    static class Scope {
-        Map<String, Symbol> symbols = new HashMap<>();
-        Scope parent;
-
-        Scope(Scope parent) {
-            this.parent = parent;
-        }
-
-        boolean add(Symbol symbol) {
-            if (symbols.containsKey(symbol.name)) return false;
-            symbols.put(symbol.name, symbol);
-            return true;
-        }
-
-        Symbol find(String name) {
-            for (Scope s = this; s != null; s = s.parent) {
-                Symbol sym = s.symbols.get(name);
-                if (sym != null) return sym;
-            }
-            return null;
-        }
-    }
-
-    static class FunctionSymbol {
-        String name;
-        SymbolType returnType;
-        List<ParamType> params;
-
-        FunctionSymbol(String name, SymbolType returnType, List<ParamType> params) {
-            this.name = name;
-            this.returnType = returnType;
-            this.params = params;
-        }
-    }
-
-    public TypeCheckVisitor() {
-        scopes.push(new Scope(null)); // 全局作用域
-    }
-
-    private void reportError(int errorType, ParserRuleContext ctx) {
-        int line = ctx.getStart().getLine();
-        errors.add("Error type " + errorType + " at Line " + line);
-    }
-
-    // 变量声明处理
-    @Override
-    public Type visitVarDecl(SysYParser.VarDeclContext ctx) {
-        for (SysYParser.VarDefContext varDef : ctx.varDef()) {
-            String name = varDef.IDENT().getText();
-            int dimensions = varDef.L_BRACKT().size();
-
-            // 检查重复定义
-            if (scopes.peek().find(name) != null) {
-                reportError(3, varDef);
-                continue;
-            }
-
-            SymbolType type = dimensions > 0 ? SymbolType.ARRAY : SymbolType.INT;
-            scopes.peek().add(new Symbol(name, type, dimensions));
-        }
-        return visitChildren(ctx);
-    }
-
-    // 函数定义处理
     @Override
     public Type visitFuncDef(SysYParser.FuncDefContext ctx) {
         String funcName = ctx.IDENT().getText();
-        SymbolType returnType = ctx.funcType().INT() != null ? SymbolType.INT : SymbolType.FUNCTION;
-
-        // 检查函数重定义
-        Symbol existing = scopes.get(0).find(funcName);
-        if (existing != null && existing.type == SymbolType.FUNCTION) {
-            reportError(4, ctx);
+        if (curScope.find(funcName) != null) {
+            OutputHelper.printSemanticError(ErrorType.FUNC_REDEF, ctx.IDENT().getSymbol().getLine(),
+                    ctx.IDENT().getText());
             return null;
         }
 
-        // 处理参数
-        List<ParamType> params = new ArrayList<>();
+        Type retType = VoidType.getVoidType();
+        String typeStr = ctx.getChild(0).getText();
+        if (typeStr.equals("int"))
+            retType = IntType.getI32();
+
+        Type[] paramsTypeList = new Type[0];
+        curScope = new SymbolTable(curScope);
         if (ctx.funcFParams() != null) {
-            Set<String> paramNames = new HashSet<>();
-            for (SysYParser.FuncFParamContext param : ctx.funcFParams().funcFParam()) {
-                String paramName = param.IDENT().getText();
-                if (!paramNames.add(paramName)) {
-                    reportError(3, param);
+            paramsTypeList = new Type[ctx.funcFParams().funcFParam().size()];
+            for (int i = 0; i < ctx.funcFParams().funcFParam().size(); i++) {
+                Type funcFParamType = visit(ctx.funcFParams().funcFParam(i));
+                String funcFParamName = ctx.funcFParams().funcFParam(i).IDENT().getText();
+                if (curScope.inCurrentScope(funcFParamName)) {
+                    OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.funcFParams().funcFParam(i).IDENT().getSymbol().getLine(),
+                            ctx.funcFParams().funcFParam(i).IDENT().getText());
                     continue;
                 }
-
-                int dim = param.L_BRACKT().size();
-                params.add(new ParamType(dim > 0 ? SymbolType.ARRAY : SymbolType.INT, dim));
+                paramsTypeList[i] = funcFParamType;
+                curScope.put(funcFParamName, funcFParamType);
             }
         }
 
-        // 注册函数
-        Symbol funcSymbol = new Symbol(funcName, SymbolType.FUNCTION, 0, params);
-        scopes.get(0).add(funcSymbol);
+        FuncType funcType = new FuncType(retType, paramsTypeList);
+        curScope.parent.put(funcName, funcType);
 
-        // 进入新作用域
-        scopes.push(new Scope(scopes.peek()));
+        curFuncType = funcType;
+        visit(ctx.block());
+        curScope = curScope.parent;
+        curFuncType = null;
+        return funcType;
+    }
 
-        // 添加参数到当前作用域
-        if (ctx.funcFParams() != null) {
-            for (SysYParser.FuncFParamContext param : ctx.funcFParams().funcFParam()) {
-                int dim = param.L_BRACKT().size();
-                Symbol symbol = new Symbol(param.IDENT().getText(),
-                        dim > 0 ? SymbolType.ARRAY : SymbolType.INT, dim);
-                scopes.peek().add(symbol);
-            }
+    @Override
+    public Type visitFuncFParam(SysYParser.FuncFParamContext ctx) {
+        Type type = IntType.getI32();
+        if (!ctx.getText().contains("[")) {
+            return type;
+        }
+        int dim = ctx.exp().size() + 1;
+        for (int i = 0; i < ctx.exp().size(); i++) {
+            visit(ctx.exp(i));
+        }
+        return getNDimArrayType(dim);
+    }
+
+    @Override
+    public Type visitVarDef(SysYParser.VarDefContext ctx) {
+        String varName = ctx.IDENT().getText();
+        if (curScope.find(varName) != null) {
+            OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
+            return null;
         }
 
-        // 检查函数体
-        currentFunction = new FunctionSymbol(funcName, returnType, params);
-        visitBlock(ctx.block());
-        currentFunction = null;
+        if (ctx.constExp().isEmpty()) {
+            if (ctx.ASSIGN() != null) {
+                visitInitVal(ctx.initVal());
+            }
+            curScope.put(varName, IntType.getI32());
+            return IntType.getI32();
+        } else {
+            int dim = ctx.constExp().size();
+            for (int i = 0; i < dim; i++) {
+                visit(ctx.constExp(i));
+            }
+            Type arrType = getNDimArrayType(dim);
+            curScope.put(varName, arrType);
+            return arrType;
+        }
+    }
 
-        scopes.pop(); // 退出作用域
+    @Override
+    public Type visitInitVal(SysYParser.InitValContext ctx) {
+        if (ctx.exp() != null) {
+            return visit(ctx.exp());
+        } else {
+            for (int i = 0; i < ctx.initVal().size(); i++) {
+                visit(ctx.initVal(i));
+            }
+        }
         return null;
     }
 
-    // 赋值语句检查
+    @Override
+    public Type visitExp(SysYParser.ExpContext ctx) {
+        if (ctx.lVal() != null) {
+            return visit(ctx.lVal());
+        } else if (ctx.number() != null) {
+            return visit(ctx.number());
+        } else if (ctx.unaryOp() != null) {
+            return visit(ctx.exp(0));
+        } else if (ctx.IDENT() != null) {
+            String funcName = ctx.IDENT().getText();
+            FuncType funcType = (FuncType) curScope.find(funcName);
+            return funcType.returnType;
+        } else if (ctx.L_PAREN() != null) {
+            return visit(ctx.exp(0));
+        } else if (ctx.exp(1) != null) {
+            Type leftType = visit(ctx.exp(0));
+            Type rightType = visit(ctx.exp(1));
+            if (!leftType.isSameType(rightType)) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.exp(0).getStart().getLine(), "");
+            }
+            return leftType;
+        } else {
+            return visit(ctx.exp(0));
+        }
+    }
+
+    @Override
+    public Type visitLVal(SysYParser.LValContext ctx) {
+        String varName = ctx.IDENT().getText();
+        Type varType = curScope.find(varName);
+        int dim = ctx.exp().size();
+        for (int i = 0; i < dim; i++) {
+            visit(ctx.exp(i));
+            varType = ((ArrayType) varType).baseType;
+        }
+        return varType;
+    }
+
     @Override
     public Type visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
-            Type ltype = visitLVal(ctx.lVal());
-            Type rtype = visitExp(ctx.exp());
-
-            // 检查左值有效性
-            if (ltype == null || ltype.type == SymbolType.FUNCTION) {
-                reportError(11, ctx);
+            Type leftType = visit(ctx.lVal());
+            Type righttype = visit(ctx.exp());
+            if (!leftType.isSameType(righttype)) {
+                OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
             }
-
-            // 类型匹配检查
-            if (ltype != null && rtype != null && !isTypeMatch(ltype, rtype)) {
-                reportError(5, ctx);
+        } else if (ctx.IF() != null) {
+            visit(ctx.cond());
+            visit(ctx.stmt(0));
+            if (ctx.stmt(1) != null) {
+                visit(ctx.stmt(1));
             }
+        } else if (ctx.WHILE() != null) {
+            visit(ctx.cond());
+            visit(ctx.stmt(0));
+        } else if (ctx.RETURN() != null) {
+            Type retType = (ctx.exp() == null) ? new VoidType() : visit(ctx.exp());
+            if (!curFuncType.returnType.isSameType(retType)) {
+                OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "");
+            }
+        } else if (ctx.exp() != null) {
+            visit(ctx.exp());
+        } else if (ctx.block() != null){
+            return visit(ctx.block());
         }
-        return visitChildren(ctx);
+        return null;
     }
 
-    // 函数调用检查
-    @Override
-    public Type visitExp(SysYParser.ExpContext ctx) {
-        if (ctx.IDENT() != null && ctx.L_PAREN() != null) {
-            String funcName = ctx.IDENT().getText();
-            Symbol funcSymbol = scopes.get(0).find(funcName);
-
-            // 检查函数是否存在
-            if (funcSymbol == null || funcSymbol.type != SymbolType.FUNCTION) {
-                reportError(2, ctx);
-                return new Type(SymbolType.INT, 0);
-            }
-
-            // 检查参数
-            List<Type> actualParams = new ArrayList<>();
-            if (ctx.funcRParams() != null) {
-                for (SysYParser.ParamContext param : ctx.funcRParams().param()) {
-                    actualParams.add(visitExp(param.exp()));
-                }
-            }
-
-            // 参数数量检查
-            if (actualParams.size() != funcSymbol.params.size()) {
-                reportError(8, ctx);
-            } else {
-                // 参数类型检查
-                for (int i = 0; i < actualParams.size(); i++) {
-                    ParamType expected = funcSymbol.params.get(i);
-                    Type actual = actualParams.get(i);
-                    if (actual.type != expected.type ||
-                            actual.dimensions != expected.dimensions) {
-                        reportError(8, ctx);
-                    }
-                }
-            }
-            return new Type(funcSymbol.returnType, 0);
+    private Type getNDimArrayType(int dim) {
+        Type baseType = IntType.getI32();
+        for (int i = 0; i < dim; i++) {
+            baseType = new ArrayType(baseType, 0);
         }
-        return visitChildren(ctx);
-    }
-
-    // 类型匹配判断
-    private boolean isTypeMatch(Type t1, Type t2) {
-        return t1.type == t2.type && t1.dimensions == t2.dimensions;
+        return baseType;
     }
 }
