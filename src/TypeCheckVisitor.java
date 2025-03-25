@@ -48,7 +48,15 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
-                visitConstInitVal(ctx.constInitVal());
+                Type constInitValType = getConstInitValType(ctx.constInitVal());
+                if (constInitValType instanceof ArrayType) {
+                    OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
+                }
+                if (constInitValType instanceof FunctionType) {
+                    if (((FunctionType) constInitValType).getRetTy() != IntType.getI32()) {
+                        OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
+                    }
+                }
             }
             curScope.put(constName, IntType.getI32());
         } else {
@@ -65,10 +73,12 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         return null;
     }
 
-    @Override
-    public Void visitConstInitVal(SysYParser.ConstInitValContext ctx) {
+    public Type getConstInitValType(SysYParser.ConstInitValContext ctx) {
+        if (ctx.getText().contains("{")) {
+            return new ArrayType(IntType.getI32(), 0);
+        }
         if (ctx.constExp() != null) {
-            visit(ctx.constExp());
+            return getExpType(ctx.constExp().exp());
         }
         return null;
     }
