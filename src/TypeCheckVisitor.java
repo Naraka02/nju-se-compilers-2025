@@ -86,7 +86,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         String varName = ctx.IDENT().getText();
         if (curScope.containsInCurrentScope(varName)) {
             OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
+            return null;
         }
+
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
                 Type initValType = getInitValType(ctx.initVal());
