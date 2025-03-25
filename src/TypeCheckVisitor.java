@@ -191,6 +191,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             }
             if (lType instanceof FunctionType) {
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_TO_FUNC, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
+                lType = null;
             }
             Type rType = getExpType(ctx.exp());
             if (rType == null || lType == null) {
