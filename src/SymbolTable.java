@@ -23,6 +23,9 @@ class SymbolTable {
             if (type instanceof IntType) {
                 return IntType.getI32();
             }
+            if (type == null && parent != null) {
+                return parent.find(arrayName);
+            }
             ArrayType arrayType = (ArrayType) type;
             while (name.endsWith("]")) {
                 if (arrayType == null) {
