@@ -132,8 +132,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         if (typeStr.equals("int")) {
             retType = IntType.getI32();
         }
+        curScope = new SymbolTable(curScope);
         if (ctx.funcFParams() != null) {
-            curScope = new SymbolTable(curScope);
             visit(ctx.funcFParams());
             for (int i = 0; i < ctx.funcFParams().funcFParam().size(); i++) {
                 Type paramType = curScope.find(ctx.funcFParams().funcFParam(i).IDENT().getText());
