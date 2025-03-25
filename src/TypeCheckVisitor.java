@@ -4,7 +4,8 @@ import java.util.ArrayList;
 
 public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
-    private SymbolTable curScope = new SymbolTable();
+    private final SymbolTable globalScope = new SymbolTable();
+    private SymbolTable curScope = globalScope;
 
     @Override
     public Void visitProgram(SysYParser.ProgramContext ctx) {
@@ -260,6 +261,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return type;
         } else if (ctx.IDENT() != null) {
             type = curScope.find(ctx.IDENT().getText());
+            System.out.println(type);
             if (type == null) {
                 OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
