@@ -1,6 +1,7 @@
-void a() {}
+void a() {
+int b;
+}
 
 int main() {
-    int a = 1;
-    int b = a(c);
+    b = 1;
 }
