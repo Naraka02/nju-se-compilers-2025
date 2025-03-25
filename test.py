@@ -14,8 +14,8 @@ def run_tests(test_folder):
         with open(output_path, 'w') as output_file:
             output_file.write(result.stderr)
 
-        output_path = "<(awk -F':' '{print $1}' " + output_path + ")"
-        expected_output_path = "<(awk -F':' '{print $1}' " + expected_output_path + ")"
+        output_path = "(awk -F':' '{print $1}' " + output_path + ")"
+        expected_output_path = "(awk -F':' '{print $1}' " + expected_output_path + ")"
         diff_command = f"diff {output_path} {expected_output_path} -b"
         diff_result = subprocess.run(diff_command, capture_output=True, text=True)
         if diff_result.stdout:
