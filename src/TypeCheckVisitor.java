@@ -85,6 +85,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
 
     @Override
     public Type visitInitVal(SysYParser.InitValContext ctx) {
+        System.out.println(ctx.getText());
         if (ctx.exp() != null) {
             return visit(ctx.exp());
         } else {
