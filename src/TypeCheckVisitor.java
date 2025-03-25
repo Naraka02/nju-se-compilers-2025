@@ -338,8 +338,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 return null;
             }
         } else {
-            visitCond(ctx.cond(0));
-            visitCond(ctx.cond(1));
+            visit(ctx.cond(0));
+            visit(ctx.cond(1));
         }
         return null;
     }
