@@ -271,12 +271,14 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             }
             FunctionType functionType = (FunctionType) type;
             if (ctx.funcRParams() != null) {
-                visit(ctx.funcRParams());
                 if (ctx.funcRParams().getChildCount() != functionType.getParamsType().size()) {
                     OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 }
                 for (int i = 0; i < ctx.funcRParams().getChildCount(); i++) {
-
+                    Type paramType = getExpType(ctx.funcRParams().param(i).exp());
+                    if (!curScope.isSameType(paramType, functionType.getParamsType().get(i))) {
+                        OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
+                    }
                 }
             }
             return functionType.getRetTy();
