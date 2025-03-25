@@ -185,7 +185,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
-            System.out.println(ctx.ASSIGN().getSymbol().getLine());
+            System.out.println(ctx.lVal().getText());
             Type lType = curScope.find(ctx.lVal().getText());
             Type rType = getExpType(ctx.exp());
             System.out.println(lType);
