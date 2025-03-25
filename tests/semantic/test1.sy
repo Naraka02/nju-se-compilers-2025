@@ -3,7 +3,7 @@ void ddd() {
 };
 
 int aaa(){
-    int a = ddd();
+    int a = ddd(a);
 };
 int vvv2;
 int main() {
