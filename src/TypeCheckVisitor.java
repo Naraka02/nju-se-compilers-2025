@@ -230,11 +230,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return null;
         } else if (ctx.IF() != null || ctx.WHILE() != null) {
             if (ctx.cond().exp() != null) {
-                System.out.println(ctx.cond().exp().getText());
-                Type type = getExpType(ctx.cond().exp());
-                if (type != IntType.getI32()) {
-                    OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.cond().exp().getStart().getLine(), "");
-                }
+                getExpType(ctx.cond().exp());
             } else {
                 visit(ctx.cond());
             }
