@@ -1,5 +1,5 @@
 int main() {
-const int a = 1;
+const int a = 1,b, c;
 const int b[2] = {2, 2};
 const int c[2][5] = {1, 2};
 const int a;
