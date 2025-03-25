@@ -150,7 +150,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             }
             return leftType;
         } else {
-            return visit(ctx.exp(0));
+            return IntType.getI32();
         }
     }
 
