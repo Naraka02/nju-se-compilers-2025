@@ -25,6 +25,7 @@ class SymbolTable {
             }
             ArrayType arrayType = (ArrayType) type;
             while (name.endsWith("]")) {
+                System.out.println(name);
                  type = arrayType.getContained();
                  arrayType = type instanceof ArrayType ? (ArrayType) type : null;
                  name = name.substring(0, name.lastIndexOf("["));
