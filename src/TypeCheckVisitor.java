@@ -176,11 +176,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     public Type visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
             Type leftType = visit(ctx.lVal());
-            if (leftType == null) {
-                return null;
-            }
             Type rightType = visit(ctx.exp());
-            if (rightType == null) {
+            if (leftType == null || rightType == null) {
                 return null;
             }
             if (!leftType.isSameType(rightType)) {
