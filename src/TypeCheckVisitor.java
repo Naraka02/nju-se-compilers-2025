@@ -143,9 +143,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
 
         FunctionType functionType = new FunctionType(retType, paramsTyList);
-        System.out.println(curScope.find(ctx.IDENT().getText()));
-        curScope.put(funcName, functionType);
 
+        curScope.put(funcName, functionType);
+        System.out.println(curScope.find(ctx.IDENT().getText()));
         visitBlock(ctx.block());
         curScope = curScope.parent;
         return null;
