@@ -185,8 +185,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
-            System.out.println(ctx.lVal().getText());
             Type lType = curScope.find(ctx.lVal().getText());
+            if (lType == null) {
+                OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
+                return null;
+            }
             Type rType = getExpType(ctx.exp());
             System.out.println(lType);
             if (!curScope.isSameType(lType, rType)) {
