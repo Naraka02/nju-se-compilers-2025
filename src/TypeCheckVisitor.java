@@ -343,6 +343,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     public Type getLvalType(SysYParser.LValContext ctx) {
         Type type = curScope.find(ctx.getText());
+        System.out.println(ctx.getText());
         if (type instanceof IntType && ctx.getText().contains("[")) {
             OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.getStart().getLine(), ctx.getText());
         }
