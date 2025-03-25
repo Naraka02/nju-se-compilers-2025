@@ -188,10 +188,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             Type lType = curScope.find(ctx.lVal().getText());
             if (lType == null) {
                 OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
-                return null;
             }
             Type rType = getExpType(ctx.exp());
-            if (rType == null) {
+            if (rType == null || lType == null) {
                 return null;
             }
             if (!curScope.isSameType(lType, rType)) {
