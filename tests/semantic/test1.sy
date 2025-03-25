@@ -1,4 +1,6 @@
 
 int main() {
+    int a = 1;
+    int bbb1;
     bbb1[bbb1[954] ]=1 ;
 }
