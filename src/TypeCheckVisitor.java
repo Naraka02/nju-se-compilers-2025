@@ -280,7 +280,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             }
             return type;
         } else if (ctx.IDENT() != null) {
-            System.out.println(ctx.IDENT().getText());
             type = curScope.find(ctx.IDENT().getText());
             if (type == null) {
                 OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
@@ -291,11 +290,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 return null;
             }
             FunctionType functionType = (FunctionType) type;
+            if (ctx.funcRParams().param().size() != functionType.getParamsType().size()) {
+                OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
+            }
             if (ctx.funcRParams() != null) {
-
-                if (ctx.funcRParams().param().size() != functionType.getParamsType().size()) {
-                    OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
-                }
                 for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
                     Type paramType = getExpType(ctx.funcRParams().param(i).exp());
                     if (!curScope.isSameType(paramType, functionType.getParamsType().get(i))) {
