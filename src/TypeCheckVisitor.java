@@ -275,8 +275,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 if (ctx.funcRParams().param().size() != functionType.getParamsType().size()) {
                     OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 }
-                for (int i = 0; i < ctx.funcRParams().getChildCount(); i++) {
-
+                for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
                     Type paramType = getExpType(ctx.funcRParams().param(i).exp());
                     if (!curScope.isSameType(paramType, functionType.getParamsType().get(i))) {
                         OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
