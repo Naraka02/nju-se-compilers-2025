@@ -280,7 +280,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else if (ctx.unaryOp() != null) {
             type = getExpType(ctx.exp(0));
             if (!(type instanceof IntType)) {
-                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
+                //OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
             }
             return type;
         } else if (ctx.IDENT() != null) {
