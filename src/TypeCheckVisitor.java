@@ -90,7 +90,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
-                visitInitVal(ctx.initVal());
+                if (getInitValType(ctx.initVal()) != IntType.getI32()) {
+                    OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
+                }
             }
             curScope.put(varName, IntType.getI32());
         } else {
@@ -110,10 +112,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         return null;
     }
 
-    @Override
-    public Void visitInitVal(SysYParser.InitValContext ctx) {
+    public Type getInitValType(SysYParser.InitValContext ctx) {
         if (ctx.exp() != null) {
-            getExpType(ctx.exp());
+            return getExpType(ctx.exp());
         }
         return null;
     }
