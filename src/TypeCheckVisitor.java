@@ -109,6 +109,56 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     }
 
     @Override
+    public Type visitConstDef(SysYParser.ConstDefContext ctx) {
+        String varName = ctx.IDENT().getText();
+        if (curScope.inCurrentScope(varName)) {
+            OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
+            return null;
+        }
+
+        if (ctx.constExp().isEmpty()) {
+            if (ctx.ASSIGN() != null) {
+                visitConstInitVal(ctx.constInitVal());
+                Type assignType = ctx.constInitVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : visit(ctx.constInitVal());
+                if (assignType instanceof ArrayType) {
+                    OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
+                    return null;
+                }
+            }
+            curScope.put(varName, IntType.getI32());
+            return IntType.getI32();
+        } else {
+            int dim = ctx.constExp().size();
+            for (int i = 0; i < dim; i++) {
+                visit(ctx.constExp(i));
+            }
+            if (ctx.ASSIGN() != null) {
+                visitConstInitVal(ctx.constInitVal());
+                Type assignType = ctx.constInitVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : visit(ctx.constInitVal());
+                if (assignType instanceof IntType) {
+                    OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
+                    return null;
+                }
+            }
+            Type arrType = getNDimArrayType(dim);
+            curScope.put(varName, arrType);
+            return arrType;
+        }
+    }
+
+    @Override
+    public Type visitConstInitVal(SysYParser.ConstInitValContext ctx) {
+        if (ctx.constExp() != null) {
+            return visit(ctx.constExp());
+        } else {
+            for (int i = 0; i < ctx.constInitVal().size(); i++) {
+                visit(ctx.constInitVal(i));
+            }
+        }
+        return null;
+    }
+
+    @Override
     public Type visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
             return visit(ctx.lVal());
