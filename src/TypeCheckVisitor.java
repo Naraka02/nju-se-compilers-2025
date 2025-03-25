@@ -328,7 +328,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitCond(SysYParser.CondContext ctx) {
         if (ctx.exp() != null) {
-            if(getExpType(ctx.exp()) instanceof ArrayType || getExpType(ctx.exp()) instanceof FunctionType) {
+            Type type = getExpType(ctx.exp());
+            if(type instanceof ArrayType || type instanceof FunctionType) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "Operator type mismatch");
                 return null;
             }
