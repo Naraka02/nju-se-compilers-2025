@@ -42,7 +42,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         visit(ctx.block());
         curScope = curScope.parent;
         curFuncType = null;
-        System.out.println(funcName);
         return funcType;
     }
 
@@ -78,6 +77,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             for (int i = 0; i < dim; i++) {
                 visit(ctx.constExp(i));
             }
+            if (ctx.ASSIGN() != null) {
+                visitInitVal(ctx.initVal());
+            }
             Type arrType = getNDimArrayType(dim);
             curScope.put(varName, arrType);
             return arrType;
@@ -102,7 +104,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             return visit(ctx.lVal());
         } else if (ctx.unaryOp() != null) {
             Type type = visit(ctx.exp(0));
-            System.out.println(type);
             if (type instanceof ArrayType || type instanceof FuncType) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.unaryOp().getStart().getLine(), "");
                 return null;
