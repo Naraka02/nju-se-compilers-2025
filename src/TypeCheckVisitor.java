@@ -315,7 +315,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     @Override
     public Void visitCond(SysYParser.CondContext ctx) {
-        System.out.println(ctx.getText());
+        System.out.println(ctx.getChildCount());
         if (ctx.exp() != null) {
             getExpType(ctx.exp());
         }
