@@ -15,7 +15,7 @@ def run_tests(test_folder):
             output_file.write(result.stderr)
 
         diff_result = subprocess.run(
-            f"diff <(awk -F':' '{{print $1}}' {output_path}) <(awk -F':' '{{print $1}}' {expected_output_path})",
+            f"colordiff <(awk -F':' '{{print $1}}' {output_path}) <(awk -F':' '{{print $1}}' {expected_output_path})",
             shell=True, capture_output=True, text=True, executable='/bin/bash'
         )
         if diff_result.stdout:
