@@ -274,11 +274,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else if (ctx.IDENT() != null) {
             type = curScope.find(ctx.IDENT().getText());
             if (type == null) {
-                System.out.println(ctx.IDENT().getText());
                 OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
             }
             if (!(type instanceof FunctionType)) {
+                System.out.println(ctx.IDENT().getText());
                 OutputHelper.printSemanticError(ErrorType.INVALID_FUNC_CALL, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
             }
