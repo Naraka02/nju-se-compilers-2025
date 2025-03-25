@@ -22,5 +22,5 @@ def run_tests(test_folder):
             print(f"Test {test_file} passed.")
         os.remove(output_path)
 
-test_folder = "./tests"
+test_folder = "./tests/semantic"
 run_tests(test_folder)
