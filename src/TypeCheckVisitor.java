@@ -69,6 +69,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
                 visitInitVal(ctx.initVal());
+                Type assignType = ctx.initVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : visit(ctx.initVal());
+                if (assignType instanceof ArrayType) {
+                    OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
+                    return null;
+                }
             }
             curScope.put(varName, IntType.getI32());
             return IntType.getI32();
@@ -79,6 +84,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             }
             if (ctx.ASSIGN() != null) {
                 visitInitVal(ctx.initVal());
+                Type assignType = ctx.initVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : visit(ctx.initVal());
+                if (assignType instanceof IntType) {
+                    OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
+                    return null;
+                }
             }
             Type arrType = getNDimArrayType(dim);
             curScope.put(varName, arrType);
