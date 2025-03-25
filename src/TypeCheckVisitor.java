@@ -188,6 +188,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             System.out.println(ctx.ASSIGN().getSymbol().getLine());
             Type lType = curScope.find(ctx.lVal().getText());
             Type rType = getExpType(ctx.exp());
+            System.out.println(lType);
             if (!curScope.isSameType(lType, rType)) {
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "Assignment type mismatch");
             }
