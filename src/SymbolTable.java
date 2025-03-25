@@ -2,7 +2,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 class SymbolTable {
-    private Map<String, Type> symbols = new HashMap<>();
+    private final Map<String, Type> symbols = new HashMap<>();
     SymbolTable parent;
 
     public SymbolTable() {}

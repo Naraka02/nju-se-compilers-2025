@@ -143,6 +143,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
 
         FunctionType functionType = new FunctionType(retType, paramsTyList);
+        System.out.println(curScope.find(ctx.IDENT().getText()));
         curScope.put(funcName, functionType);
 
         visitBlock(ctx.block());
@@ -261,7 +262,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return type;
         } else if (ctx.IDENT() != null) {
             type = curScope.find(ctx.IDENT().getText());
-            System.out.println(type);
             if (type == null) {
                 OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
