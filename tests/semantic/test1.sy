@@ -1,6 +1,10 @@
-void ddd();
+void ddd() {
 
-int aaa();
+};
+
+int aaa(){
+
+};
 
 int main() {
 int ccc1=ddd(aaa(+ccc1[-aaa()*359],
