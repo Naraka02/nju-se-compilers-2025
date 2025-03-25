@@ -8,33 +8,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     private SymbolTable curScope = globalScope;
 
     @Override
-    public Void visitProgram(SysYParser.ProgramContext ctx) {
-        visitChildren(ctx);
-        return null;
-    }
-
-    @Override
-    public Void visitCompUnit(SysYParser.CompUnitContext ctx) {
-        visitChildren(ctx);
-        return null;
-    }
-
-    @Override
-    public Void visitDecl(SysYParser.DeclContext ctx) {
-        visitChildren(ctx);
-        return null;
-    }
-
-    @Override
     public Void visitConstDecl(SysYParser.ConstDeclContext ctx) {
         for (int i = 0; i < ctx.constDef().size(); i++) {
             visit(ctx.constDef(i));
         }
-        return null;
-    }
-
-    @Override
-    public Void visitBType(SysYParser.BTypeContext ctx) {
         return null;
     }
 
