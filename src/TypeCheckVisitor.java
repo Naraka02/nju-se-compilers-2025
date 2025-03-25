@@ -197,10 +197,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             Type retType;
             ParserRuleContext funcDefCtx = (ParserRuleContext) ctx.getParent();
             while (!(funcDefCtx instanceof SysYParser.FuncDefContext)) {
-                funcDefCtx = (ParserRuleContext) funcDefCtx.getParent();
+                funcDefCtx = funcDefCtx.getParent();
             }
             String funcName = ((SysYParser.FuncDefContext) funcDefCtx).IDENT().getText();
-            Type funcType = curScope.find(funcName);
+            FunctionType funcType = (FunctionType) curScope.find(funcName);
             if (ctx.exp() != null) {
                 retType = getExpType(ctx.exp());
             } else {
