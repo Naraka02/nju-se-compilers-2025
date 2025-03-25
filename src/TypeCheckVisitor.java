@@ -184,13 +184,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
-            Type lType = curScope.find(ctx.lVal().getText());
-            if (lType instanceof IntType && ctx.lVal().getText().contains("[")) {
-                OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.lVal().getStart().getLine(), ctx.lVal().getText());
-            }
-            if (lType == null) {
-                OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
-            }
+            Type lType = getLvalType(ctx.lVal());
             if (lType instanceof FunctionType) {
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_TO_FUNC, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
                 lType = null;
@@ -235,13 +229,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Type getExpType(SysYParser.ExpContext ctx) {
         Type type = null;
         if (ctx.lVal() != null) {
-            type = curScope.find(ctx.lVal().getText());
-            if (type instanceof IntType && ctx.lVal().getText().contains("[")) {
-                OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.lVal().getStart().getLine(), ctx.lVal().getText());
-            }
-            if (type == null) {
-                OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.lVal().getStart().getLine(), ctx.lVal().getText());
-            }
+            type = getLvalType(ctx.lVal());
         } else if (ctx.number() != null) {
             return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
@@ -295,12 +283,14 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         return null;
     }
 
-    @Override
-    public Void visitLVal(SysYParser.LValContext ctx) {
-        String varName = ctx.IDENT().getText();
-        Type type = curScope.find(varName);
-
-        return null;
+    public Type getLvalType(SysYParser.LValContext ctx) {
+        Type type = curScope.find(ctx.getText());
+        if (type instanceof IntType && ctx.getText().contains("[")) {
+            OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.getStart().getLine(), ctx.getText());
+        }
+        if (type == null) {
+            OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.getStart().getLine(), ctx.getText());
+        }
     }
 
     @Override
