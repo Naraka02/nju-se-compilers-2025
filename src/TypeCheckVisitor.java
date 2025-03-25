@@ -133,10 +133,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             retType = IntType.getI32();
         }
         if (ctx.funcFParams() != null) {
+            curScope = new SymbolTable(curScope);
             visit(ctx.funcFParams());
             for (int i = 0; i < ctx.funcFParams().funcFParam().size(); i++) {
                 Type paramType = curScope.find(ctx.funcFParams().funcFParam(i).IDENT().getText());
-                System.out.println(paramType);
                 paramsTyList.add(paramType);
             }
         }
@@ -163,12 +163,28 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     @Override
     public Void visitFuncFParam(SysYParser.FuncFParamContext ctx) {
+        String paramName = ctx.IDENT().getText();
+        if (curScope.containsInCurrentScope(paramName)) {
+            OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), paramName);
+            return null;
+        }
+        if (ctx.exp().isEmpty()) {
+            curScope.put(paramName, IntType.getI32());
+        } else {
+            int dim = ctx.exp().size() + 1;
+            Type arrayType = IntType.getI32();
+            for (int i = dim - 1; i >= 0; i--) {
+                visit(ctx.exp(i));
+                int numElements = Integer.parseInt(ctx.exp(i).getText());
+                arrayType = new ArrayType(arrayType, numElements);
+            }
+            curScope.put(paramName, arrayType);
+        }
         return null;
     }
 
     @Override
     public Void visitBlock(SysYParser.BlockContext ctx) {
-        curScope = new SymbolTable(curScope);
         ctx.blockItem().forEach(this::visit);
         curScope = curScope.parent;
         return null;
