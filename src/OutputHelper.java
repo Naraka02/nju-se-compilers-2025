@@ -10,7 +10,7 @@ public class OutputHelper {
                 detailMsg = "Undefined variable: " + message + "";
                 break;
             case FUNC_UNDEF:
-                detailMsg = "Undefined function: " + message + ".";
+                detailMsg = "Undefined function: " + message + "";
                 break;
             case VAR_REDEF:
                 detailMsg = "Redefined variable: " + message + ".";
