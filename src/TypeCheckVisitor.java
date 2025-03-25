@@ -136,6 +136,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             visit(ctx.funcFParams());
             for (int i = 0; i < ctx.funcFParams().funcFParam().size(); i++) {
                 Type paramType = curScope.find(ctx.funcFParams().funcFParam(i).IDENT().getText());
+                System.out.println(paramType);
                 paramsTyList.add(paramType);
             }
         }
@@ -143,7 +144,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         FunctionType functionType = new FunctionType(retType, paramsTyList);
         curScope.put(funcName, functionType);
 
-        visit(ctx.block());
+        visitBlock(ctx.block());
         return null;
     }
 
