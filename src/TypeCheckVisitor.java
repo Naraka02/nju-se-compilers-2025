@@ -254,13 +254,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
             type = getExpType(ctx.exp(0));
-            System.out.println(type);
             if (type instanceof ArrayType) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
             }
             return type;
         } else if (ctx.IDENT() != null) {
-            System.out.println(ctx.IDENT().getText());
             type = curScope.find(ctx.IDENT().getText());
             if (type == null) {
                 OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
