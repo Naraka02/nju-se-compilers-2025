@@ -333,7 +333,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.getStart().getLine(), ctx.getText());
             return null;
         }
-        if (type instanceof IntType && ctx.getText().contains("[")) {
+        if (!(type instanceof ArrayType)&& ctx.getText().contains("[")) {
             OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.getStart().getLine(), ctx.getText());
         }
         for (int i = 0; i < ctx.exp().size(); i++) {
@@ -347,18 +347,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         for (int i = 0; i < ctx.param().size(); i++) {
             visit(ctx.param(i));
         }
-        return null;
-    }
-
-    @Override
-    public Void visitParam(SysYParser.ParamContext ctx) {
-        visit(ctx.exp());
-        return null;
-    }
-
-    @Override
-    public Void visitConstExp(SysYParser.ConstExpContext ctx) {
-        visit(ctx.exp());
         return null;
     }
 }
