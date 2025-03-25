@@ -356,7 +356,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
         if (type instanceof IntType && ctx.getText().contains("[")) {
             OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.getStart().getLine(), ctx.getText());
-            type = null;
         }
         for (int i = 0; i < ctx.exp().size(); i++) {
             getExpType(ctx.exp(i));
