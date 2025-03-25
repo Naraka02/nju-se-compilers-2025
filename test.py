@@ -12,7 +12,7 @@ def run_tests(test_folder):
         result = subprocess.run(['make', 'run', f'FILEPATH={test_path}', '-s'], capture_output=True, text=True)
         output_path = test_path.replace('.sy', '.tmp')
         with open(output_path, 'w') as output_file:
-            output_file.write(result.stdout)
+            output_file.write(result.stderr)
 
         diff_result = subprocess.run(['colordiff', output_path, expected_output_path, '-b'], capture_output=True, text=True)
         if diff_result.stdout:
