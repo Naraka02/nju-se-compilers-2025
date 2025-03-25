@@ -87,9 +87,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
             return null;
         }
-        System.out.println(ctx.getText());
         if (ctx.constExp().isEmpty()) {
-
             if (ctx.ASSIGN() != null) {
                 visitInitVal(ctx.initVal());
             }
@@ -101,6 +99,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 visit(ctx.constExp(i));
                 int numElements = Integer.parseInt(ctx.constExp(i).getText());
                 arrayType = new ArrayType(arrayType, numElements);
+            }
+            if (ctx.ASSIGN() != null) {
+                visitInitVal(ctx.initVal());
             }
             curScope.put(varName, arrayType);
         }
