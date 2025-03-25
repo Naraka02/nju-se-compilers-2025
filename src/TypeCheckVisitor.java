@@ -87,9 +87,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
             return null;
         }
-
+        System.out.println(ctx.getText());
         if (ctx.constExp().isEmpty()) {
-            System.out.println(ctx.getText());
+
             if (ctx.ASSIGN() != null) {
                 visitInitVal(ctx.initVal());
             }
