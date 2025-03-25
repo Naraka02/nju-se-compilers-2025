@@ -6,6 +6,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     private final SymbolTable globalScope = new SymbolTable();
     private SymbolTable curScope = globalScope;
+    private boolean hasError = false;
 
     @Override
     public Void visitConstDecl(SysYParser.ConstDeclContext ctx) {
@@ -192,9 +193,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     @Override
     public Void visitStmt(SysYParser.StmtContext ctx) {
+        hasError = false;
         if (ctx.ASSIGN() != null) {
             Type lType = getLValType(ctx.lVal());
-            if (lType instanceof FunctionType) {
+            if (lType instanceof FunctionType && !hasError) {
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_TO_FUNC, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
                 return null;
             }
@@ -202,7 +204,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             if (rType == null || lType == null) {
                 return null;
             }
-            if (!curScope.isSameType(lType, rType)) {
+            if (!curScope.isSameType(lType, rType) && !hasError) {
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
             }
             return null;
@@ -232,7 +234,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             } else {
                 retType = VoidType.getVoid();
             }
-            if (!curScope.isSameType(funcType.getRetTy(), retType)) {
+            if (!curScope.isSameType(funcType.getRetTy(), retType) && !hasError) {
                 OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "Return type mismatch");
             }
             return null;
@@ -259,24 +261,29 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             type = getExpType(ctx.exp(0));
             if (!(type instanceof IntType)) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
+                hasError = true;
             }
             return type;
         } else if (ctx.IDENT() != null) {
             type = curScope.find(ctx.IDENT().getText());
             if (type == null) {
+                hasError = true;
                 OutputHelper.printSemanticError(ErrorType.FUNC_UNDEF, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
             }
             if (!(type instanceof FunctionType)) {
+                hasError = true;
                 OutputHelper.printSemanticError(ErrorType.INVALID_FUNC_CALL, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 return null;
             }
             FunctionType functionType = (FunctionType) type;
             if (ctx.funcRParams() == null && !functionType.getParamsType().isEmpty()) {
+                hasError = true;
                 OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
             }
             if (ctx.funcRParams() != null) {
                 if (ctx.funcRParams().param().size() != functionType.getParamsType().size()) {
+                    hasError = true;
                     OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                     return null;
                 }
@@ -286,6 +293,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                         break;
                     }
                     if (!curScope.isSameType(paramType, functionType.getParamsType().get(i))) {
+                        hasError = true;
                         OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                     }
                 }
@@ -296,6 +304,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else if (ctx.exp(1) != null) {
             Type lType = getExpType(ctx.exp(0));
             if (lType != IntType.getI32() && lType != null) {
+                hasError = true;
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
@@ -304,6 +313,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 return null;
             }
             if (rType != IntType.getI32()) {
+                hasError = true;
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
@@ -330,10 +340,12 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Type getLValType(SysYParser.LValContext ctx) {
         Type type = curScope.find(ctx.getText());
         if (type == null) {
+            hasError = true;
             OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.getStart().getLine(), ctx.getText());
             return null;
         }
         if (!(type instanceof ArrayType)&& ctx.getText().contains("[")) {
+            hasError = true;
             OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.getStart().getLine(), ctx.getText());
         }
         for (int i = 0; i < ctx.exp().size(); i++) {
