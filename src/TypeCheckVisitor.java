@@ -255,7 +255,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
             type = getExpType(ctx.exp(0));
-            if (type instanceof ArrayType) {
+            if (!(type instanceof IntType)) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
             }
             return type;
