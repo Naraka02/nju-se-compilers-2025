@@ -185,6 +185,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
+            System.out.println(ctx.getText());
             Type lType = curScope.find(ctx.lVal().getText());
             Type rType = getExpType(ctx.exp());
             if (!curScope.isSameType(lType, rType)) {
@@ -207,6 +208,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 retType = VoidType.getVoid();
             }
             if (!curScope.isSameType(funcType, retType)) {
+                System.out.println(funcName);
                 OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "Return type mismatch");
             }
             return null;
