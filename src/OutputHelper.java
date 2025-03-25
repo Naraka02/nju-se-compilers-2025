@@ -7,41 +7,41 @@ public class OutputHelper {
         String detailMsg;
         switch (errorType) {
             case VAR_UNDEF:
-                detailMsg = "Undefined variable: " + message + "";
+                detailMsg = "Undefined variable: " + message;
                 break;
             case FUNC_UNDEF:
-                detailMsg = "Undefined function: " + message + "";
+                detailMsg = "Undefined function: " + message;
                 break;
             case VAR_REDEF:
-                detailMsg = "Redefined variable: " + message + ".";
+                detailMsg = "Redefined variable: " + message;
                 break;
             case FUNC_REDEF:
-                detailMsg = "Redefined function: " + message + ".";
+                detailMsg = "Redefined function: " + message;
                 break;
             case ASSIGN_MISMATCH:
-                detailMsg = "type.Type mismatched for assignment.";
+                detailMsg = "type.Type mismatched for assignment";
                 break;
             case OP_MISMATCH:
-                detailMsg = "type.Type mismatched for operands.";
+                detailMsg = "type.Type mismatched for operands";
                 break;
             case RET_MISMATCH:
-                detailMsg = "type.Type mismatched for return.";
+                detailMsg = "type.Type mismatched for return";
                 break;
             case FUNC_PARAM_MISMATCH:
-                detailMsg = "Function is not applicable for arguments.";
+                detailMsg = "Function is not applicable for arguments";
                 break;
             case INVALID_ARRAY:
-                detailMsg = "Not an array: " + message + ".";
+                detailMsg = "Not an array: " + message;
                 break;
             case INVALID_FUNC_CALL:
-                detailMsg = "Not a function: " + message + ".";
+                detailMsg = "Not a function: " + message;
                 break;
             case ASSIGN_TO_FUNC:
-                detailMsg = "The left-hand side of an assignment must be a variable.";
+                detailMsg = "The left-hand side of an assignment must be a variable";
                 break;
             default:
-                detailMsg = "Invalid error type.";
+                detailMsg = "Invalid error type";
         }
-        System.err.println(baseMsg + detailMsg);
+        System.err.println(baseMsg + detailMsg + ".");
     }
 }
