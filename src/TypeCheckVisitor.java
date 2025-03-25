@@ -312,11 +312,15 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return getExpType(ctx.exp(0));
         } else if (ctx.exp(1) != null) {
             Type lType = getExpType(ctx.exp(0));
+            if (lType != IntType.getI32()) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
+                return null;
+            }
             Type rType = getExpType(ctx.exp(1));
             if (lType == null || rType == null) {
                 return null;
             }
-            if (lType != IntType.getI32() || rType != IntType.getI32()) {
+            if (rType != IntType.getI32()) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
