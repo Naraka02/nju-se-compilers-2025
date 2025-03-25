@@ -171,13 +171,14 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         if (ctx.exp().isEmpty()) {
             curScope.put(paramName, IntType.getI32());
         } else {
-            int dim = ctx.exp().size() + 1;
+            int dim = ctx.exp().size();
             Type arrayType = IntType.getI32();
             for (int i = dim - 1; i >= 0; i--) {
                 visit(ctx.exp(i));
                 int numElements = Integer.parseInt(ctx.exp(i).getText());
                 arrayType = new ArrayType(arrayType, numElements);
             }
+            arrayType = new ArrayType(arrayType, 0);
             curScope.put(paramName, arrayType);
         }
         return null;
