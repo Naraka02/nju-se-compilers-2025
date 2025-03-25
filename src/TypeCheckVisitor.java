@@ -79,7 +79,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
                 Type initValType = getInitValType(ctx.initVal());
-                if (!(initValType instanceof IntType)) {
+                if (!(initValType instanceof IntType) && initValType != null) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
                 }
             }
