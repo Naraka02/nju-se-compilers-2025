@@ -189,6 +189,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             if (lType == null) {
                 OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
             }
+            if (lType instanceof FunctionType) {
+                OutputHelper.printSemanticError(ErrorType.ASSIGN_TO_FUNC, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
+            }
             Type rType = getExpType(ctx.exp());
             if (rType == null || lType == null) {
                 return null;
@@ -213,7 +216,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 retType = VoidType.getVoid();
             }
             if (!curScope.isSameType(funcType.getRetTy(), retType)) {
-                System.out.println(funcName);
                 OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "Return type mismatch");
             }
             return null;
