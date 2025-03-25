@@ -41,7 +41,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Void visitConstDef(SysYParser.ConstDefContext ctx) {
         String constName = ctx.IDENT().getText();
         if (curScope.containsInCurrentScope(constName)) {
-            OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), "Redefined constant: " + constName);
+            OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), constName);
             return null;
         }
 
@@ -165,8 +165,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     @Override
     public Void visitBlock(SysYParser.BlockContext ctx) {
-        SymbolTable blockScope = new SymbolTable(curScope);
-        curScope = blockScope;
+        curScope = new SymbolTable(curScope);
         ctx.blockItem().forEach(this::visit);
         curScope = curScope.parent;
         return null;
