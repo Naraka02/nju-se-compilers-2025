@@ -315,7 +315,13 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
 
     @Override
     public Void visitCond(SysYParser.CondContext ctx) {
-        visitChildren(ctx);
+        if (ctx.exp() != null) {
+            getExpType(ctx.exp());
+        }
+        if (ctx.cond() != null) {
+            visitCond(ctx.cond(0));
+            visitCond(ctx.cond(1));
+        }
         return null;
     }
 
