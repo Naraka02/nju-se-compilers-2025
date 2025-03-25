@@ -3,4 +3,5 @@ void a() {}
 int main() {
     int a = 1;
     int b = a(c);
+    const int a = 1;
 }
