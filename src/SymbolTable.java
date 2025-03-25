@@ -20,6 +20,9 @@ class SymbolTable {
         if (name.contains("[")) {
             String arrayName = name.substring(0, name.indexOf("["));
             type = symbols.get(arrayName);
+            if (type instanceof IntType) {
+                return IntType.getI32();
+            }
             ArrayType arrayType = (ArrayType) type;
             while (name.endsWith("]")) {
                  type = arrayType.getContained();

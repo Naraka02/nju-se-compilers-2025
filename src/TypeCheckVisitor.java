@@ -231,6 +231,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         Type type = null;
         if (ctx.lVal() != null) {
             type = curScope.find(ctx.lVal().getText());
+            if (type instanceof IntType && ctx.lVal().getText().contains("[")) {
+                OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.lVal().getStart().getLine(), ctx.lVal().getText());
+            }
             if (type == null) {
                 OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.lVal().getStart().getLine(), ctx.lVal().getText());
             }
