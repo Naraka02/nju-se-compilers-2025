@@ -145,6 +145,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         curScope.put(funcName, functionType);
 
         visitBlock(ctx.block());
+        curScope = curScope.parent;
         return null;
     }
 
@@ -187,7 +188,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitBlock(SysYParser.BlockContext ctx) {
         ctx.blockItem().forEach(this::visit);
-        curScope = curScope.parent;
         return null;
     }
 
