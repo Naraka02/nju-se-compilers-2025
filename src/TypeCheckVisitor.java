@@ -229,7 +229,14 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             }
             return null;
         } else if (ctx.IF() != null || ctx.WHILE() != null) {
-            visitCond(ctx.cond());
+            if (ctx.cond().exp() != null) {
+                Type type = getExpType(ctx.cond().exp());
+                if (type != IntType.getI32()) {
+                    OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.cond().exp().getStart().getLine(), "");
+                }
+            } else {
+                visit(ctx.cond());
+            }
             if (ctx.stmt(0) != null) {
                 visit(ctx.stmt(0));
             }
@@ -333,7 +340,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Void visitCond(SysYParser.CondContext ctx) {
         if (ctx.exp() != null) {
             Type type = getExpType(ctx.exp());
-            if (type != IntType.getI32() && ctx.getChildCount() > 1) {
+            if (type != IntType.getI32() ) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
