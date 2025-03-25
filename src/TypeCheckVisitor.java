@@ -241,7 +241,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             getExpType(ctx.exp());
             return null;
         } else if (ctx.block() != null){
-            return visit(ctx.block());
+            curScope = new SymbolTable(curScope);
+            visit(ctx.block());
+            curScope = curScope.parent;
+            return null;
         } else {
             return null;
         }
