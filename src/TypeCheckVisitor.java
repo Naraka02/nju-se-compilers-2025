@@ -255,7 +255,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
             type = getExpType(ctx.exp(0));
-            System.out.println(ctx.getText());
             if (!(type instanceof IntType)) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
             }
@@ -275,14 +274,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 visit(ctx.funcRParams());
                 if (ctx.funcRParams().getChildCount() != functionType.getParamsType().size()) {
                     OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
-                    return null;
                 }
                 for (int i = 0; i < ctx.funcRParams().getChildCount(); i++) {
-                    visit(ctx.funcRParams().getChild(i));
-                    if (!ctx.funcRParams().getChild(i).getText().equals(functionType.getParamsType().get(i).toString())) {
-                        OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
-                        return null;
-                    }
+
                 }
             }
             return functionType.getRetTy();
@@ -321,27 +315,22 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     }
 
     @Override
-    public Void visitNumber(SysYParser.NumberContext ctx) {
-        return null;
-    }
-
-    @Override
-    public Void visitUnaryOp(SysYParser.UnaryOpContext ctx) {
-        return null;
-    }
-
-    @Override
     public Void visitFuncRParams(SysYParser.FuncRParamsContext ctx) {
+        for (int i = 0; i < ctx.param().size(); i++) {
+            visit(ctx.param(i));
+        }
         return null;
     }
 
     @Override
     public Void visitParam(SysYParser.ParamContext ctx) {
+        visit(ctx.exp());
         return null;
     }
 
     @Override
     public Void visitConstExp(SysYParser.ConstExpContext ctx) {
+        visit(ctx.exp());
         return null;
     }
 }
