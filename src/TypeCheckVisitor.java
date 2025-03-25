@@ -316,7 +316,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             if (lType == null || rType == null) {
                 return null;
             }
-            System.out.println(lType);
             if (lType != IntType.getI32() || rType != IntType.getI32()) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
@@ -346,6 +345,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         Type type = curScope.find(ctx.getText());
         if (type instanceof IntType && ctx.getText().contains("[")) {
             OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.getStart().getLine(), ctx.getText());
+            type = null;
         }
         if (type == null) {
             OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.getStart().getLine(), ctx.getText());
