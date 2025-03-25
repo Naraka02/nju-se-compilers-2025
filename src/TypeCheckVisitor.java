@@ -316,8 +316,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             if (lType == null || rType == null) {
                 return null;
             }
+            System.out.println(lType);
             if (lType != IntType.getI32() || rType != IntType.getI32()) {
-                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "Operator type mismatch");
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
             return IntType.getI32();
