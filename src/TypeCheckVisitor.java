@@ -21,6 +21,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     enum SymbolType { INT, ARRAY, FUNCTION }
 
     static class Symbol {
+        public SymbolType returnType;
         String name;
         SymbolType type;
         int dimensions;
