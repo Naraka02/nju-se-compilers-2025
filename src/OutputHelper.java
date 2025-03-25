@@ -7,7 +7,7 @@ public class OutputHelper {
         String detailMsg;
         switch (errorType) {
             case VAR_UNDEF:
-                detailMsg = "Undefined variable: " + message + ".";
+                detailMsg = "Undefined variable: " + message + "";
                 break;
             case FUNC_UNDEF:
                 detailMsg = "Undefined function: " + message + ".";
