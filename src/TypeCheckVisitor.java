@@ -144,11 +144,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     }
 
     @Override
-    public Void visitFuncType(SysYParser.FuncTypeContext ctx) {
-        return null;
-    }
-
-    @Override
     public Void visitFuncFParams(SysYParser.FuncFParamsContext ctx) {
         for (int i = 0; i < ctx.funcFParam().size(); i++) {
             visit(ctx.funcFParam(i));
