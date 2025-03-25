@@ -99,8 +99,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     public Type visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
             return visit(ctx.lVal());
-        } else if (ctx.number() != null) {
-            return visit(ctx.number());
         } else if (ctx.unaryOp() != null) {
             return visit(ctx.exp(0));
         } else if (ctx.IDENT() != null) {
