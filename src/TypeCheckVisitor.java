@@ -271,8 +271,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
             }
             FunctionType functionType = (FunctionType) type;
             if (ctx.funcRParams() != null) {
-                if (ctx.funcRParams().getChildCount() != functionType.getParamsType().size()) {
-                    System.out.println(ctx.funcRParams().getChildCount());
+
+                if (ctx.funcRParams().param().size() != functionType.getParamsType().size()) {
                     OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), ctx.IDENT().getText());
                 }
                 for (int i = 0; i < ctx.funcRParams().getChildCount(); i++) {
