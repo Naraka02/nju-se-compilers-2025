@@ -180,9 +180,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             if (leftType == null || rightType == null) {
                 return null;
             }
+            if (leftType instanceof FuncType) {
+                OutputHelper.printSemanticError(ErrorType.ASSIGN_TO_FUNC, ctx.ASSIGN().getSymbol().getLine(), "");
+                return null;
+            }
             if (!leftType.isSameType(rightType)) {
-                System.out.println(leftType);
-                System.out.println(rightType);
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
             }
         } else if (ctx.IF() != null) {
