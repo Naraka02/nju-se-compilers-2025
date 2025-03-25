@@ -181,6 +181,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
                 return null;
             }
             if (!leftType.isSameType(rightType)) {
+                System.out.println(leftType);
+                System.out.println(rightType);
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.ASSIGN().getSymbol().getLine(), "");
             }
         } else if (ctx.IF() != null) {
