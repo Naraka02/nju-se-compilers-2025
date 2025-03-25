@@ -348,14 +348,13 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
+            visit(ctx.exp(0));
             Type rType = getExpType(ctx.exp(1));
-            if (lType == null || rType == null) {
-                return null;
-            }
             if (rType != IntType.getI32()) {
                 OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
                 return null;
             }
+            visit(ctx.exp(1));
             return null;
         }
         return null;
