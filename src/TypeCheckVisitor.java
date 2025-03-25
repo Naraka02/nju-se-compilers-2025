@@ -84,7 +84,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Void visitVarDef(SysYParser.VarDefContext ctx) {
         String varName = ctx.IDENT().getText();
         if (curScope.containsInCurrentScope(varName)) {
-            OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), "Redefined variable: " + varName);
+            OutputHelper.printSemanticError(ErrorType.VAR_REDEF, ctx.IDENT().getSymbol().getLine(), varName);
             return null;
         }
 
@@ -233,7 +233,11 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         } else if (ctx.number() != null) {
             return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
-            return getExpType(ctx.exp(0));
+            type = getExpType(ctx.exp(0));
+            if (type instanceof ArrayType) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.getStart().getLine(), "");
+            }
+            return type;
         } else if (ctx.IDENT() != null) {
             type = curScope.find(ctx.IDENT().getText());
             if (type == null) {
