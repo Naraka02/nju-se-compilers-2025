@@ -42,6 +42,6 @@ public class OutputHelper {
             default:
                 detailMsg = "Invalid error type";
         }
-        System.err.print(baseMsg + detailMsg + ".");
+        System.out.println(baseMsg + detailMsg + ".");
     }
 }
