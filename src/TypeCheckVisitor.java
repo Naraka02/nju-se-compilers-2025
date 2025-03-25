@@ -156,10 +156,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     public Type visitLVal(SysYParser.LValContext ctx) {
         String varName = ctx.IDENT().getText();
         Type varType = curScope.find(varName);
-        if (varType instanceof FuncType) {
-            OutputHelper.printSemanticError(ErrorType.INVALID_FUNC_CALL, ctx.IDENT().getSymbol().getLine(), varName);
-            return null;
-        }
         if (varType == null) {
             OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.IDENT().getSymbol().getLine(), varName);
             return null;
