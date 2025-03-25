@@ -141,7 +141,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         }
 
         FunctionType functionType = new FunctionType(retType, paramsTyList);
-        System.out.println("Function " + funcName + " has type " + functionType);
         curScope.parent.put(funcName, functionType);
 
         visitBlock(ctx.block());
