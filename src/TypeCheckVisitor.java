@@ -119,6 +119,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     }
 
     public Type getInitValType(SysYParser.InitValContext ctx) {
+        if (ctx.getText().contains("{")) {
+            return new ArrayType(IntType.getI32(), 0);
+        }
         if (ctx.exp() != null) {
             return getExpType(ctx.exp());
         }
