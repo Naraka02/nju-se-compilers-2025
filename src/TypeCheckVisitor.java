@@ -2,6 +2,16 @@ import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.tree.*;
 import java.util.*;
 
+class Type {
+    TypeCheckVisitor.SymbolType type;
+    int dimensions;
+
+    Type(TypeCheckVisitor.SymbolType type, int dimensions) {
+        this.type = type;
+        this.dimensions = dimensions;
+    }
+}
+
 public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     private final List<String> errors = new ArrayList<>();
     private final Stack<Scope> scopes = new Stack<>();
@@ -219,15 +229,5 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     // 类型匹配判断
     private boolean isTypeMatch(Type t1, Type t2) {
         return t1.type == t2.type && t1.dimensions == t2.dimensions;
-    }
-
-    static class Type {
-        SymbolType type;
-        int dimensions;
-
-        Type(SymbolType type, int dimensions) {
-            this.type = type;
-            this.dimensions = dimensions;
-        }
     }
 }
