@@ -215,7 +215,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     @Override
     public Void visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
-            Type lType = getLvalType(ctx.lVal());
+            Type lType = getLValType(ctx.lVal());
             if (lType instanceof FunctionType) {
                 OutputHelper.printSemanticError(ErrorType.ASSIGN_TO_FUNC, ctx.ASSIGN().getSymbol().getLine(), ctx.lVal().getText());
                 lType = null;
@@ -270,7 +270,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
     public Type getExpType(SysYParser.ExpContext ctx) {
         Type type = null;
         if (ctx.lVal() != null) {
-            type = getLvalType(ctx.lVal());
+            type = getLValType(ctx.lVal());
         } else if (ctx.number() != null) {
             return IntType.getI32();
         } else if (ctx.unaryOp() != null) {
@@ -341,13 +341,16 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         return null;
     }
 
-    public Type getLvalType(SysYParser.LValContext ctx) {
+    public Type getLValType(SysYParser.LValContext ctx) {
         Type type = curScope.find(ctx.getText());
         if (type instanceof IntType && ctx.getText().contains("[")) {
             OutputHelper.printSemanticError(ErrorType.INVALID_ARRAY, ctx.getStart().getLine(), ctx.getText());
         }
         if (type == null) {
             OutputHelper.printSemanticError(ErrorType.VAR_UNDEF, ctx.getStart().getLine(), ctx.getText());
+        }
+        for (int i = 0; i < ctx.exp().size(); i++) {
+            visit(ctx.exp(i));
         }
         return type;
     }
