@@ -196,6 +196,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         } else if (ctx.RETURN() != null) {
             Type retType = (ctx.exp() == null) ? new VoidType() : visit(ctx.exp());
             if (!curFuncType.returnType.isSameType(retType)) {
+                System.out.println(curFuncType.returnType);
+                System.out.println(retType);
                 OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "");
             }
         } else if (ctx.exp() != null) {
