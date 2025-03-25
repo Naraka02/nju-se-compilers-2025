@@ -357,7 +357,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Void> {
         for (int i = 0; i < ctx.exp().size(); i++) {
             getExpType(ctx.exp(i));
         }
-        System.out.println(type);
         return type;
     }
 
