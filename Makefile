@@ -112,7 +112,7 @@ clean:
 clean-out:
 	rm -r $(OUTPUT_DIR)/*
 
-submit: clean
+submit: compile
 	git gc
 	bash submit.sh
 
