@@ -1,0 +1,6 @@
+Error type 7 at Line 2: type.Type mismatched for return.
+Error type 2 at Line 3: Undefined function: bbb.
+Error type 1 at Line 3: Undefined variable: ddd1.
+Error type 8 at Line 3: Function is not applicable for arguments.
+Error type 5 at Line 3: type.Type mismatched for assignment.
+Error type 8 at Line 5: Function is not applicable for arguments.
