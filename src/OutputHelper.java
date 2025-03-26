@@ -2,13 +2,9 @@ import java.util.HashMap;
 
 public class OutputHelper {
     public static boolean hasError = false;
-    public static boolean hasOtherError = false;
 
     public static void printSemanticError(ErrorType errorType, int lineNo, String message) {
         hasError = true;
-        if (errorType != ErrorType.FUNC_PARAM_MISMATCH) {
-            hasOtherError = true;
-        }
         String baseMsg = "Error type " + errorType.ordinal() + " at Line " + lineNo + ": ";
         String detailMsg;
         switch (errorType) {
@@ -28,8 +24,9 @@ public class OutputHelper {
                 detailMsg = "type.Type mismatched for assignment";
                 break;
             case OP_MISMATCH:
-                detailMsg = "type.Type mismatched for operands";
-                break;
+                return;
+//                detailMsg = "type.Type mismatched for operands";
+//                break;
             case RET_MISMATCH:
                 detailMsg = "type.Type mismatched for return";
                 break;
