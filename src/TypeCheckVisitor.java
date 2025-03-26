@@ -193,7 +193,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
                 }
                 for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
                     Type paramType = visit(ctx.funcRParams().param(i));
-                    if (paramType == null || !paramType.isSameType(((FuncType) funcType).paramTypes[i])) {
+                    if (paramType != null && !paramType.isSameType(((FuncType) funcType).paramTypes[i])) {
                         OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
                         return null;
                     }
@@ -278,16 +278,39 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
                 return null;
             }
             if (!curFuncType.returnType.isSameType(retType)) {
-                System.out.println(curFuncType.returnType);
-                System.out.println(retType);
                 OutputHelper.printSemanticError(ErrorType.RET_MISMATCH, ctx.RETURN().getSymbol().getLine(), "");
             }
         } else if (ctx.exp() != null) {
             visit(ctx.exp());
         } else if (ctx.block() != null){
-            return visit(ctx.block());
+            curScope = new SymbolTable(curScope);
+            visit(ctx.block());
+            curScope = curScope.parent;
         }
         return null;
+    }
+
+    @Override
+    public Type visitCond(SysYParser.CondContext ctx) {
+        if (ctx.exp() != null) {
+            Type type = visit(ctx.exp());
+            if (type instanceof ArrayType || type instanceof FuncType) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.exp().getStart().getLine(), "");
+            }
+        } else {
+            Type leftType = visit(ctx.cond(0));
+            Type rightType = visit(ctx.cond(1));
+            if (leftType instanceof ArrayType || leftType instanceof FuncType) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.cond(0).getStart().getLine(), "");
+            }
+            if (rightType instanceof ArrayType || rightType instanceof FuncType) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.cond(1).getStart().getLine(), "");
+            }
+            if (!leftType.isSameType(rightType)) {
+                OutputHelper.printSemanticError(ErrorType.OP_MISMATCH, ctx.cond(0).getStart().getLine(), "");
+            }
+        }
+        return IntType.getI32();
     }
 
     private Type getNDimArrayType(int dim) {
