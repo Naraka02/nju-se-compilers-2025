@@ -44,7 +44,7 @@ TIMEOUT := 10s
 $(shell mkdir -p $(OUTPUT_DIR))
 
 .PHONY: test-all test-file
-test-all: clean-out compile $(TEST_OUTPUTS) test-report
+test-all: compile $(TEST_OUTPUTS) test-report
 
 test-report:
 	@printf "\n\033[34m=== 测试汇总 ===\033[0m\n"
@@ -110,7 +110,7 @@ clean:
 	rm -rf src/.antlr
 
 clean-out:
-	rm -rf $(OUTPUT_DIR)
+	rm -r $(OUTPUT_DIR)/*
 
 submit: clean
 	git gc
