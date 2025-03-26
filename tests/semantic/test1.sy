@@ -1,12 +1,5 @@
-int d(int a[], int b) {
-    return 10;
-}
+int aaa(){
+return;
+int vvv2, ccc1={{}, bbb(), ddd1, aaa(-aaa1[ccc1[776]], +!!ccc1-514)}, aaa1, ddd1;
 
-int main() {
-    int a = 3;
-    int b = 4;
-    a = 5;
-    int c[] = {1};
-    a = a + b + c[0][0] + c;
-    return a + d();
 }
