@@ -79,9 +79,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             return IntType.getI32();
         } else {
             int dim = ctx.constExp().size();
-            for (int i = 0; i < dim; i++) {
-                visit(ctx.constExp(i));
-            }
             if (ctx.ASSIGN() != null) {
                 visit(ctx.initVal());
                 Type assignType = ctx.initVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : IntType.getI32();
