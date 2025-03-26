@@ -16,9 +16,9 @@ def run_tests(test_folder):
             output_file.write(result.stderr)
 
         with open(output_path, 'r') as output_file:
-            output_lines = output_file.readlines().strip()
+            output_lines = output_file.readlines()
         with open(expected_output_path, 'r') as expected_file:
-            expected_lines = expected_file.readlines().strip()
+            expected_lines = expected_file.readlines()
 
         diff = difflib.unified_diff(output_lines, expected_lines, fromfile='output', tofile='expected')
         diff_result = ''.join(diff)
