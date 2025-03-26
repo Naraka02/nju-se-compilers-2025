@@ -8,6 +8,6 @@ int main() {
     a = 5;
     int c[] = {1};
     a = a + b + c[0][0] + c;
-    a = d(1, 45);
+    a = d(-main);
     return a;
 }
