@@ -68,7 +68,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
 
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
-                visitInitVal(ctx.initVal());
+                if (visitInitVal(ctx.initVal()) == null) {
+                    return null;
+                }
                 Type assignType = ctx.initVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : IntType.getI32();
                 if (assignType instanceof ArrayType) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
@@ -83,7 +85,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
                 visit(ctx.constExp(i));
             }
             if (ctx.ASSIGN() != null) {
-                visitInitVal(ctx.initVal());
+                if (visitInitVal(ctx.initVal()) == null) {
+                    return null;
+                }
                 Type assignType = ctx.initVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : IntType.getI32();
                 if (assignType instanceof IntType) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
@@ -118,6 +122,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
 
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
+                if (visitConstInitVal(ctx.constInitVal()) == null) {
+                    return null;
+                }
                 visitConstInitVal(ctx.constInitVal());
                 Type assignType = ctx.constInitVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : IntType.getI32();
                 if (assignType instanceof ArrayType) {
@@ -133,7 +140,9 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
                 visit(ctx.constExp(i));
             }
             if (ctx.ASSIGN() != null) {
-                visitConstInitVal(ctx.constInitVal());
+                if (visitConstInitVal(ctx.constInitVal()) == null) {
+                    return null;
+                }
                 Type assignType = ctx.constInitVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : IntType.getI32();
                 if (assignType instanceof IntType) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
@@ -250,11 +259,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
     public Type visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.ASSIGN() != null) {
             Type leftType = visit(ctx.lVal());
-            if (leftType == null) {
-                return null;
-            }
             Type rightType = visit(ctx.exp());
-            if (rightType == null) {
+            if (leftType == null || rightType == null) {
                 return null;
             }
             if (leftType instanceof FuncType) {
