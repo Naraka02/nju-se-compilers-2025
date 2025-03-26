@@ -1,4 +1,4 @@
-int b() {
+int d() {
     return 10;
 }
 
@@ -8,6 +8,6 @@ int main() {
     a = 5;
     int c[] = {1};
     a = a + b + c[0][0] + c;
-    b(1,45);
+    d(1,45);
     return a;
 }
