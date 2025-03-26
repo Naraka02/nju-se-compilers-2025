@@ -44,7 +44,7 @@ TIMEOUT := 10s
 $(shell mkdir -p $(OUTPUT_DIR))
 
 .PHONY: test-all test-file
-test-all: compile $(TEST_OUTPUTS) test-report
+test-all: clean-out compile $(TEST_OUTPUTS) test-report
 
 test-report:
 	@printf "\n\033[34m=== 测试汇总 ===\033[0m\n"
