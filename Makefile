@@ -83,7 +83,7 @@ $(OUTPUT_DIR)/%.out: $(TEST_DIR)/%.sy
 # single file test
 test-file: compile
 ifndef FILE
-	$(error 请指定测试文件: make test-file FILE=path/to/test.sysy)
+	$(error 请指定测试文件: make test-file FILE=path/to/test.sy)
 endif
 	@$(COMPILE_COMMAND) $(FILE) > $(OUTPUT_DIR)/$(basename $(notdir $(FILE))).out
 
@@ -92,12 +92,12 @@ test: compile
 	@echo "旧测试目标已废弃，请使用："
 	@echo "  make clean    clean掉所有的out文件来清除cache保证正确测试"
 	@echo "  make test-all [TEST_MODE=DIFF]  测试全部用例[并且diff]"
-	@echo "  make test-file FILE=path/to/file.sysy"
+	@echo "  make test-file FILE=path/to/file.sy"
 
 
 # test: compile
 # 	$(call git_commit, "test")
-# 	nohup java -classpath ./classes:$(ANTLRPATH) Main ./tests/test1.sysy &
+# 	nohup java -classpath ./classes:$(ANTLRPATH) Main ./tests/test1.sy &
 
 
 clean:
