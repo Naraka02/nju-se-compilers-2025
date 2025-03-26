@@ -190,7 +190,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             }
             if (ctx.funcRParams() != null) {
                 if (ctx.funcRParams().param().size() != ((FuncType) funcType).paramTypes.length) {
-                    OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
+                    //OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
                     return null;
                 }
                 for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
