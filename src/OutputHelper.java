@@ -1,7 +1,14 @@
+import java.util.HashMap;
+
 public class OutputHelper {
     public static boolean hasError = false;
+    private static int[] errorList = new int[1005];
 
     public static void printSemanticError(ErrorType errorType, int lineNo, String message) {
+        if (errorList[lineNo] != 0 && errorList[lineNo] != errorType.ordinal()) {
+            return;
+        }
+        errorList[lineNo] = errorType.ordinal();
         hasError = true;
         String baseMsg = "Error type " + errorType.ordinal() + " at Line " + lineNo + ": ";
         String detailMsg;
