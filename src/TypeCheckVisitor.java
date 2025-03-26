@@ -243,6 +243,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             }
             varType = ((ArrayType) varType).baseType;
         }
+        System.out.println(varType);
         return varType;
     }
 
