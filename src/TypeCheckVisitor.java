@@ -69,6 +69,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
                 visit(ctx.initVal());
+                System.out.println(visit(ctx.initVal()));
                 Type assignType = ctx.initVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : IntType.getI32();
                 if (assignType instanceof ArrayType) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
