@@ -7,21 +7,17 @@ public class OutputHelper {
         String detailMsg;
         switch (errorType) {
             case VAR_UNDEF:
-                return;
-//                detailMsg = "Undefined variable: " + message;
-//                break;
+                detailMsg = "Undefined variable: " + message;
+                break;
             case FUNC_UNDEF:
-                return;
-//                detailMsg = "Undefined function: " + message;
-//                break;
+                detailMsg = "Undefined function: " + message;
+                break;
             case VAR_REDEF:
-                return;
-//                detailMsg = "Redefined variable: " + message;
-//                break;
+                detailMsg = "Redefined variable: " + message;
+                break;
             case FUNC_REDEF:
-                return;
-//                detailMsg = "Redefined function: " + message;
-//                break;
+                detailMsg = "Redefined function: " + message;
+                break;
             case ASSIGN_MISMATCH:
                 detailMsg = "type.Type mismatched for assignment";
                 break;
@@ -32,8 +28,9 @@ public class OutputHelper {
                 detailMsg = "type.Type mismatched for return";
                 break;
             case FUNC_PARAM_MISMATCH:
-                detailMsg = "Function is not applicable for arguments";
-                break;
+                return;
+//                detailMsg = "Function is not applicable for arguments";
+//                break;
             case INVALID_ARRAY:
                 detailMsg = "Not an array: " + message;
                 break;
