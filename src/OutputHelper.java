@@ -28,9 +28,8 @@ public class OutputHelper {
                 detailMsg = "type.Type mismatched for return";
                 break;
             case FUNC_PARAM_MISMATCH:
-                return;
-//                detailMsg = "Function is not applicable for arguments";
-//                break;
+                detailMsg = "Function is not applicable for arguments";
+                break;
             case INVALID_ARRAY:
                 detailMsg = "Not an array: " + message;
                 break;
