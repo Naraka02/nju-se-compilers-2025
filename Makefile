@@ -59,7 +59,7 @@ test-report:
 	fi
 
 # single out file
-$(OUTPUT_DIR)/%.out: $(TEST_DIR)/%.sysy
+$(OUTPUT_DIR)/%.out: $(TEST_DIR)/%.sy
 	@printf "测试 \033[34m%-25s\033[0m ... " "$*"
 	@-timeout $(TIMEOUT) $(COMPILE_COMMAND) $< > $@ 2>&1
 	@if [ "$(TEST_MODE)" = "DIFF" ]; then \
