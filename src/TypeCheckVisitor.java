@@ -243,7 +243,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             }
             varType = ((ArrayType) varType).baseType;
         }
-        System.out.println(varType);
         return varType;
     }
 
@@ -252,6 +251,8 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         if (ctx.ASSIGN() != null) {
             Type leftType = visit(ctx.lVal());
             Type rightType = visit(ctx.exp());
+            System.out.println(leftType);
+            System.out.println(rightType);
             if (leftType == null || rightType == null) {
                 return null;
             }
