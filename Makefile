@@ -31,7 +31,7 @@ antlr: $(LFILE) $(PFILE)
 # test configuration
 COMPILE_COMMAND := java -classpath ./classes:$(ANTLRPATH) Main
 
-TEST_DIR := tests/parser
+TEST_DIR := tests/semantic
 EXPECT_DIR := $(TEST_DIR)/expect
 OUTPUT_DIR := $(TEST_DIR)/out
 TEST_EXT := .sysy
