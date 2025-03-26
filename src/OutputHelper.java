@@ -2,7 +2,7 @@ import java.util.HashMap;
 
 public class OutputHelper {
     public static boolean hasError = false;
-    private static int[] errorList = new int[1005];
+    private static final int[] errorList = new int[100005];
 
     public static void printSemanticError(ErrorType errorType, int lineNo, String message) {
         if (errorList[lineNo] != 0 && errorList[lineNo] != errorType.ordinal()) {
