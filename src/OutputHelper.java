@@ -7,21 +7,24 @@ public class OutputHelper {
         String detailMsg;
         switch (errorType) {
             case VAR_UNDEF:
-                detailMsg = "Undefined variable: " + message;
-                break;
-            case FUNC_UNDEF:
-                detailMsg = "Undefined function: " + message;
-                break;
-            case VAR_REDEF:
-                detailMsg = "Redefined variable: " + message;
-                break;
-            case FUNC_REDEF:
-                detailMsg = "Redefined function: " + message;
-                break;
-            case ASSIGN_MISMATCH:
                 return;
-                //detailMsg = "type.Type mismatched for assignment";
-                //break;
+//                detailMsg = "Undefined variable: " + message;
+//                break;
+            case FUNC_UNDEF:
+                return;
+//                detailMsg = "Undefined function: " + message;
+//                break;
+            case VAR_REDEF:
+                return;
+//                detailMsg = "Redefined variable: " + message;
+//                break;
+            case FUNC_REDEF:
+                return;
+//                detailMsg = "Redefined function: " + message;
+//                break;
+            case ASSIGN_MISMATCH:
+                detailMsg = "type.Type mismatched for assignment";
+                break;
             case OP_MISMATCH:
                 detailMsg = "type.Type mismatched for operands";
                 break;
