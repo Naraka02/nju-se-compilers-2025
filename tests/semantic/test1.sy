@@ -2,7 +2,7 @@ int aaa(int a){
 return;
 int ccc1={{}, bbb(), ddd1, aaa(-aaa1[ccc1[776]], +!!ccc1-514)};
 int c = aaa();
-if (aaa() > 0) {
+if (aaa(a, 2) > 0) {
   return 0;
 }
 }
