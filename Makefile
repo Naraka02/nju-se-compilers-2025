@@ -34,9 +34,9 @@ COMPILE_COMMAND := java -classpath ./classes:$(ANTLRPATH) Main
 TEST_DIR := tests/semantic
 EXPECT_DIR := $(TEST_DIR)/expect
 OUTPUT_DIR := $(TEST_DIR)/out
-TEST_EXT := .sysy
+TEST_EXT := .sy
 TEST_FILES := $(shell find $(TEST_DIR) -name "*$(TEST_EXT)")
-TEST_OUTPUTS := $(addprefix $(OUTPUT_DIR)/,$(notdir $(TEST_FILES:.sysy=.out)))
+TEST_OUTPUTS := $(addprefix $(OUTPUT_DIR)/,$(notdir $(TEST_FILES:.sy=.out)))
 TEST_MODE ?= OUTPUT  # OUTPUT/DIFF two modes
 TIMEOUT := 10s
 
