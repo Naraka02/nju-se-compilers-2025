@@ -9,5 +9,5 @@ int main() {
     int c[] = {1};
     a = a + b + c[0][0] + c;
     a = d(c);
-    return a;
+    return a + d();
 }
