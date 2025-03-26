@@ -7,6 +7,6 @@ int main() {
     int b = 4;
     a = 5;
     int c = {1};
-    a = main + main;
+    a = a + main;
     return a;
 }
