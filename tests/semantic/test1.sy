@@ -1,6 +1,6 @@
+int a() {}
+
 int main() {
-const int a = 1,b, c;
-const int b[2] = {2, 2};
-const int c[2][5] = {1, 2};
-const int a;
+    int a = 1;
+    int b = a(a); // 报错(应报告类型10，该变量非函数)
 }
