@@ -1,5 +1,6 @@
 import os
 import subprocess
+import difflib
 
 def run_tests(test_folder):
     test_files = [f for f in os.listdir(test_folder) if f.endswith('.sy')]
@@ -14,13 +15,17 @@ def run_tests(test_folder):
         with open(output_path, 'w') as output_file:
             output_file.write(result.stderr)
 
-        diff_result = subprocess.run(
-            f"colordiff <(awk -F':' '{{print $1}}' {output_path}) <(awk -F':' '{{print $1}}' {expected_output_path})",
-            shell=True, capture_output=True, text=True, executable='/bin/bash'
-        )
-        if diff_result.stdout:
+        with open(output_path, 'r') as output_file:
+            output_lines = output_file.readlines()
+        with open(expected_output_path, 'r') as expected_file:
+            expected_lines = expected_file.readlines()
+
+        diff = difflib.unified_diff(output_lines, expected_lines, fromfile='output', tofile='expected')
+        diff_result = ''.join(diff)
+
+        if diff_result:
             print(f"Test {test_file} failed. Differences:")
-            print(diff_result.stdout)
+            print(diff_result)
         else:
             print(f"Test {test_file} passed.")
         os.remove(output_path)
