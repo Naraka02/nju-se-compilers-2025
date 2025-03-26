@@ -69,8 +69,6 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
         if (ctx.constExp().isEmpty()) {
             if (ctx.ASSIGN() != null) {
                 visit(ctx.initVal());
-                System.out.println(ctx.initVal().getText());
-                System.out.println(visit(ctx.initVal()));
                 Type assignType = ctx.initVal().getText().contains("{") ? new ArrayType(IntType.getI32(), 0) : IntType.getI32();
                 if (assignType instanceof ArrayType) {
                     OutputHelper.printSemanticError(ErrorType.ASSIGN_MISMATCH, ctx.IDENT().getSymbol().getLine(), varName);
@@ -190,7 +188,7 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
             }
             if (ctx.funcRParams() != null) {
                 if (ctx.funcRParams().param().size() != ((FuncType) funcType).paramTypes.length) {
-                    OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
+                    //OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
                     return null;
                 }
                 for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
