@@ -1,5 +1,5 @@
 int aaa(){
 return;
-int vvv2, ccc1={{}, bbb(), ddd1, aaa(-aaa1[ccc1[776]], +!!ccc1-514)}, aaa1, ddd1;
+int vvv2, ccc1={{}, bbb(), ddd1, aaa(-aaa1[ccc1[776]], +!!ccc1-514)};
 
 }
