@@ -193,8 +193,10 @@ public class TypeCheckVisitor extends SysYParserBaseVisitor<Type> {
                 }
                 for (int i = 0; i < ctx.funcRParams().param().size(); i++) {
                     Type paramType = visit(ctx.funcRParams().param(i));
-                    System.out.println(paramType);
-                    if (paramType != null && !paramType.isSameType(((FuncType) funcType).paramTypes[i])) {
+                    if (paramType == null) {
+                        return null;
+                    }
+                    if (!paramType.isSameType(((FuncType) funcType).paramTypes[i])) {
                         OutputHelper.printSemanticError(ErrorType.FUNC_PARAM_MISMATCH, ctx.IDENT().getSymbol().getLine(), funcName);
                         return null;
                     }
