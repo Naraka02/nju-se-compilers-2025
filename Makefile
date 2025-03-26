@@ -63,6 +63,7 @@ $(OUTPUT_DIR)/%.out: $(TEST_DIR)/%.sy
 	@printf "测试 \033[34m%-25s\033[0m ... " "$*"
 	@-timeout $(TIMEOUT) $(COMPILE_COMMAND) $< > $@ 2>&1
 	@if [ "$(TEST_MODE)" = "DIFF" ]; then \
+  		printf "\033[34m→ 检查结果\033[0m ... "; \
 		if [ -f "$(EXPECT_DIR)/$*.out" ]; then \
 			if diff -q $@ $(EXPECT_DIR)/$*.out >/dev/null; then \
 				printf "\033[32m✓ PASS\033[0m\n"; \
