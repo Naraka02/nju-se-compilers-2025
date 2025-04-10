@@ -15,10 +15,10 @@ ANTLRPATH = $(shell find /usr/local/lib -name "antlr-*-complete.jar")
 compile: antlr
 	$(call git_commit,"make")
 	mkdir -p classes
-	$(JAVAC) -classpath $(CLASSPATH) $(JAVAFILE) -d classes
+	$(JAVAC) -classpath "$(CLASSPATH)" $(JAVAFILE) -d classes
 
 run: compile
-	java -classpath ./classes:$(CLASSPATH) Main $(FILEPATH) $(IRPATH)
+	java -classpath "./classes:$(CLASSPATH)" Main $(FILEPATH) $(IRPATH)
 
 
 antlr: $(LFILE) $(PFILE)
