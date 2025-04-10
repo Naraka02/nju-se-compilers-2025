@@ -8,8 +8,8 @@ PFILE = $(shell find . -name "SysYParser.g4")
 LFILE = $(shell find . -name "SysYLexer.g4")
 JAVAFILE = $(shell find . -name "*.java")
 ANTLRPATH = $(shell find /usr/local/lib -name "antlr-*-complete.jar")
-LLVMPATH = $(shell find /usr/local/lib -name "llvm-*.jar")
-JAVACPPATH = $(shell find /usr/local/lib -name "javacpp-*.jar")
+LLVMPATH = llvm-13.0.1-1.5.7.jar:llvm-13.0.1-1.5.7-linux-x86_64.jar:llvm-platform-13.0.1-1.5.7.jar
+JAVACPPATH = javacpp-1.5.7.jar:javacpp-1.5.7-linux-x86_64.jar
 KOTLINPATH = $(shell find /usr/local/lib -name "kotlin-*.jar")
 LLVM4JPATH = $(shell find /usr/local/lib -name "llvm4j-*.jar")
 
