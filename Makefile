@@ -13,7 +13,7 @@ JAVACPPATH = javacpp-1.5.7.jar:javacpp-1.5.7-linux-x86_64.jar
 KOTLINPATH = $(shell find /usr/local/lib -name "kotlin-*.jar")
 LLVM4JPATH = $(shell find /usr/local/lib -name "llvm4j-*.jar")
 
-export CLASSPATH = $(ANTLRPATH):$(LLVMPATH):$(JAVACPPATH):$(KOTLINPATH):$(LLVM4JPATH)
+export CLASSPATH = $(ANTLRPATH):$(LLVMPATH):$(KOTLINPATH):$(LLVM4JPATH)
 
 compile: antlr
 	$(call git_commit,"make")
