@@ -1,7 +1,7 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@global = global i32 0
+@global = global i32 1
 
 define i32 @main() {
 mainEntry:

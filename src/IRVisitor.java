@@ -33,11 +33,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitVarDef(SysYParser.VarDefContext ctx) {
+        String varName = ctx.IDENT().getText();
         if (curFunc == null) {
-            var gVar = mod.addGlobalVariable(ctx.IDENT().getText(), i32, Option.empty()).unwrap();
+            var gVar = mod.addGlobalVariable(varName, i32, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 var initVal = visit(ctx.initVal());
                 gVar.setInitializer((Constant) initVal);
+            }
+        } else {
+            var lVar = builder.buildAlloca(i32, Option.of(varName));
+            if (ctx.initVal() != null) {
+                var initVal = visit(ctx.initVal());
+                builder.buildStore(initVal, lVar);
             }
         }
         return null;
