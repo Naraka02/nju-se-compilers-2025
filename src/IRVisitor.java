@@ -44,7 +44,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             var lVar = builder.buildAlloca(i32, Option.of(varName));
             if (ctx.initVal() != null) {
                 var initVal = visit(ctx.initVal());
-                builder.buildStore(initVal, lVar);
+                builder.buildStore(lVar, initVal);
             }
         }
         return null;
