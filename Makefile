@@ -1,6 +1,6 @@
 include Makefile.git
 
-export CLASSPATH=/usr/local/lib/antlr-*-complete.jar:/usr/local/lib/llvm-*.jar:/usr/local/lib/javacpp-*.jar:/usr/local/lib/llvm4j-*.jar:/usr/local/lib/kotlin-stdlib-*.jar
+export CLASSPATH=/usr/local/lib/antlr-*-complete.jar
 
 ANTLR = java -jar /usr/local/lib/antlr-*-complete.jar -listener -visitor -long-messages
 JAVAC = javac -g
