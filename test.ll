@@ -3,5 +3,6 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  ret i32 2
+  br i1 false, label %true, label %false
+  ret void
 }

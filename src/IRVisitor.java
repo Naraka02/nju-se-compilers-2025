@@ -43,7 +43,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.PLUS() != null) {
             var labelTrue = context.newBasicBlock("true");
             var labelFalse = context.newBasicBlock("false");
-            var tmp = visit(ctx.exp(0));
+            var gVal = mod.addGlobalVariable("g_var", context.getInt32Type(), Option.empty()).unwrap();
+            gVal.setInitializer(zero);
+            var loadInstruction = builder.buildLoad(gVal, Option.of("tmp"));
+            var tmp = loadInstruction.getLValue();
             var icmp = builder.buildIntCompare(IntPredicate.Equal, tmp, zero, Option.of("cmp"));
             var tmp1 = builder.buildZeroExt(icmp, context.getInt32Type(), Option.of("tmp1"));
             var cond = builder.buildIntCompare(IntPredicate.NotEqual, tmp1, zero, Option.of("cmp"));
