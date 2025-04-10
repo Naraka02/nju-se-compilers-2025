@@ -1,7 +1,5 @@
 include Makefile.git
 
-export CLASSPATH=/usr/local/lib/antlr-*-complete.jar:/usr/local/lib/llvm-*.jar:/usr/local/lib/javacpp-*.jar:/usr/local/lib/llvm4j-*.jar:/usr/local/lib/kotlin-stdlib-*.jar
-
 ANTLR = java -jar /usr/local/lib/antlr-*-complete.jar -listener -visitor -long-messages
 JAVAC = javac -g
 JAVA = java
@@ -10,6 +8,12 @@ PFILE = $(shell find . -name "SysYParser.g4")
 LFILE = $(shell find . -name "SysYLexer.g4")
 JAVAFILE = $(shell find . -name "*.java")
 ANTLRPATH = $(shell find /usr/local/lib -name "antlr-*-complete.jar")
+LLVMPATH = $(shell find /usr/local//lib -name "llvm-*.jar")
+JAVACPPATH = $(shell find /usr/local/lib -name "javacpp-*.jar")
+KOTLINPATH = $(shell find /usr/local/lib -name "kotlin-*.jar")
+LLVM4JPATH = $(shell find /usr/local/lib -name "llvm4j-*.jar")
+
+export CLASSPATH = $(ANTLRPATH):$(LLVMPATH):$(JAVACPPATH):$(KOTLINPATH):$(LLVM4JPATH)
 
 compile: antlr
 	$(call git_commit,"make")
