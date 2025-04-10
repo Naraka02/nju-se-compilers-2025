@@ -7,7 +7,7 @@ import java.io.File;
 
 
 public class IRVisitor extends SysYParserBaseVisitor<Value> {
-    private static final Context context = new Context();
+    private static final org.llvm4j.llvm4j.Context context = new org.llvm4j.llvm4j.Context();
     private static final IRBuilder builder = context.newIRBuilder();
     private static final Module mod = context.newModule("module");
     private static final IntegerType i32 = context.getInt32Type();
