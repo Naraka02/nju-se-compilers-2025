@@ -17,7 +17,6 @@ export CLASSPATH = $(ANTLRPATH):$(LLVMPATH):$(JAVACPPATH):$(KOTLINPATH):$(LLVM4J
 
 compile: antlr
 	$(call git_commit,"make")
-	@echo "当前 CLASSPATH: $(CLASSPATH)"
 	mkdir -p classes
 	$(JAVAC) -classpath $(CLASSPATH) $(JAVAFILE) -d classes
 

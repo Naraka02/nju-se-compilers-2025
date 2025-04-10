@@ -73,8 +73,8 @@ public class Main {
         sysYParser.addErrorListener(parserErrorListener);
 
         ParseTree tree = sysYParser.program();
-        IRVisiter irVisiter = new IRVisiter();
-        irVisiter.visit(tree);
-        irVisiter.generateIR(new File(IRFile));
+        IRVisitor irVisitor = new IRVisitor();
+        irVisitor.visit(tree);
+        irVisitor.generateIR(new File(IRFile));
     }
 }

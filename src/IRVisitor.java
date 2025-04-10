@@ -6,7 +6,7 @@ import org.llvm4j.optional.Option;
 import java.io.File;
 
 
-public class IRVisiter extends SysYParserBaseVisitor<Value> {
+public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private static final Context context = new Context();
     private static final IRBuilder builder = context.newIRBuilder();
     private static final Module mod = context.newModule("module");
