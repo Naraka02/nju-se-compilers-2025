@@ -27,7 +27,17 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         func.addBasicBlock(entryBlock);
         builder.positionAfter(entryBlock);
         visitBlock(ctx.block());
+        curFunc = null;
         return func;
+    }
+
+    @Override
+    public Value visitVarDef(SysYParser.VarDefContext ctx) {
+        if (curFunc == null) {
+            var gVar = mod.addGlobalVariable(ctx.IDENT().getText(), i32, Option.empty()).unwrap();
+            gVar.setInitializer(zero);
+        }
+        return null;
     }
 
     @Override
@@ -43,7 +53,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitExp(SysYParser.ExpContext ctx) {
-        List<String> tokens = new ArrayList<>();
         int expVal = evaluateExpression(tokenize(ctx.getText()));
         return i32.getConstant(expVal, false);
     }
