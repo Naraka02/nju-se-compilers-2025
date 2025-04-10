@@ -19,10 +19,10 @@ compile: antlr
 	$(call git_commit,"make")
 	@echo "当前 CLASSPATH: $(CLASSPATH)"
 	mkdir -p classes
-	$(JAVAC) -classpath "$(CLASSPATH)" $(JAVAFILE) -d classes
+	$(JAVAC) -classpath $(CLASSPATH) $(JAVAFILE) -d classes
 
 run: compile
-	java -classpath "./classes:$(CLASSPATH)" Main $(FILEPATH) $(IRPATH)
+	java -classpath ./classes:$(CLASSPATH) Main $(FILEPATH) $(IRPATH)
 
 
 antlr: $(LFILE) $(PFILE)
