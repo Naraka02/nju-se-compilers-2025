@@ -40,9 +40,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitExp(SysYParser.ExpContext ctx) {
-        String exp = ctx.getText();
-        int num = Integer.parseInt(exp);
-        return i32.getConstant(num, false);
+        if (ctx.PLUS() != null) {
+            var labelTrue = context.newBasicBlock("true");
+            var labelFalse = context.newBasicBlock("false");
+            var tmp = visit(ctx.exp(0));
+            var icmp = builder.buildIntCompare(IntPredicate.Equal, tmp, zero, Option.of("cmp"));
+            var tmp1 = builder.buildZeroExt(icmp, context.getInt32Type(), Option.of("tmp1"));
+            var cond = builder.buildIntCompare(IntPredicate.NotEqual, tmp1, zero, Option.of("cmp"));
+            var br = builder.buildConditionalBranch(cond, labelTrue, labelFalse);
+        } else if (ctx.number() != null) {
+            return i32.getConstant(Integer.parseInt(ctx.number().getText()), false);
+        }
+        return null;
     }
 
     public void generateIR(File outputFile) {
