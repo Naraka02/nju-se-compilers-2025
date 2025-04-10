@@ -23,6 +23,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         var entryBlock = context.newBasicBlock(func.getName() + "Entry");
         func.addBasicBlock(entryBlock);
         builder.positionAfter(entryBlock);
+        visitBlock(ctx.block());
         return func;
     }
 
