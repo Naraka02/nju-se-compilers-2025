@@ -1,3 +1,4 @@
+import java.io.File;
 import java.io.IOException;
 
 import org.antlr.v4.runtime.*;
@@ -58,6 +59,7 @@ public class Main {
             return;
         }
         String source = args[0];
+        String IRFile = args[1];
 
         CharStream input = CharStreams.fromFileName(source);
         SysYLexer sysYLexer = new SysYLexer(input);
@@ -71,11 +73,8 @@ public class Main {
         sysYParser.addErrorListener(parserErrorListener);
 
         ParseTree tree = sysYParser.program();
-        TypeCheckVisitor typeCheckVisitor = new TypeCheckVisitor();
-        typeCheckVisitor.visit(tree);
-
-        if (!OutputHelper.hasError) {
-            System.err.println("No semantic errors in the program!");
-        }
+        IRVisiter irVisiter = new IRVisiter();
+        irVisiter.visit(tree);
+        irVisiter.generateIR(new File(IRFile));
     }
 }
