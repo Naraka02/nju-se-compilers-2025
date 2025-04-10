@@ -24,9 +24,8 @@ public class OutputHelper {
                 detailMsg = "type.Type mismatched for assignment";
                 break;
             case OP_MISMATCH:
-                return;
-//                detailMsg = "type.Type mismatched for operands";
-//                break;
+                detailMsg = "type.Type mismatched for operands";
+                break;
             case RET_MISMATCH:
                 detailMsg = "type.Type mismatched for return";
                 break;

@@ -1,8 +1,7 @@
 include Makefile.git
 
-export CLASSPATH=/usr/local/lib/antlr-*-complete.jar
+export CLASSPATH=/usr/local/lib/antlr-*-complete.jar:/usr/local/lib/llvm-*.jar:/usr/local/lib/javacpp-*.jar:/usr/local/lib/llvm4j-*.jar:/usr/local/lib/kotlin-stdlib-*.jar
 
-DOMAINNAME = oj.compilers.cpl.icu
 ANTLR = java -jar /usr/local/lib/antlr-*-complete.jar -listener -visitor -long-messages
 JAVAC = javac -g
 JAVA = java
@@ -16,20 +15,17 @@ ANTLRPATH = $(shell find /usr/local/lib -name "antlr-*-complete.jar")
 compile: antlr
 	$(call git_commit,"make")
 	mkdir -p classes
-	$(JAVAC) -classpath $(ANTLRPATH) $(JAVAFILE) -d classes
+	$(JAVAC) -classpath $(CLASSPATH) $(JAVAFILE) -d classes
 
 run: compile
-	java -classpath ./classes:$(ANTLRPATH) Main $(FILEPATH)
+	java -classpath ./classes:$(CLASSPATH) Main $(FILEPATH) $(IRPATH)
 
 
 antlr: $(LFILE) $(PFILE)
 	$(ANTLR) $(PFILE) $(LFILE)
 
-
-
-
 # test configuration
-COMPILE_COMMAND := java -classpath ./classes:$(ANTLRPATH) Main
+COMPILE_COMMAND := java -classpath ./classes:$(CLASSPATH) Main
 
 TEST_DIR := tests/semantic
 EXPECT_DIR := $(TEST_DIR)/expect
@@ -97,7 +93,7 @@ test: compile
 
 # test: compile
 # 	$(call git_commit, "test")
-# 	nohup java -classpath ./classes:$(ANTLRPATH) Main ./tests/test1.sy &
+# 	nohup java -classpath ./classes:$(CLASSPATH) Main ./tests/test1.sy &
 
 
 clean:
