@@ -13,16 +13,25 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private static final IntegerType i32 = context.getInt32Type();
     private static final ConstantInt zero = i32.getConstant(0, false);
 
+    Function curFunc = null;
+
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
         String funcName = ctx.IDENT().getText();
         var func = mod.addFunction(funcName, context.getFunctionType(i32, new Type[] {}, false));
+        curFunc = func;
         var entryBlock = context.newBasicBlock(func.getName() + "Entry");
-        var labelTrue = context.newBasicBlock("true");
-        var labelFalse = context.newBasicBlock("false");
-
         func.addBasicBlock(entryBlock);
         builder.positionAfter(entryBlock);
+        return func;
+    }
+
+    @Override
+    public Value visitStmt(SysYParser.StmtContext ctx) {
+        if (ctx.RETURN() != null) {
+            var ret = builder.buildCall(curFunc, new Value[] {}, Option.of("res"));
+            builder.buildReturn(Option.of(ret));
+        }
         return null;
     }
 
