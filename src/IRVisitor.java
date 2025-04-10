@@ -30,11 +30,19 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
-            var ret = builder.buildCall(curFunc, new Value[] {}, Option.of("res"));
-            builder.buildReturn(Option.of(ret));
-            System.out.println("return " + ret);
+            if (ctx.exp() != null) {
+                var ret = visit(ctx.exp());
+                builder.buildReturn(Option.of(ret));
+            }
         }
         return null;
+    }
+
+    @Override
+    public Value visitExp(SysYParser.ExpContext ctx) {
+        String exp = ctx.getText();
+        int num = Integer.parseInt(exp);
+        return i32.getConstant(num, false);
     }
 
     public void generateIR(File outputFile) {
