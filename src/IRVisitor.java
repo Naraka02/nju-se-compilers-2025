@@ -31,6 +31,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.RETURN() != null) {
             var ret = builder.buildCall(curFunc, new Value[] {}, Option.of("res"));
             builder.buildReturn(Option.of(ret));
+            System.out.println("return " + ret);
         }
         return null;
     }
