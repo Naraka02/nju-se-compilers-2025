@@ -1,5 +1,6 @@
 import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.Module;
+import org.llvm4j.llvm4j.Type;
 import org.llvm4j.optional.Option;
 
 import java.io.File;
