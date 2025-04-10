@@ -54,7 +54,7 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length < 1) {
+        if (args.length < 2) {
             System.err.println("input path is required");
             return;
         }
