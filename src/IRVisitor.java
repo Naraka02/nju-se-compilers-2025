@@ -5,6 +5,7 @@ import org.llvm4j.optional.Option;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Stack;
 
@@ -17,6 +18,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private static final ConstantInt zero = i32.getConstant(0, false);
 
     Function curFunc = null;
+
+    HashMap<String, Value> SymbolTable = new HashMap<>();
 
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
@@ -47,6 +50,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 builder.buildStore(lVar, initVal);
             }
         }
+        SymbolTable.put(varName, null);
         return null;
     }
 
