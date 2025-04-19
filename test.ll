@@ -30,7 +30,7 @@ if.merge:                                         ; preds = %if.then, %hanoiEntr
   %load3 = load i32, i32* %source, align 4
   %load4 = load i32, i32* %auxiliary, align 4
   %load5 = load i32, i32* %target, align 4
-  %call = call void @hanoi(i32 %sub, i32 %load3, i32 %load4, i32 %load5)
+  call void @hanoi(i32 %sub, i32 %load3, i32 %load4, i32 %load5)
   %load6 = load i32, i32* @count, align 4
   %add7 = add nuw i32 %load6, 1
   store i32 %add7, i32* @count, align 4
@@ -39,14 +39,14 @@ if.merge:                                         ; preds = %if.then, %hanoiEntr
   %load10 = load i32, i32* %auxiliary, align 4
   %load11 = load i32, i32* %target, align 4
   %load12 = load i32, i32* %source, align 4
-  %call13 = call void @hanoi(i32 %sub9, i32 %load10, i32 %load11, i32 %load12)
+  call void @hanoi(i32 %sub9, i32 %load10, i32 %load11, i32 %load12)
   ret void
 }
 
 define i32 @main() {
 mainEntry:
   %load = load i32, i32* @n, align 4
-  %call = call void @hanoi(i32 %load, i32 1, i32 3, i32 2)
+  call void @hanoi(i32 %load, i32 1, i32 3, i32 2)
   %load1 = load i32, i32* @count, align 4
   ret i32 %load1
 }
