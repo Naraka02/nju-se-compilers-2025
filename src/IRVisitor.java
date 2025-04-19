@@ -367,10 +367,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private boolean isConstantExpression(SysYParser.ExpContext ctx) {
-        // 递归检查所有子节点是否为常量
         if (ctx.number() != null) return true;
         if (ctx.unaryOp() != null) return isConstantExpression(ctx.exp(0));
-        if (ctx.getChildCount() == 3) {
+        if (ctx.exp(1) != null) {
             return isConstantExpression(ctx.exp(0)) &&
                     isConstantExpression(ctx.exp(1));
         }
