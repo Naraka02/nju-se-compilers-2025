@@ -324,15 +324,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
 
-            Type funcType = function.getType();
-            System.out.println(funcType);
-            FunctionType functionType = null;
-            if (funcType instanceof PointerType) {
-                PointerType pointerType = (PointerType) funcType;
-                functionType = (FunctionType) pointerType.getElementType();
-            } else if (funcType instanceof FunctionType) {
-                functionType = (FunctionType) funcType;
-            }
+            FunctionType functionType = getFunctionType(function);
 
             if (functionType.getReturnType().isVoidType()) {
                 builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
@@ -343,6 +335,20 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
 
         throw new RuntimeException("Unsupported expression");
+    }
+
+    private FunctionType getFunctionType(Function function) {
+        Type type = function.getType();
+        if (!(type instanceof PointerType)) {
+            throw new RuntimeException("Function has invalid type");
+        }
+
+        Type elementType = ((PointerType)type).getElementType();
+        if (!(elementType instanceof FunctionType)) {
+            throw new RuntimeException("Not a function type");
+        }
+
+        return (FunctionType)elementType;
     }
 
     @Override
