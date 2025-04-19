@@ -313,6 +313,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         operand,
                         i32.getConstant(0, false),
                         Option.of("cond_"));
+                case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
         } else if (ctx.IDENT() != null && ctx.L_PAREN() != null) {
