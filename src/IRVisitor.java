@@ -300,6 +300,24 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
         }
 
+        if (ctx.IDENT() != null && ctx.L_PAREN() != null) {
+            String funcName = ctx.IDENT().getText();
+            Function function = module.getFunction(funcName).unwrap();
+
+            List<Value> args = new ArrayList<>();
+            if (ctx.funcRParams() != null) {
+                for (var param : ctx.funcRParams().param()) {
+                    args.add(visit(param));
+                }
+            }
+
+            return builder.buildCall(
+                    function,
+                    args.toArray(new Value[0]),
+                    Option.of("call_" + funcName)
+            );
+        }
+
         throw new RuntimeException("Unsupported expression");
     }
 
