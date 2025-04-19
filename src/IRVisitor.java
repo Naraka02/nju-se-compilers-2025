@@ -325,7 +325,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
 
-            FunctionType functionType = getFunctionType(function);
+            PointerType functionType = (PointerType) function.getType();
+            functionType = (PointerType) functionType.getElementType();
 
             if (functionType.getReturnType().isVoidType()) {
                 builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
@@ -336,23 +337,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
 
         throw new RuntimeException("Unsupported expression");
-    }
-
-    private FunctionType getFunctionType(Function function) {
-        Type type = function.getType();
-        if (type.isPointerType()) {
-            PointerType pointerType = (PointerType) type;
-            Type elementType = pointerType.getElementType();
-            if (elementType instanceof FunctionType) {
-                return (FunctionType) elementType;
-            } else {
-                throw new RuntimeException("Element type is not a FunctionType: " + elementType);
-            }
-        } else if (type instanceof FunctionType) {
-            return (FunctionType) type;
-        } else {
-            throw new RuntimeException("Unexpected type for function: " + type);
-        }
     }
 
     @Override
