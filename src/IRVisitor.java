@@ -144,7 +144,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value alloc = builder.buildAlloca(baseType, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                System.out.println("init: " + name);
                 storeAggregate(alloc, init, baseType);
             }
             addSymbol(name, alloc);
@@ -161,6 +160,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private void storeAggregate(Value ptr, Value value, Type targetType) {
         if (targetType.isArrayType()) {
+            System.out.println("Storing array");
             ArrayType arrayType = getArrayType(targetType);
             Type elementType = arrayType.getElementType();
             for (int i = 0; i < arrayType.getElementCount(); i++) {
