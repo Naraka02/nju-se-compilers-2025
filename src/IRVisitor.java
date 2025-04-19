@@ -325,7 +325,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return builder.buildCall(
                     function,
                     args.toArray(new Value[0]),
-                    Option.of("call" + funcName)
+                    Option.of("call_" + funcName)
             );
         }
 
