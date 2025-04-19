@@ -24,6 +24,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> breakTargets = new ArrayDeque<>();
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
+    private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
 
     private Function currentFunction;
     private Type currentReturnType = i32;
@@ -34,10 +35,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private void enterScope() {
         symbolTable.push(new HashMap<>());
+        constantTable.push(new HashMap<>());
     }
 
     private void leaveScope() {
         symbolTable.pop();
+        constantTable.pop();
     }
 
     private void addSymbol(String name, Value value) {
@@ -172,21 +175,17 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
-            if (ctx.constInitVal() != null) {
-                Value init = visit(ctx.constInitVal());
-                if (init instanceof Constant) {
-                    gvar.setInitializer((Constant) init);
-                } else {
-                    throw new RuntimeException("Global initializer must be constant");
-                }
+            Value init = visit(ctx.constInitVal());
+            if (init instanceof Constant) {
+                gvar.setInitializer((Constant) init);
             }
             addSymbol(name, gvar);
+            constantTable.peek().put(name, init);
         } else {
             Value alloc = builder.buildAlloca(baseType, Option.of(name));
-            if (ctx.constInitVal() != null) {
-                Value init = visit(ctx.constInitVal());
-                storeAggregate(alloc, init, baseType);
-            }
+            Value init = visit(ctx.constInitVal());
+            storeAggregate(alloc, init, baseType);
+            constantTable.peek().put(name, init);
             addSymbol(name, alloc);
         }
         return null;
@@ -375,6 +374,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.L_PAREN() != null && ctx.IDENT() == null) {
             return isConstantExpression(ctx.exp(0));
         }
+        if (ctx.lVal() != null) {
+            return constantTable.peek().containsKey(ctx.lVal().getText());
+        }
         return false;
     }
 
@@ -397,6 +399,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         if (ctx.L_PAREN() != null) {
             return evaluateConstantExpression(ctx.exp(0));
+        }
+
+        if (ctx.lVal() != null) {
+            return constantTable.peek().get(ctx.lVal().getText());
         }
 
         throw new RuntimeException("Invalid constant expression");
