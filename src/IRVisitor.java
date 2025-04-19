@@ -339,14 +339,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private FunctionType getFunctionType(Function function) {
         Type type = function.getType();
-        if (!(type instanceof PointerType)) {
-            throw new RuntimeException("Function has invalid type");
-        }
 
         Type elementType = ((PointerType)type).getElementType();
-        if (!(elementType instanceof FunctionType)) {
-            throw new RuntimeException("Not a function type");
-        }
 
         return (FunctionType)elementType;
     }
