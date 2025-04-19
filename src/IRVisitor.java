@@ -330,10 +330,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             FunctionType functionType = functionTypes.get(funcName);
 
             if (functionType.getReturnType().isVoidType()) {
-                builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
+                builder.buildCall(function, args.toArray(new Value[0]), Option.empty());
                 return null;
             } else {
-                return builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
+                return builder.buildCall(function, args.toArray(new Value[0]), Option.of("call_" + funcName));
             }
         }
 
