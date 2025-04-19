@@ -173,7 +173,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 storeAggregate(elementPtr, elementVal, elementType);
             }
         } else {
-            System.out.println("Storing value: " + value);
             builder.buildStore(ptr, value);
         }
     }
@@ -313,6 +312,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         for (var exp : ctx.exp()) {
             indices.add(visit(exp));
         }
+        System.out.println("Indices: " + indices);
 
         return builder.buildGetElementPtr(
                 base,
