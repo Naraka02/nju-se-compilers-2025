@@ -337,7 +337,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private FunctionType getFunctionType(Function function) {
-        System.out.println(function.getType());
+        System.out.println(function.getType() instanceof PointerType);
         Type type = function.getType();
 
         Type elementType = ((PointerType)type).getElementType();
