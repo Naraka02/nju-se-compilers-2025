@@ -342,7 +342,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         Type type = function.getType();
         System.out.println(type.isPointerType());
-        Type elementType = ((PointerType)type).getElementType();
+        PointerType pointerType = (PointerType) type;
+        Type elementType = pointerType.getElementType();
 
         return (FunctionType)elementType;
     }
