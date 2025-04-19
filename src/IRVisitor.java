@@ -325,6 +325,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
 
             Type funcType = function.getType();
+            System.out.println(funcType);
             FunctionType functionType = null;
             if (funcType instanceof PointerType) {
                 PointerType pointerType = (PointerType) funcType;
