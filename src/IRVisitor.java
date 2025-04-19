@@ -338,10 +338,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private FunctionType getFunctionType(Function function) {
-        if (function.getType() instanceof FunctionType) {
-            return (FunctionType) function.getType();
-        }
-        throw new RuntimeException("Expected function type");
+        Type type = function.getType();
+
+        Type elementType = ((PointerType)type).getElementType();
+
+        return (FunctionType)elementType;
     }
 
     @Override
