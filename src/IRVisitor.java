@@ -23,6 +23,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<Map<String, Value>> symbolTable = new ArrayDeque<>();
     private final Deque<BasicBlock> breakTargets = new ArrayDeque<>();
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
+    private final Map<String, FunctionType> functionTypes = new HashMap<>();
 
     private Function currentFunction;
     private Type currentReturnType = i32;
@@ -78,6 +79,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 false
         );
         Function func = module.addFunction(ctx.IDENT().getText(), funcType);
+        functionTypes.put(ctx.IDENT().getText(), funcType);
 
         currentFunction = func;
 
@@ -325,8 +327,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
 
-            PointerType pointerType = (PointerType) function.getType();
-            FunctionType functionType = (FunctionType) pointerType.getElementType();
+            FunctionType functionType = functionTypes.get(funcName);
 
             if (functionType.getReturnType().isVoidType()) {
                 builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
