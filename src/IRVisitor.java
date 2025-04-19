@@ -2,8 +2,6 @@ import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.llvm4j.Type;
-import org.llvm4j.llvm4j.VoidType;
-import org.llvm4j.optional.None;
 import org.llvm4j.optional.Option;
 import java.io.File;
 import java.util.ArrayDeque;
@@ -348,14 +346,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "%": return builder.buildSignedRem(lhs, rhs, Option.of("rem"));
                 case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.NoUnsigned, Option.of("add"));
                 case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.NoUnsigned,Option.of("sub"));
-                case "<": return builder.buildIntCompare(IntPredicate.SignedLessThan, lhs, rhs, Option.of("cmp"));
-                case ">": return builder.buildIntCompare(IntPredicate.SignedGreaterThan, lhs, rhs, Option.of("cmp"));
-                case "<=": return builder.buildIntCompare(IntPredicate.SignedLessEqual, lhs, rhs, Option.of("cmp"));
-                case ">=": return builder.buildIntCompare(IntPredicate.SignedGreaterEqual, lhs, rhs, Option.of("cmp"));
-                case "==": return builder.buildIntCompare(IntPredicate.Equal, lhs, rhs, Option.of("cmp"));
-                case "!=": return builder.buildIntCompare(IntPredicate.NotEqual, lhs, rhs, Option.of("cmp"));
-                case "&&": return builder.buildLogicalAnd(lhs, rhs, Option.of("and"));
-                case "||": return builder.buildLogicalOr(lhs, rhs, Option.of("or"));
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
