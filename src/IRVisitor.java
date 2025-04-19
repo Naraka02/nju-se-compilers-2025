@@ -373,6 +373,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return isConstantExpression(ctx.exp(0)) &&
                     isConstantExpression(ctx.exp(1));
         }
+        System.out.println("Not a constant expression: " + ctx.getText());
         return false;
     }
 
