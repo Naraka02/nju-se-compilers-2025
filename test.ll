@@ -1,19 +1,21 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-define i32 @f(i32 %0) {
-mainEntry:
-  %i = alloca i32, align 4
-  store i32 %0, i32* %i, align 4
-  %load = load i32, i32* %i, align 4
-  ret i32 %load
-}
+@a = global i32 0
+@count = global i32 0
 
 define i32 @main() {
-mainEntry:
-  %a = alloca i32, align 4
-  store i32 1, i32* %a, align 4
-  %load = load i32, i32* %a, align 4
-  %call_f = call i32 @f(i32 %load)
-  ret i32 %call_f
+entry:
+  br label %while.cond
+
+while.cond:                                       ; preds = %while.body, %entry
+  %load = load i32, i32* @a, align 4
+  br i32 0, label %while.body, label %while.exit
+
+while.body:                                       ; preds = %while.cond
+  br label %while.cond
+
+while.exit:                                       ; preds = %while.cond
+  %load1 = load i32, i32* @count, align 4
+  ret i32 %load1
 }

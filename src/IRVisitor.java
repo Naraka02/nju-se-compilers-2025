@@ -217,9 +217,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
 
         if (ctx.WHILE() != null) {
-            BasicBlock condBlock = context.newBasicBlock("while.cond");
-            BasicBlock bodyBlock = context.newBasicBlock("while.body");
-            BasicBlock exitBlock = context.newBasicBlock("while.exit");
+            BasicBlock condBlock = context.newBasicBlock("whileCond");
+            BasicBlock bodyBlock = context.newBasicBlock("whileBody");
+            BasicBlock exitBlock = context.newBasicBlock("whileNext");
 
             breakTargets.push(exitBlock);
             continueTargets.push(condBlock);
