@@ -145,8 +145,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
             addSymbol(name, gvar);
-        }
-        else {
+        } else {
             Value alloc = builder.buildAlloca(baseType, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
@@ -182,6 +181,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
             addSymbol(name, gvar);
+        } else {
+            Value alloc = builder.buildAlloca(baseType, Option.of(name));
+            if (ctx.constInitVal() != null) {
+                Value init = visit(ctx.constInitVal());
+                storeAggregate(alloc, init, baseType);
+            }
+            addSymbol(name, alloc);
         }
         return null;
     }
@@ -283,10 +289,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             visit(ctx.block());
             leaveScope();
         } else if (ctx.exp() != null) {
-            Value result = visit(ctx.exp());
+            visit(ctx.exp());
         }
-
-
 
         return null;
     }
