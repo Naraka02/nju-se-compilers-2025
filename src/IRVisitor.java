@@ -101,7 +101,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction = null;
         currentReturnType = i32;
 
-        return null;
+        return func;
     }
 
     private int evaluateConstExp(SysYParser.ConstExpContext ctx) {
@@ -338,11 +338,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private FunctionType getFunctionType(Function function) {
-        Type type = function.getType();
-
-        Type elementType = ((PointerType)type).getElementType();
-
-        return (FunctionType)elementType;
+        if (function.getType() instanceof FunctionType) {
+            return (FunctionType) function.getType();
+        }
+        throw new RuntimeException("Expected function type");
     }
 
     @Override
