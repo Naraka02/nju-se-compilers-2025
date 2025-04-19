@@ -100,6 +100,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         leaveScope();
         currentFunction = null;
         currentReturnType = i32;
+
         return null;
     }
 
@@ -322,13 +323,16 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                     args.add(visit(param));
                 }
             }
-            System.out.println("Function call: " + findSymbol(funcName));
 
-            return builder.buildCall(
-                    function,
-                    args.toArray(new Value[0]),
-                    Option.of("call_" + funcName)
-            );
+            PointerType pointerType = (PointerType) function.getType();
+            FunctionType functionType = (FunctionType) pointerType.getElementType();
+            
+            if (functionType.getReturnType().isVoidType()) {
+                builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
+                return null;
+            } else {
+                return builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
+            }
         }
 
         throw new RuntimeException("Unsupported expression");
