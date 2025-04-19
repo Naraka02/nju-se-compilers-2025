@@ -306,13 +306,19 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
         Value base = findSymbol(ctx.IDENT().getText());
+
+        if (ctx.exp().isEmpty()) {
+            if (base.getType().isIntegerType()) {
+                return base;
+            }
+        }
+
         List<Value> indices = new ArrayList<>();
         indices.add(zero);
 
         for (var exp : ctx.exp()) {
             indices.add(visit(exp));
         }
-        System.out.println("Indices: " + indices);
 
         return builder.buildGetElementPtr(
                 base,
