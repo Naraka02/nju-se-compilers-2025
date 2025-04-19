@@ -1,11 +1,11 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@global = global i32 1
-
 define i32 @main() {
 entry:
   %a = alloca i32, align 4
   store i32 2, i32* %a, align 4
-  ret i32 18
+  %gep = getelementptr inbounds i32, i32* %a, i32 0
+  %load = load i32, i32* %gep, align 4
+  ret i32 %load
 }

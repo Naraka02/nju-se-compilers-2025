@@ -29,7 +29,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         enterScope(); // Global scope
     }
 
-    // 作用域管理
     private void enterScope() {
         symbolTable.push(new HashMap<>());
     }
@@ -54,24 +53,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         throw new RuntimeException("Undefined symbol: " + name);
     }
 
-    // 程序入口
-    @Override
-    public Value visitCompUnit(SysYParser.CompUnitContext ctx) {
-        ctx.children.forEach(this::visit);
-        return null;
-    }
-
-    // 函数定义
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
         enterScope();
 
-        // 确定返回类型
         Type returnType = ctx.funcType().VOID() != null ?
                 context.getVoidType() : i32;
         currentReturnType = returnType;
 
-        // 处理参数
         List<Type> paramTypes = new ArrayList<>();
         List<String> paramNames = new ArrayList<>();
         if (ctx.funcFParams() != null) {
@@ -81,7 +70,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
         }
 
-        // 创建函数
         FunctionType funcType = context.getFunctionType(
                 returnType,
                 paramTypes.toArray(new Type[0]),
@@ -90,24 +78,20 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         Function func = module.addFunction(ctx.IDENT().getText(), funcType);
         currentFunction = func;
 
-        // 创建基本块
-        BasicBlock entry = context.newBasicBlock("entry");
+        BasicBlock entry = context.newBasicBlock("mainEntry");
         func.addBasicBlock(entry);
         builder.positionAfter(entry);
 
-        // 分配参数
         int index = 0;
         for (var param : func.getParameters()) {
-            Value alloca = builder.buildAlloca(i32, Option.of(paramNames.get(index)));
-            builder.buildStore(alloca, param);
-            addSymbol(paramNames.get(index), alloca);
+            Value alloc = builder.buildAlloca(i32, Option.of(paramNames.get(index)));
+            builder.buildStore(alloc, param);
+            addSymbol(paramNames.get(index), alloc);
             index++;
         }
 
-        // 处理函数体
         visitBlock(ctx.block());
 
-        // 添加隐式返回
         if (returnType.isVoidType()) {
             builder.buildReturn(Option.empty());
         }
@@ -135,18 +119,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         String name = ctx.IDENT().getText();
         List<Integer> dimensions = new ArrayList<>();
 
-        // 处理数组维度
         for (var exp : ctx.constExp()) {
             dimensions.add(evaluateConstExp(exp));
         }
 
-        // 创建类型
         Type baseType = i32;
         for (int i = dimensions.size() - 1; i >= 0; i--) {
             baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
         }
 
-        // 全局变量
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
@@ -159,14 +140,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
             addSymbol(name, gvar);
         }
-        // 局部变量
         else {
-            Value alloca = builder.buildAlloca(baseType, Option.of(name));
+            Value alloc = builder.buildAlloca(baseType, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                storeAggregate(alloca, init, baseType);
+                System.out.println("init: " + init);
+                storeAggregate(alloc, init, baseType);
             }
-            addSymbol(name, alloca);
+            addSymbol(name, alloc);
         }
         return null;
     }
@@ -178,7 +159,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         throw new RuntimeException("Expected array type");
     }
 
-    private Value storeAggregate(Value ptr, Value value, Type targetType) {
+    private void storeAggregate(Value ptr, Value value, Type targetType) {
         if (targetType.isArrayType()) {
             ArrayType arrayType = getArrayType(targetType);
             Type elementType = arrayType.getElementType();
@@ -192,13 +173,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 Value elementVal = builder.buildExtractValue(value, i, Option.of("extract"));
                 storeAggregate(elementPtr, elementVal, elementType);
             }
-            return null;
         } else {
-            return builder.buildStore(ptr, value);
+            builder.buildStore(ptr, value);
         }
     }
 
-    // 控制流语句
     @Override
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
@@ -219,17 +198,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                     context.newBasicBlock("if.else") : null;
             BasicBlock mergeBlock = context.newBasicBlock("if.merge");
 
-            // 条件判断
             Value cond = visit(ctx.cond());
             builder.buildConditionalBranch(cond, thenBlock, elseBlock != null ? elseBlock : mergeBlock);
 
-            // Then 块
             currentFunction.addBasicBlock(thenBlock);
             builder.positionAfter(thenBlock);
             visit(ctx.stmt(0));
             builder.buildBranch(mergeBlock);
 
-            // Else 块
             if (elseBlock != null) {
                 currentFunction.addBasicBlock(elseBlock);
                 builder.positionAfter(elseBlock);
@@ -237,7 +213,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 builder.buildBranch(mergeBlock);
             }
 
-            // Merge 块
             currentFunction.addBasicBlock(mergeBlock);
             builder.positionAfter(mergeBlock);
         }
@@ -250,22 +225,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             breakTargets.push(exitBlock);
             continueTargets.push(condBlock);
 
-            // 初始跳转
             builder.buildBranch(condBlock);
 
-            // 条件块
             currentFunction.addBasicBlock(condBlock);
             builder.positionAfter(condBlock);
             Value cond = visit(ctx.cond());
             builder.buildConditionalBranch(cond, bodyBlock, exitBlock);
 
-            // 循环体
             currentFunction.addBasicBlock(bodyBlock);
             builder.positionAfter(bodyBlock);
             visit(ctx.stmt(0));
             builder.buildBranch(condBlock);
 
-            // 退出块
             currentFunction.addBasicBlock(exitBlock);
             builder.positionAfter(exitBlock);
 
@@ -276,7 +247,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return null;
     }
 
-    // 表达式处理
     @Override
     public Value visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
@@ -308,7 +278,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
         }
 
-        if (ctx.getChildCount() == 3) { // 二元运算
+        if (ctx.getChildCount() == 3) {
             Value lhs = visit(ctx.exp(0));
             Value rhs = visit(ctx.exp(1));
             String op = ctx.getChild(1).getText();
@@ -334,12 +304,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         throw new RuntimeException("Unsupported expression");
     }
 
-    // 左值处理（数组访问）
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
         Value base = findSymbol(ctx.IDENT().getText());
         List<Value> indices = new ArrayList<>();
-        indices.add(zero); // 数组第一个维度从元素类型开始
+        indices.add(zero);
 
         for (var exp : ctx.exp()) {
             indices.add(visit(exp));
@@ -359,7 +328,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return i32.getConstant(value, false);
     }
 
-    // 输出IR
     public void generateIR(File outputFile) {
         module.dump(Option.of(outputFile));
     }
