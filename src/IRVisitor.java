@@ -399,7 +399,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else {
             value = Integer.parseInt(numText);
         }
-        return i32.getConstant(value, false);
+        return i32.getConstant((int)value, false);
     }
 
     public void generateIR(File outputFile) {
