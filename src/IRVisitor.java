@@ -409,10 +409,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
             long value = Long.parseLong(text, radix);
 
-            if (value > Integer.MAX_VALUE || value < Integer.MIN_VALUE) {
-                throw new RuntimeException("Integer constant out of range: " + text);
-            }
-
             return context.getInt32Type().getConstant((int)value, false);
         } catch (NumberFormatException e) {
             throw new RuntimeException("Invalid integer constant: " + text);
