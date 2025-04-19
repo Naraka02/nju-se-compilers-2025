@@ -267,16 +267,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.lVal() != null) {
             Value ptr = visit(ctx.lVal());
             return builder.buildLoad(ptr, Option.of("load"));
-        }
-
-        if (ctx.number() != null) {
-            return i32.getConstant(
-                    Integer.parseInt(ctx.number().INTEGER_CONST().getText()),
-                    false
-            );
-        }
-
-        if (ctx.unaryOp() != null) {
+        } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {
                 case "-": return builder.buildIntSub(
@@ -291,10 +282,28 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         Option.of("cond_"));
                 default: throw new RuntimeException("Unknown unary operator");
             }
-        }
+        } else if (ctx.IDENT() != null && ctx.L_PAREN() != null) {
+            String funcName = ctx.IDENT().getText();
+            Function function = module.getFunction(funcName).unwrap();
 
-        if (ctx.getChildCount() == 3) {
-            System.out.println(ctx.getText());
+            List<Value> args = new ArrayList<>();
+            if (ctx.funcRParams() != null) {
+                for (var param : ctx.funcRParams().param()) {
+                    args.add(visit(param));
+                }
+            }
+
+            FunctionType functionType = functionTypes.get(funcName);
+
+            if (functionType.getReturnType().isVoidType()) {
+                builder.buildCall(function, args.toArray(new Value[0]), Option.empty());
+                return null;
+            } else {
+                return builder.buildCall(function, args.toArray(new Value[0]), Option.of("call_" + funcName));
+            }
+        } else if (ctx.L_PAREN() != null) {
+            return visit(ctx.exp(0));
+        } else if (ctx.exp(1) != null) {
             Value lhs = visit(ctx.exp(0));
             Value rhs = visit(ctx.exp(1));
             String op = ctx.getChild(1).getText();
@@ -315,29 +324,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "||": return builder.buildLogicalOr(lhs, rhs, Option.of("or"));
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
+        } else if (ctx.number() != null) {
+            return i32.getConstant(
+                    Integer.parseInt(ctx.number().INTEGER_CONST().getText()),
+                    false
+            );
         }
-
-        if (ctx.IDENT() != null && ctx.L_PAREN() != null) {
-            String funcName = ctx.IDENT().getText();
-            Function function = module.getFunction(funcName).unwrap();
-
-            List<Value> args = new ArrayList<>();
-            if (ctx.funcRParams() != null) {
-                for (var param : ctx.funcRParams().param()) {
-                    args.add(visit(param));
-                }
-            }
-
-            FunctionType functionType = functionTypes.get(funcName);
-
-            if (functionType.getReturnType().isVoidType()) {
-                builder.buildCall(function, args.toArray(new Value[0]), Option.empty());
-                return null;
-            } else {
-                return builder.buildCall(function, args.toArray(new Value[0]), Option.of("call_" + funcName));
-            }
-        }
-
         throw new RuntimeException("Unsupported expression");
     }
 
