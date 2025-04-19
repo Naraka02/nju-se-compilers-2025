@@ -294,6 +294,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
 
         if (ctx.getChildCount() == 3) {
+            System.out.println(ctx.getText());
             Value lhs = visit(ctx.exp(0));
             Value rhs = visit(ctx.exp(1));
             String op = ctx.getChild(1).getText();
