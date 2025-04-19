@@ -391,7 +391,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitNumber(SysYParser.NumberContext ctx) {
         String numText = ctx.INTEGER_CONST().getText();
-        int value;
+        long value;
         if (numText.startsWith("0x") || numText.startsWith("0X")) {
             value = Integer.parseInt(numText.substring(2), 16);
         } else if (numText.length() > 1 && numText.startsWith("0")) {
