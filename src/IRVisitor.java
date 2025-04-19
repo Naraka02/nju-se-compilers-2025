@@ -297,7 +297,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitExp(SysYParser.ExpContext ctx) {
-        if (ctx.lVal() != null) {
+        if (isConstantExpression(ctx)) {
+            return evaluateConstantExpression(ctx);
+        } else if (ctx.lVal() != null) {
             Value ptr = visit(ctx.lVal());
             return builder.buildLoad(ptr, Option.of("load"));
         } else if (ctx.unaryOp() != null) {
@@ -362,6 +364,91 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return visit(ctx.number());
         }
         throw new RuntimeException("Unsupported expression");
+    }
+
+    private boolean isConstantExpression(SysYParser.ExpContext ctx) {
+        // 递归检查所有子节点是否为常量
+        if (ctx.number() != null) return true;
+        if (ctx.unaryOp() != null) return isConstantExpression(ctx.exp(0));
+        if (ctx.getChildCount() == 3) {
+            return isConstantExpression(ctx.exp(0)) &&
+                    isConstantExpression(ctx.exp(1));
+        }
+        return false;
+    }
+
+    private Value evaluateConstantExpression(SysYParser.ExpContext ctx) {
+        if (ctx.number() != null) {
+            return parseNumber(ctx.number());
+        }
+
+        if (ctx.unaryOp() != null) {
+            Value operand = evaluateConstantExpression(ctx.exp(0));
+            return evaluateUnaryOp(ctx.unaryOp().getText(), operand);
+        }
+
+        if (ctx.getChildCount() == 3) {
+            Value lhs = evaluateConstantExpression(ctx.exp(0));
+            Value rhs = evaluateConstantExpression(ctx.exp(1));
+            String op = ctx.getChild(1).getText();
+            return evaluateBinaryOp(op, lhs, rhs);
+        }
+
+        throw new RuntimeException("Invalid constant expression");
+    }
+
+    private Value parseNumber(SysYParser.NumberContext ctx) {
+        String text = ctx.INTEGER_CONST().getText();
+        try {
+            int radix = 10;
+            if (text.startsWith("0x") || text.startsWith("0X")) {
+                radix = 16;
+                text = text.substring(2);
+            } else if (text.startsWith("0") && text.length() > 1) {
+                radix = 8;
+            }
+
+            int value = Integer.parseInt(text, radix);
+            return context.getInt32Type().getConstant(value, false);
+        } catch (NumberFormatException e) {
+            throw new RuntimeException("Invalid integer constant: " + text);
+        }
+    }
+
+    private Value evaluateUnaryOp(String op, Value operand) {
+        int value = (int) ((ConstantInt)operand).getSignExtendedValue();
+        switch (op) {
+            case "+": return operand;
+            case "-": return context.getInt32Type().getConstant(-value, false);
+            case "!": return context.getInt1Type().getConstant(value == 0 ? 1 : 0, false);
+            default: throw new RuntimeException("Unknown unary operator: " + op);
+        }
+    }
+
+    private Value evaluateBinaryOp(String op, Value lhs, Value rhs) {
+        int left = (int) ((ConstantInt)lhs).getSignExtendedValue();
+        int right = (int) ((ConstantInt)rhs).getSignExtendedValue();
+
+        switch (op) {
+            case "*": return context.getInt32Type().getConstant(left * right, false);
+            case "/":
+                if (right == 0) throw new RuntimeException("Division by zero");
+                return context.getInt32Type().getConstant(left / right, false);
+            case "%":
+                if (right == 0) throw new RuntimeException("Modulo by zero");
+                return context.getInt32Type().getConstant(left % right, false);
+            case "+": return context.getInt32Type().getConstant(left + right, false);
+            case "-": return context.getInt32Type().getConstant(left - right, false);
+            case "<": return context.getInt1Type().getConstant(left < right ? 1 : 0, false);
+            case ">": return context.getInt1Type().getConstant(left > right ? 1 : 0, false);
+            case "<=": return context.getInt1Type().getConstant(left <= right ? 1 : 0, false);
+            case ">=": return context.getInt1Type().getConstant(left >= right ? 1 : 0, false);
+            case "==": return context.getInt1Type().getConstant(left == right ? 1 : 0, false);
+            case "!=": return context.getInt1Type().getConstant(left != right ? 1 : 0, false);
+            case "&&": return context.getInt1Type().getConstant((left != 0 && right != 0) ? 1 : 0, false);
+            case "||": return context.getInt1Type().getConstant((left != 0 || right != 0) ? 1 : 0, false);
+            default: throw new RuntimeException("Unknown binary operator: " + op);
+        }
     }
 
     @Override
