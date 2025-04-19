@@ -401,7 +401,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
 
         int intValue = (int) value;
-        System.out.println("Parsed number: " + intValue);
+
         return i32.getConstant(intValue, false);
     }
 
