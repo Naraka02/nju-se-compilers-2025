@@ -316,7 +316,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             String funcName = ctx.IDENT().getText();
             Function function = module.getFunction(funcName).unwrap();
 
-
             List<Value> args = new ArrayList<>();
             if (ctx.funcRParams() != null) {
                 for (var param : ctx.funcRParams().param()) {
@@ -338,7 +337,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private FunctionType getFunctionType(Function function) {
-        System.out.println(function.getGC().unwrap());
+        System.out.println(function.getType());
         Type type = function.getType();
 
         Type elementType = ((PointerType)type).getElementType();
