@@ -144,7 +144,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value alloc = builder.buildAlloca(baseType, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                System.out.println("init: " + init);
+                System.out.println("init: " + name);
                 storeAggregate(alloc, init, baseType);
             }
             addSymbol(name, alloc);
