@@ -160,7 +160,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private void storeAggregate(Value ptr, Value value, Type targetType) {
         if (targetType.isArrayType()) {
-            System.out.println("Storing array");
             ArrayType arrayType = getArrayType(targetType);
             Type elementType = arrayType.getElementType();
             for (int i = 0; i < arrayType.getElementCount(); i++) {
@@ -174,6 +173,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 storeAggregate(elementPtr, elementVal, elementType);
             }
         } else {
+            System.out.println("Storing value: " + value);
             builder.buildStore(ptr, value);
         }
     }
