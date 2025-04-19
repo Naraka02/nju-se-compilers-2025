@@ -373,7 +373,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return isConstantExpression(ctx.exp(0)) &&
                     isConstantExpression(ctx.exp(1));
         }
-        if (ctx.L_PAREN() != null && ctx.R_PAREN() != null) {
+        if (ctx.L_PAREN() != null && ctx.IDENT() == null) {
             return isConstantExpression(ctx.exp(0));
         }
         return false;
