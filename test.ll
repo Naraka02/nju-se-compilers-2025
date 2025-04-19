@@ -15,12 +15,12 @@ hanoiEntry:
   %auxiliary = alloca i32, align 4
   store i32 %3, i32* %auxiliary, align 4
   %load = load i32, i32* %n, align 4
-  br i32 1, label %if.then, label %if.merge
+  br i32 1, label %if_true_, label %if_next_
 
-if.then:                                          ; preds = %hanoiEntry
-  br label %if.merge
+if_true_:                                         ; preds = %hanoiEntry
+  br label %if_next_
 
-if.merge:                                         ; preds = %if.then, %hanoiEntry
+if_next_:                                         ; preds = %if_true_, %hanoiEntry
   ret void
 }
 

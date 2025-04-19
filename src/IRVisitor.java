@@ -3,6 +3,7 @@ import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.llvm4j.Type;
 import org.llvm4j.optional.Option;
+import org.llvm4j.optional.None;
 import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -180,64 +181,35 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
-            Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
-            builder.buildReturn(Option.of(retVal));
+            return handleReturnStmt(ctx);
+        } else if (ctx.IF() != null) {
+            return handleIfStmt(ctx);
+        } else if (ctx.WHILE() != null) {
+            return handleWhileStmt(ctx);
+        } else if (ctx.BREAK() != null) {
+            return handleBreakStmt(ctx);
+        } else if (ctx.CONTINUE() != null) {
+            return handleContinueStmt(ctx);
+        } else if (ctx.L_BRACE() != null) {
+            return handleBlockStmt(ctx);
+        } else if (ctx.lVal() != null && ctx.ASSIGN() != null) {
+            Value target = visit(ctx.lVal());
+            Value value = visit(ctx.exp());
+            builder.buildStore(target, value);
             return null;
-        }
-
-        if (ctx.IF() != null) {
-            BasicBlock thenBlock = context.newBasicBlock("if_true_");
-            BasicBlock elseBlock = ctx.ELSE() != null ?
-                    context.newBasicBlock("if_false_") : null;
-            BasicBlock mergeBlock = context.newBasicBlock("if_next_");
-
-            Value cond = visit(ctx.cond());
-            builder.buildConditionalBranch(cond, thenBlock, elseBlock != null ? elseBlock : mergeBlock);
-
-            currentFunction.addBasicBlock(thenBlock);
-            builder.positionAfter(thenBlock);
-            visit(ctx.stmt(0));
-            builder.buildBranch(mergeBlock);
-
-            if (elseBlock != null) {
-                currentFunction.addBasicBlock(elseBlock);
-                builder.positionAfter(elseBlock);
-                visit(ctx.stmt(1));
-                builder.buildBranch(mergeBlock);
+        } else if (ctx.exp() != null) {
+            Value result = visit(ctx.exp());
+            if (result != null && result.getType().isVoidType()) {
+                builder.buildCall(
+                        (Function)result,
+                        new Value[0],
+                        None.empty()
+                );
             }
-
-            currentFunction.addBasicBlock(mergeBlock);
-            builder.positionAfter(mergeBlock);
+            return null;
+        } else {
+            throw new RuntimeException("Unknown statement type");
         }
-
-        if (ctx.WHILE() != null) {
-            BasicBlock condBlock = context.newBasicBlock("whileCond");
-            BasicBlock bodyBlock = context.newBasicBlock("whileBody");
-            BasicBlock exitBlock = context.newBasicBlock("whileNext");
-
-            breakTargets.push(exitBlock);
-            continueTargets.push(condBlock);
-
-            builder.buildBranch(condBlock);
-
-            currentFunction.addBasicBlock(condBlock);
-            builder.positionAfter(condBlock);
-            Value cond = visit(ctx.cond());
-            builder.buildConditionalBranch(cond, bodyBlock, exitBlock);
-
-            currentFunction.addBasicBlock(bodyBlock);
-            builder.positionAfter(bodyBlock);
-            visit(ctx.stmt(0));
-            builder.buildBranch(condBlock);
-
-            currentFunction.addBasicBlock(exitBlock);
-            builder.positionAfter(exitBlock);
-
-            breakTargets.pop();
-            continueTargets.pop();
-        }
-
-        return null;
     }
 
     @Override
