@@ -24,7 +24,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> breakTargets = new ArrayDeque<>();
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
-    private final Map<String, Value> constantValues = new HashMap<>();
 
     private Function currentFunction;
     private Type currentReturnType = i32;
@@ -187,7 +186,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (ctx.constInitVal() != null) {
                 Value init = visit(ctx.constInitVal());
                 storeAggregate(alloc, init, baseType);
-                constantValues.put(name, init);
             }
             addSymbol(name, alloc);
         }
@@ -377,9 +375,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.L_PAREN() != null && ctx.R_PAREN() != null) {
             return isConstantExpression(ctx.exp(0));
         }
-        if (ctx.lVal() != null) {
-            return constantValues.containsKey(ctx.lVal().getText());
-        }
         return false;
     }
 
@@ -402,9 +397,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         if (ctx.L_PAREN() != null) {
             return evaluateConstantExpression(ctx.exp(0));
-        }
-        if (ctx.lVal() != null) {
-            return constantValues.get(ctx.lVal().getText());
         }
 
         throw new RuntimeException("Invalid constant expression");
