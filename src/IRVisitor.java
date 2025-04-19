@@ -78,7 +78,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 false
         );
         Function func = module.addFunction(ctx.IDENT().getText(), funcType);
-        System.out.println("Function: " + func.getType());
+        System.out.println(func.getType() instanceof FunctionType);
         currentFunction = func;
 
         BasicBlock entry = context.newBasicBlock(func.getName() + "Entry");
