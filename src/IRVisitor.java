@@ -326,7 +326,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
 
             PointerType pointerType = (PointerType) function.getType();
-            FunctionType functionType = (PointerType) PointerType.getElementType();
+            FunctionType functionType = (FunctionType) pointerType.getElementType();
 
             if (functionType.getReturnType().isVoidType()) {
                 builder.buildCall(function, args.toArray(new Value[0]), Option.of("call"));
