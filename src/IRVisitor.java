@@ -322,11 +322,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
 
-            return builder.buildCall(
-                    function,
-                    args.toArray(new Value[0]),
-                    Option.of("call_" + funcName)
-            );
+            return null;
         }
 
         throw new RuntimeException("Unsupported expression");
