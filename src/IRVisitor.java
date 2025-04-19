@@ -308,8 +308,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         Value base = findSymbol(ctx.IDENT().getText());
 
         if (ctx.exp().isEmpty()) {
-            System.out.println(base.getType().isPointerType());
-            if (base.getType().isIntegerType()) {
+            if (base.getType().isPointerType()) {
                 return base;
             }
         }
