@@ -1,100 +1,48 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@globalVar = global i32 100
-@GLOBAL_CONST = global i32 1024
+@BASE = global i32 10
+@globalCounter = global i32 0
 
-define i32 @complexFunction(i32 %0, i32 %1) {
-complexFunctionEntry:
-  %param1 = alloca i32, align 4
-  store i32 %0, i32* %param1, align 4
-  %param2 = alloca i32, align 4
-  store i32 %1, i32* %param2, align 4
-  %localResult = alloca i32, align 4
-  store i32 0, i32* %localResult, align 4
-  %load = load i32, i32* %param1, align 4
-  %load1 = load i32, i32* %param2, align 4
-  br i32 %load1, label %if.then, label %if.else
-
-if.then:                                          ; preds = %complexFunctionEntry
-  %load2 = load i32, i32* %param1, align 4
-  %load3 = load i32, i32* %param2, align 4
-  %sub = sub nuw i32 %load2, %load3
-  store i32 %sub, i32* %localResult, align 4
-  br label %if.merge21
-
-if.else:                                          ; preds = %complexFunctionEntry
-  %load4 = load i32, i32* %param1, align 4
-  %load5 = load i32, i32* %param2, align 4
-  br i32 %load5, label %if.then6, label %if.else16
-
-if.then6:                                         ; preds = %if.else
-  %load7 = load i32, i32* %param2, align 4
-  %load8 = load i32, i32* %param1, align 4
-  %sub9 = sub nuw i32 %load7, %load8
-  store i32 %sub9, i32* %localResult, align 4
+define i32 @power(i32 %0, i32 %1) {
+powerEntry:
+  %base = alloca i32, align 4
+  store i32 %0, i32* %base, align 4
+  %exponent = alloca i32, align 4
+  store i32 %1, i32* %exponent, align 4
+  %result = alloca i32, align 4
+  store i32 1, i32* %result, align 4
+  %i = alloca i32, align 4
+  store i32 0, i32* %i, align 4
   br label %whileCond
 
-whileCond:                                        ; preds = %if.merge, %if.then6
-  %load10 = load i32, i32* %localResult, align 4
-  %load11 = load i32, i32* @GLOBAL_CONST, align 4
-  br i32 %load11, label %whileBody, label %whileNext
+whileCond:                                        ; preds = %if.merge, %powerEntry
+  %load = load i32, i32* %i, align 4
+  %load1 = load i32, i32* %exponent, align 4
+  br i32 %load1, label %whileBody, label %whileNext
 
 whileBody:                                        ; preds = %whileCond
-  %load12 = load i32, i32* %localResult, align 4
-  %mul = mul nuw i32 %load12, 2
-  store i32 %mul, i32* %localResult, align 4
-  %load13 = load i32, i32* %localResult, align 4
-  %load14 = load i32, i32* @globalVar, align 4
-  br i32 %load14, label %if.then15, label %if.merge
+  %load2 = load i32, i32* %result, align 4
+  %load3 = load i32, i32* %base, align 4
+  %mul = mul nuw i32 %load2, %load3
+  store i32 %mul, i32* %result, align 4
+  %load4 = load i32, i32* %i, align 4
+  %add = add nuw i32 %load4, 1
+  store i32 %add, i32* %i, align 4
+  %load5 = load i32, i32* %result, align 4
+  br i32 1000, label %if.then, label %if.merge
 
-if.then15:                                        ; preds = %whileBody
-  br label %whileNext
-
-if.merge:                                         ; preds = %unreachable, %whileBody
-  br label %whileCond
-
-whileNext:                                        ; preds = %if.then15, %whileCond
-  br label %if.merge20
-
-if.else16:                                        ; preds = %if.else
-  %load17 = load i32, i32* %param1, align 4
-  %load18 = load i32, i32* %param2, align 4
-  %mul19 = mul nuw i32 %load17, %load18
-  store i32 %mul19, i32* %localResult, align 4
-  br label %if.merge20
-
-if.merge20:                                       ; preds = %if.else16, %whileNext
-  br label %if.merge21
-
-if.merge21:                                       ; preds = %if.merge20, %if.then
-  %load22 = load i32, i32* %localResult, align 4
-  ret i32 %load22
-}
-
-define void @nestedBlocks() {
-nestedBlocksEntry:
-  %x = alloca i32, align 4
-  store i32 5, i32* %x, align 4
-  %y = alloca i32, align 4
-  %load = load i32, i32* %x, align 4
-  %add = add nuw i32 %load, 3
-  store i32 %add, i32* %y, align 4
-  %z = alloca i32, align 4
-  %load1 = load i32, i32* %y, align 4
-  %mul = mul nuw i32 %load1, 2
-  store i32 %mul, i32* %z, align 4
-  %load2 = load i32, i32* %z, align 4
-  br i32 10, label %if.then, label %if.merge
-
-if.then:                                          ; preds = %nestedBlocksEntry
-  %load3 = load i32, i32* %z, align 4
-  %sub = sub nuw i32 %load3, 1
-  store i32 %sub, i32* %z, align 4
+if.then:                                          ; preds = %whileBody
+  %load6 = load i32, i32* %result, align 4
+  ret i32 %load6
   br label %if.merge
 
-if.merge:                                         ; preds = %if.then, %nestedBlocksEntry
-  ret void
+if.merge:                                         ; preds = %if.then, %whileBody
+  br label %whileCond
+
+whileNext:                                        ; preds = %whileCond
+  %load7 = load i32, i32* %result, align 4
+  ret i32 %load7
 }
 
 define i32 @factorial(i32 %0) {
@@ -117,107 +65,189 @@ if.merge:                                         ; preds = %if.then, %factorial
   ret i32 %mul
 }
 
-define i32 @mixedOperations(i32 %0, i32 %1) {
-mixedOperationsEntry:
+define i32 @fibonacci(i32 %0) {
+fibonacciEntry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %load = load i32, i32* @globalCounter, align 4
+  %add = add nuw i32 %load, 1
+  store i32 %add, i32* @globalCounter, align 4
+  %load1 = load i32, i32* %n, align 4
+  br i32 1, label %if.then, label %if.merge
+
+if.then:                                          ; preds = %fibonacciEntry
+  %load2 = load i32, i32* %n, align 4
+  ret i32 %load2
+  br label %if.merge
+
+if.merge:                                         ; preds = %if.then, %fibonacciEntry
+  %load3 = load i32, i32* %n, align 4
+  %sub = sub nuw i32 %load3, 1
+  %call_fibonacci = call i32 @fibonacci(i32 %sub)
+  %load4 = load i32, i32* %n, align 4
+  %sub5 = sub nuw i32 %load4, 2
+  %call_fibonacci6 = call i32 @fibonacci(i32 %sub5)
+  %add7 = add nuw i32 %call_fibonacci, %call_fibonacci6
+  ret i32 %add7
+}
+
+define i32 @complexCalculation(i32 %0, i32 %1) {
+complexCalculationEntry:
+  %x = alloca i32, align 4
+  store i32 %0, i32* %x, align 4
+  %y = alloca i32, align 4
+  store i32 %1, i32* %y, align 4
+  %result = alloca i32, align 4
+  store i32 0, i32* %result, align 4
+  %load = load i32, i32* %x, align 4
+  %load1 = load i32, i32* %y, align 4
+  br i32 %load1, label %if.then, label %if.else
+
+if.then:                                          ; preds = %complexCalculationEntry
+  %load2 = load i32, i32* %x, align 4
+  %call_power = call i32 @power(i32 %load2, i32 2)
+  %load3 = load i32, i32* %y, align 4
+  %call_power4 = call i32 @power(i32 %load3, i32 2)
+  %sub = sub nuw i32 %call_power, %call_power4
+  store i32 %sub, i32* %result, align 4
+  br label %if.merge15
+
+if.else:                                          ; preds = %complexCalculationEntry
+  %load5 = load i32, i32* %x, align 4
+  %load6 = load i32, i32* %y, align 4
+  br i32 %load6, label %if.then7, label %if.else11
+
+if.then7:                                         ; preds = %if.else
+  %load8 = load i32, i32* %y, align 4
+  %load9 = load i32, i32* %x, align 4
+  %sub10 = sub nuw i32 %load8, %load9
+  %call_factorial = call i32 @factorial(i32 %sub10)
+  store i32 %call_factorial, i32* %result, align 4
+  br label %if.merge
+
+if.else11:                                        ; preds = %if.else
+  %load12 = load i32, i32* %x, align 4
+  %load13 = load i32, i32* %y, align 4
+  %mul = mul nuw i32 %load12, %load13
+  %load14 = load i32, i32* @BASE, align 4
+  %add = add nuw i32 %mul, %load14
+  store i32 %add, i32* %result, align 4
+  br label %if.merge
+
+if.merge:                                         ; preds = %if.else11, %if.then7
+  br label %if.merge15
+
+if.merge15:                                       ; preds = %if.merge, %if.then
+  br label %whileCond
+
+whileCond:                                        ; preds = %if.merge24, %if.merge15
+  %load16 = load i32, i32* %result, align 4
+  %load17 = load i32, i32* @BASE, align 4
+  br i32 %load17, label %whileBody, label %whileNext
+
+whileBody:                                        ; preds = %whileCond
+  %load18 = load i32, i32* %result, align 4
+  %load19 = load i32, i32* @BASE, align 4
+  %sub20 = sub nuw i32 %load18, %load19
+  store i32 %sub20, i32* %result, align 4
+  %load21 = load i32, i32* %result, align 4
+  %load22 = load i32, i32* @BASE, align 4
+  %div = sdiv exact i32 %load22, 2
+  br i32 %div, label %if.then23, label %if.merge24
+
+if.then23:                                        ; preds = %whileBody
+  br label %whileNext
+
+if.merge24:                                       ; preds = %unreachable, %whileBody
+  br label %whileCond
+
+whileNext:                                        ; preds = %if.then23, %whileCond
+  %load25 = load i32, i32* %result, align 4
+  ret i32 %load25
+}
+
+define void @nestedScopesTest() {
+nestedScopesTestEntry:
   %a = alloca i32, align 4
-  store i32 %0, i32* %a, align 4
+  store i32 5, i32* %a, align 4
   %b = alloca i32, align 4
-  store i32 %1, i32* %b, align 4
-  %temp = alloca i32, align 4
   %load = load i32, i32* %a, align 4
-  %load1 = load i32, i32* %b, align 4
-  %add = add nuw i32 %load, %load1
-  %load2 = load i32, i32* %a, align 4
-  %load3 = load i32, i32* %b, align 4
-  %sub = sub nuw i32 %load2, %load3
-  %mul = mul nuw i32 %add, %sub
-  store i32 %mul, i32* %temp, align 4
-  %load4 = load i32, i32* %temp, align 4
-  %load5 = load i32, i32* @GLOBAL_CONST, align 4
-  %rem = srem i32 %load4, %load5
-  store i32 %rem, i32* %temp, align 4
-  %load6 = load i32, i32* %temp, align 4
+  %add = add nuw i32 %load, 3
+  store i32 %add, i32* %b, align 4
+  %a1 = alloca i32, align 4
+  %load2 = load i32, i32* %b, align 4
+  %mul = mul nuw i32 %load2, 2
+  store i32 %mul, i32* %a1, align 4
+  %load3 = load i32, i32* %a1, align 4
+  %load4 = load i32, i32* %b, align 4
+  br i32 %load4, label %if.then, label %if.else
+
+if.then:                                          ; preds = %nestedScopesTestEntry
+  %load5 = load i32, i32* %a1, align 4
+  %load6 = load i32, i32* %b, align 4
+  %sub = sub nuw i32 %load5, %load6
+  store i32 %sub, i32* %b, align 4
+  br label %if.merge
+
+if.else:                                          ; preds = %nestedScopesTestEntry
   %load7 = load i32, i32* %b, align 4
-  %add8 = add nuw i32 %load7, 1
-  %div = sdiv exact i32 %load6, %add8
-  store i32 %div, i32* %temp, align 4
-  %load9 = load i32, i32* %temp, align 4
-  ret i32 %load9
+  %load8 = load i32, i32* %a1, align 4
+  %sub9 = sub nuw i32 %load7, %load8
+  store i32 %sub9, i32* %b, align 4
+  br label %if.merge
+
+if.merge:                                         ; preds = %if.else, %if.then
+  %load10 = load i32, i32* %b, align 4
+  %add11 = add nuw i32 %load10, 1
+  store i32 %add11, i32* %a, align 4
+  %load12 = load i32, i32* @globalCounter, align 4
+  %load13 = load i32, i32* %a, align 4
+  %add14 = add nuw i32 %load12, %load13
+  store i32 %add14, i32* @globalCounter, align 4
+  ret void
 }
 
 define i32 @main() {
 mainEntry:
-  %localConst = alloca i32, align 4
-  store i32 42, i32* %localConst, align 4
-  %result1 = alloca i32, align 4
-  store i32 0, i32* %result1, align 4
-  %result2 = alloca i32, align 4
-  store i32 0, i32* %result2, align 4
-  %counter = alloca i32, align 4
-  store i32 0, i32* %counter, align 4
-  %load = load i32, i32* @globalVar, align 4
-  %load1 = load i32, i32* %localConst, align 4
-  %call_complexFunction = call i32 @complexFunction(i32 %load, i32 %load1)
-  store i32 %call_complexFunction, i32* %result1, align 4
-  br label %whileCond
-
-whileCond:                                        ; preds = %if.merge11, %if.then, %mainEntry
-  %load2 = load i32, i32* %counter, align 4
-  br i32 5, label %whileBody, label %whileNext
-
-whileBody:                                        ; preds = %whileCond
-  %load3 = load i32, i32* %result2, align 4
-  %load4 = load i32, i32* %result1, align 4
-  %load5 = load i32, i32* %counter, align 4
-  %call_mixedOperations = call i32 @mixedOperations(i32 %load4, i32 %load5)
-  %add = add nuw i32 %load3, %call_mixedOperations
-  store i32 %add, i32* %result2, align 4
-  %load6 = load i32, i32* %counter, align 4
-  %add7 = add nuw i32 %load6, 1
-  store i32 %add7, i32* %counter, align 4
-  %load8 = load i32, i32* %counter, align 4
-  br i32 3, label %if.then, label %if.merge
-
-if.then:                                          ; preds = %whileBody
-  br label %whileCond
-
-if.merge:                                         ; preds = %unreachable, %whileBody
-  %load9 = load i32, i32* %result2, align 4
-  br i32 1000, label %if.then10, label %if.merge11
-
-if.then10:                                        ; preds = %if.merge
-  br label %whileNext
-
-if.merge11:                                       ; preds = %unreachable, %if.merge
-  br label %whileCond
-
-whileNext:                                        ; preds = %if.then10, %whileCond
-  call void @nestedBlocks()
-  %finalResult = alloca i32, align 4
-  %load12 = load i32, i32* %result2, align 4
-  %rem = srem i32 %load12, 6
-  %call_factorial = call i32 @factorial(i32 %rem)
-  store i32 %call_factorial, i32* %finalResult, align 4
-  %load13 = load i32, i32* %finalResult, align 4
-  %load14 = load i32, i32* %result1, align 4
-  %load15 = load i32, i32* %result2, align 4
-  br i32 0, label %if.then16, label %if.else
-
-if.then16:                                        ; preds = %whileNext
-  %load17 = load i32, i32* %finalResult, align 4
-  %load18 = load i32, i32* @globalVar, align 4
-  %add19 = add nuw i32 %load17, %load18
-  store i32 %add19, i32* %finalResult, align 4
-  br label %if.merge22
-
-if.else:                                          ; preds = %whileNext
-  %load20 = load i32, i32* %finalResult, align 4
-  %load21 = load i32, i32* @GLOBAL_CONST, align 4
-  %sub = sub nuw i32 %load20, %load21
-  store i32 %sub, i32* %finalResult, align 4
-  br label %if.merge22
-
-if.merge22:                                       ; preds = %if.else, %if.then16
-  %load23 = load i32, i32* %finalResult, align 4
-  ret i32 %load23
+  %TEST_CASE = alloca i32, align 4
+  store i32 5, i32* %TEST_CASE, align 4
+  %testResults = alloca i32, align 4
+  store i32 0, i32* %testResults, align 4
+  %fib = alloca i32, align 4
+  %load = load i32, i32* %TEST_CASE, align 4
+  %call_fibonacci = call i32 @fibonacci(i32 %load)
+  store i32 %call_fibonacci, i32* %fib, align 4
+  %load1 = load i32, i32* %testResults, align 4
+  %load2 = load i32, i32* %fib, align 4
+  %add = add nuw i32 %load1, %load2
+  store i32 %add, i32* %testResults, align 4
+  %calc = alloca i32, align 4
+  %call_complexCalculation = call i32 @complexCalculation(i32 3, i32 5)
+  store i32 %call_complexCalculation, i32* %calc, align 4
+  %load3 = load i32, i32* %testResults, align 4
+  %load4 = load i32, i32* %calc, align 4
+  %add5 = add nuw i32 %load3, %load4
+  store i32 %add5, i32* %testResults, align 4
+  call void @nestedScopesTest()
+  %load6 = load i32, i32* %testResults, align 4
+  %load7 = load i32, i32* @globalCounter, align 4
+  %add8 = add nuw i32 %load6, %load7
+  store i32 %add8, i32* %testResults, align 4
+  %pow = alloca i32, align 4
+  %call_power = call i32 @power(i32 2, i32 5)
+  store i32 %call_power, i32* %pow, align 4
+  %load9 = load i32, i32* %testResults, align 4
+  %load10 = load i32, i32* %pow, align 4
+  %add11 = add nuw i32 %load9, %load10
+  store i32 %add11, i32* %testResults, align 4
+  %fact = alloca i32, align 4
+  %load12 = load i32, i32* %TEST_CASE, align 4
+  %call_factorial = call i32 @factorial(i32 %load12)
+  store i32 %call_factorial, i32* %fact, align 4
+  %load13 = load i32, i32* %testResults, align 4
+  %load14 = load i32, i32* %fact, align 4
+  %add15 = add nuw i32 %load13, %load14
+  store i32 %add15, i32* %testResults, align 4
+  %load16 = load i32, i32* %testResults, align 4
+  ret i32 %load16
 }
