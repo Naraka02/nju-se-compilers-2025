@@ -5,7 +5,7 @@ source_filename = "module"
 @n = global i32 3
 
 define void @hanoi(i32 %0, i32 %1, i32 %2, i32 %3) {
-entry:
+hanoiEntry:
   %n = alloca i32, align 4
   store i32 %0, i32* %n, align 4
   %source = alloca i32, align 4
@@ -17,15 +17,15 @@ entry:
   %load = load i32, i32* %n, align 4
   br i32 1, label %if.then, label %if.merge
 
-if.then:                                          ; preds = %entry
+if.then:                                          ; preds = %hanoiEntry
   br label %if.merge
 
-if.merge:                                         ; preds = %if.then, %entry
+if.merge:                                         ; preds = %if.then, %hanoiEntry
   ret void
 }
 
 define i32 @main() {
-entry:
+mainEntry:
   %load = load i32, i32* @count, align 4
   ret i32 %load
 }

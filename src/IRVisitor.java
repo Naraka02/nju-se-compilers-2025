@@ -186,10 +186,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
 
         if (ctx.IF() != null) {
-            BasicBlock thenBlock = context.newBasicBlock("if.then");
+            BasicBlock thenBlock = context.newBasicBlock("if_true_");
             BasicBlock elseBlock = ctx.ELSE() != null ?
-                    context.newBasicBlock("if.else") : null;
-            BasicBlock mergeBlock = context.newBasicBlock("if.merge");
+                    context.newBasicBlock("if_false_") : null;
+            BasicBlock mergeBlock = context.newBasicBlock("if_next_");
 
             Value cond = visit(ctx.cond());
             builder.buildConditionalBranch(cond, thenBlock, elseBlock != null ? elseBlock : mergeBlock);
