@@ -78,7 +78,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         Function func = module.addFunction(ctx.IDENT().getText(), funcType);
         currentFunction = func;
 
-        BasicBlock entry = context.newBasicBlock("entry");
+        BasicBlock entry = context.newBasicBlock(func.getName() + "Entry");
         func.addBasicBlock(entry);
         builder.positionAfter(entry);
 
@@ -181,12 +181,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
-            if (currentReturnType.isVoidType() && retVal != null) {
-                throw new RuntimeException("Void function cannot return value");
-            }
-            if (!currentReturnType.isVoidType() && retVal == null) {
-                throw new RuntimeException("Non-void function must return value");
-            }
             builder.buildReturn(Option.of(retVal));
             return null;
         }
