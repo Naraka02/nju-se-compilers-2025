@@ -6,16 +6,16 @@ source_filename = "module"
 
 define i32 @main() {
 entry:
-  br label %while.cond
+  br label %whileCond
 
-while.cond:                                       ; preds = %while.body, %entry
+whileCond:                                        ; preds = %whileBody, %entry
   %load = load i32, i32* @a, align 4
-  br i32 0, label %while.body, label %while.exit
+  br i32 0, label %whileBody, label %whileNext
 
-while.body:                                       ; preds = %while.cond
-  br label %while.cond
+whileBody:                                        ; preds = %whileCond
+  br label %whileCond
 
-while.exit:                                       ; preds = %while.cond
+whileNext:                                        ; preds = %whileCond
   %load1 = load i32, i32* @count, align 4
   ret i32 %load1
 }
