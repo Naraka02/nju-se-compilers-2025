@@ -30,7 +30,7 @@ antlr: $(LFILE) $(PFILE)
 # test configuration
 COMPILE_COMMAND := java -classpath ./classes:$(CLASSPATH) Main
 
-TEST_DIR := tests/semantic
+TEST_DIR := tests/code-gen
 EXPECT_DIR := $(TEST_DIR)/expect
 OUTPUT_DIR := $(TEST_DIR)/out
 TEST_EXT := .sy
@@ -109,7 +109,7 @@ clean:
 	rm -rf src/.antlr
 
 clean-out:
-	rm -r $(OUTPUT_DIR)/*
+	rm -rf $(OUTPUT_DIR)/*
 
 submit: compile
 	git gc
