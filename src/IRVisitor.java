@@ -358,10 +358,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
-            return i32.getConstant(
-                    Integer.parseInt(ctx.number().INTEGER_CONST().getText()),
-                    false
-            );
+            return visit(ctx.number());
         }
         throw new RuntimeException("Unsupported expression");
     }
@@ -393,7 +390,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitNumber(SysYParser.NumberContext ctx) {
-        int value = Integer.parseInt(ctx.INTEGER_CONST().getText());
+        String numText = ctx.INTEGER_CONST().getText();
+        int value;
+        if (numText.startsWith("0x") || numText.startsWith("0X")) {
+            value = Integer.parseInt(numText.substring(2), 16);
+        } else if (numText.length() > 1 && numText.startsWith("0")) {
+            value = Integer.parseInt(numText.substring(1), 8);
+        } else {
+            value = Integer.parseInt(numText);
+        }
         return i32.getConstant(value, false);
     }
 
