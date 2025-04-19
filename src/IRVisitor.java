@@ -2,6 +2,7 @@ import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.llvm4j.Type;
+import org.llvm4j.llvm4j.VoidType;
 import org.llvm4j.optional.None;
 import org.llvm4j.optional.Option;
 import java.io.File;
@@ -337,7 +338,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private FunctionType getFunctionType(Function function) {
-        System.out.println(function.getType() instanceof PointerType);
+        System.out.println(function.getType() instanceof VoidType);
         Type type = function.getType();
 
         Type elementType = ((PointerType)type).getElementType();
