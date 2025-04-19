@@ -1,8 +1,8 @@
 import org.llvm4j.llvm4j.*;
+import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.llvm4j.Type;
 import org.llvm4j.optional.Option;
-import org.llvm4j.optional.None;
 import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -14,7 +14,7 @@ import java.util.Map;
 public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Context context = new Context();
     private final IRBuilder builder = context.newIRBuilder();
-    private final Module module = context.newModule("sysy_module");
+    private final Module module = context.newModule("module");
     private final IntegerType i32 = context.getInt32Type();
     private final ConstantInt zero = i32.getConstant(0, false);
 
@@ -171,12 +171,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return null;
     }
 
-    // 初始化值处理
+    private ArrayType getArrayType(Type type) {
+        if (type.isArrayType()) {
+            return (ArrayType) type;
+        }
+        throw new RuntimeException("Expected array type");
+    }
+
     private Value storeAggregate(Value ptr, Value value, Type targetType) {
         if (targetType.isArrayType()) {
-            ArrayType arrayType = targetType.asArrayType();
+            ArrayType arrayType = getArrayType(targetType);
             Type elementType = arrayType.getElementType();
-            for (int i = 0; i < arrayType.getLength(); i++) {
+            for (int i = 0; i < arrayType.getElementCount(); i++) {
                 Value elementPtr = builder.buildGetElementPtr(
                         ptr,
                         new Value[]{zero, i32.getConstant(i, false)},
@@ -288,8 +294,16 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {
-                case "-": return builder.buildNeg(operand, Option.of("neg"));
-                case "!": return builder.buildNot(operand, Option.of("not"));
+                case "-": return builder.buildIntSub(
+                        i32.getConstant(0, false),
+                        operand,
+                        WrapSemantics.Unspecified,
+                        Option.of("neg"));
+                case "!": return builder.buildIntCompare(
+                        IntPredicate.Equal,
+                        operand,
+                        i32.getConstant(0, false),
+                        Option.of("cond_"));
                 default: throw new RuntimeException("Unknown unary operator");
             }
         }
