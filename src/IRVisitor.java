@@ -366,7 +366,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private boolean isConstantExpression(SysYParser.ExpContext ctx) {
-        System.out.println("isConstantExpression: " + ctx.getText());
         if (ctx.number() != null) return true;
         if (ctx.unaryOp() != null) return isConstantExpression(ctx.exp(0));
         if (ctx.exp(1) != null) {
