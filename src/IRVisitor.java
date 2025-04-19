@@ -250,14 +250,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             leaveScope();
         } else if (ctx.exp() != null) {
             Value result = visit(ctx.exp());
-
-            if (result != null && result.getType().isVoidType()) {
-                builder.buildCall(
-                        (Function)result,
-                        new Value[0],
-                        None.empty()
-                );
-            }
         }
 
 
