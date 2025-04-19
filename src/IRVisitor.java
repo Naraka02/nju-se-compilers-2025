@@ -314,7 +314,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.IDENT() != null && ctx.L_PAREN() != null) {
             String funcName = ctx.IDENT().getText();
             Function function = module.getFunction(funcName).unwrap();
-            Value funcVal = module.getFunction(funcName).unwrap();
 
             List<Value> args = new ArrayList<>();
             if (ctx.funcRParams() != null) {
@@ -322,7 +321,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                     args.add(visit(param));
                 }
             }
-            System.out.println("Function call: " + funcVal);
+            System.out.println("Function call: " + function.getType());
 
             return builder.buildCall(
                     function,
