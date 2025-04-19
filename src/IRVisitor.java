@@ -373,6 +373,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return isConstantExpression(ctx.exp(0)) &&
                     isConstantExpression(ctx.exp(1));
         }
+        if (ctx.L_PAREN() != null && ctx.R_PAREN() != null) {
+            return isConstantExpression(ctx.exp(0));
+        }
         System.out.println("Not a constant expression: " + ctx.getText());
         return false;
     }
@@ -387,11 +390,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return evaluateUnaryOp(ctx.unaryOp().getText(), operand);
         }
 
-        if (ctx.getChildCount() == 3) {
+        if (ctx.exp(1) != null) {
             Value lhs = evaluateConstantExpression(ctx.exp(0));
             Value rhs = evaluateConstantExpression(ctx.exp(1));
             String op = ctx.getChild(1).getText();
             return evaluateBinaryOp(op, lhs, rhs);
+        }
+
+        if (ctx.L_PAREN() != null) {
+            return evaluateConstantExpression(ctx.exp(0));
         }
 
         throw new RuntimeException("Invalid constant expression");
@@ -432,12 +439,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         switch (op) {
             case "*": return context.getInt32Type().getConstant(left * right, false);
-            case "/":
-                if (right == 0) throw new RuntimeException("Division by zero");
-                return context.getInt32Type().getConstant(left / right, false);
-            case "%":
-                if (right == 0) throw new RuntimeException("Modulo by zero");
-                return context.getInt32Type().getConstant(left % right, false);
+            case "/": return context.getInt32Type().getConstant(left / right, false);
+            case "%": return context.getInt32Type().getConstant(left % right, false);
             case "+": return context.getInt32Type().getConstant(left + right, false);
             case "-": return context.getInt32Type().getConstant(left - right, false);
             case "<": return context.getInt1Type().getConstant(left < right ? 1 : 0, false);
