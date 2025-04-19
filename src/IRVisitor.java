@@ -157,6 +157,35 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return null;
     }
 
+    @Override
+    public Value visitConstDef(SysYParser.ConstDefContext ctx) {
+        String name = ctx.IDENT().getText();
+        List<Integer> dimensions = new ArrayList<>();
+
+        for (var exp : ctx.constExp()) {
+            dimensions.add(evaluateConstExp(exp));
+        }
+
+        Type baseType = i32;
+        for (int i = dimensions.size() - 1; i >= 0; i--) {
+            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
+        }
+
+        if (currentFunction == null) {
+            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
+            if (ctx.constInitVal() != null) {
+                Value init = visit(ctx.constInitVal());
+                if (init instanceof Constant) {
+                    gvar.setInitializer((Constant) init);
+                } else {
+                    throw new RuntimeException("Global initializer must be constant");
+                }
+            }
+            addSymbol(name, gvar);
+        }
+        return null;
+    }
+
     private ArrayType getArrayType(Type type) {
         if (type.isArrayType()) {
             return (ArrayType) type;
