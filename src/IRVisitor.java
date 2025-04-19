@@ -78,7 +78,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         Function func = module.addFunction(ctx.IDENT().getText(), funcType);
         currentFunction = func;
 
-        BasicBlock entry = context.newBasicBlock("mainEntry");
+        BasicBlock entry = context.newBasicBlock("entry");
         func.addBasicBlock(entry);
         builder.positionAfter(entry);
 
