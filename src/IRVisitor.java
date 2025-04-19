@@ -393,13 +393,16 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         String numText = ctx.INTEGER_CONST().getText();
         long value;
         if (numText.startsWith("0x") || numText.startsWith("0X")) {
-            value = Integer.parseInt(numText.substring(2), 16);
+            value = Long.parseLong(numText.substring(2), 16);
         } else if (numText.length() > 1 && numText.startsWith("0")) {
-            value = Integer.parseInt(numText.substring(1), 8);
+            value = Long.parseLong(numText.substring(1), 8);
         } else {
-            value = Integer.parseInt(numText);
+            value = Long.parseLong(numText);
         }
-        return i32.getConstant((int)value, false);
+
+        int intValue = (int) value;
+        System.out.println("Parsed number: " + intValue);
+        return i32.getConstant(intValue, false);
     }
 
     public void generateIR(File outputFile) {
