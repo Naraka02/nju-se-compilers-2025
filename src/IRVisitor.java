@@ -315,13 +315,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             String funcName = ctx.IDENT().getText();
             Function function = module.getFunction(funcName).unwrap();
 
+
             List<Value> args = new ArrayList<>();
             if (ctx.funcRParams() != null) {
                 for (var param : ctx.funcRParams().param()) {
                     args.add(visit(param));
                 }
             }
-            System.out.println("Function call: " + function.getType());
+            System.out.println("Function call: " + findSymbol(funcName));
 
             return builder.buildCall(
                     function,
