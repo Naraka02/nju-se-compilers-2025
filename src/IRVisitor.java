@@ -324,9 +324,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                     args.add(visit(param));
                 }
             }
-
             FunctionType functionType = functionTypes.get(funcName);
-
             if (functionType.getReturnType().isVoidType()) {
                 builder.buildCall(function, args.toArray(new Value[0]), Option.empty());
                 return null;
@@ -339,7 +337,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value lhs = visit(ctx.exp(0));
             Value rhs = visit(ctx.exp(1));
             String op = ctx.getChild(1).getText();
-
             switch (op) {
                 case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.NoUnsigned, Option.of("mul"));
                 case "/": return builder.buildSignedDiv(lhs, rhs, true,Option.of("div"));
