@@ -10,15 +10,25 @@ mainEntry:
   %c = alloca i32, align 4
   store i32 2, i32* %c, align 4
   %load = load i32, i32* %a, align 4
-  %not = icmp eq i32 %load, 0
-  br i1 %not, label %if.then, label %if.else
+  %tobool = icmp ne i32 %load, 0
+  br i1 %tobool, label %land.lhs.true, label %lor.lhs.false
 
-if.then:                                          ; preds = %mainEntry
+if.then:                                          ; preds = %lor.lhs.false, %land.lhs.true
   ret i32 1
   br label %if.end
 
-if.else:                                          ; preds = %mainEntry
+if.else:                                          ; preds = %lor.lhs.false
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
+
+land.lhs.true:                                    ; preds = %mainEntry
+  %load1 = load i32, i32* %b, align 4
+  %tobool2 = icmp ne i32 %load1, 0
+  br i1 %tobool2, label %if.then, label %lor.lhs.false
+
+lor.lhs.false:                                    ; preds = %land.lhs.true, %mainEntry
+  %load3 = load i32, i32* %c, align 4
+  %tobool4 = icmp ne i32 %load3, 0
+  br i1 %tobool4, label %if.then, label %if.else
 }
