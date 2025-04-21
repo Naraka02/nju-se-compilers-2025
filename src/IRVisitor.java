@@ -301,7 +301,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             backPatch(leftInfo.trueList, rhsBlock, true);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
 
-            return new BranchPatchInfo(leftInfo.trueList, merge(leftInfo.falseList, rightInfo.falseList));
+            return new BranchPatchInfo(rightInfo.trueList, merge(leftInfo.falseList, rightInfo.falseList));
         } else if (ctx.OR() != null) {
             BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
             BasicBlock rhsBlock = context.newBasicBlock("or_rhs_");
