@@ -162,31 +162,16 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
-        List<Integer> dimensions = new ArrayList<>();
-
-        for (var exp : ctx.constExp()) {
-            dimensions.add(evaluateConstExp(exp));
-        }
-
-        Type baseType = i32;
-        for (int i = dimensions.size() - 1; i >= 0; i--) {
-            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
-        }
+        Value init = visit(ctx.constInitVal());
 
         if (currentFunction == null) {
-            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
-            Value init = visit(ctx.constInitVal());
-            if (init instanceof Constant) {
-                gvar.setInitializer((Constant) init);
-            }
+            GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
+            gvar.setInitializer((Constant) init);
             addSymbol(name, gvar);
             constantTable.peek().put(name, init);
         } else {
-            Value alloc = builder.buildAlloca(baseType, Option.of(name));
-            Value init = visit(ctx.constInitVal());
-            storeAggregate(alloc, init, baseType);
             constantTable.peek().put(name, init);
-            addSymbol(name, alloc);
+            addSymbol(name, init);
         }
         return null;
     }
@@ -384,8 +369,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (isConstantExpression(ctx)) {
             return evaluateConstantExpression(ctx);
         } else if (ctx.lVal() != null) {
-            Value ptr = visit(ctx.lVal());
-            return builder.buildLoad(ptr, Option.of("load"));
+            Value lVal = visit(ctx.lVal());
+            if (lVal.getType().isPointerType()) {
+                return builder.buildLoad(lVal, Option.of("load"));
+            } else {
+                return lVal;
+            }
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {
@@ -394,11 +383,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         operand,
                         WrapSemantics.Unspecified,
                         Option.of("neg"));
-//                case "!": return builder.buildIntCompare(
-//                        IntPredicate.Equal,
-//                        operand,
-//                        zero,
-//                        Option.of("not"));
+                case "!": return builder.buildIntCompare(
+                        IntPredicate.Equal,
+                        operand,
+                        zero,
+                        Option.of("not"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
@@ -536,27 +525,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
-        Value base = findSymbol(ctx.IDENT().getText());
-
-        if (ctx.exp().isEmpty()) {
-            if (base.getType().isPointerType()) {
-                return base;
+        String name = ctx.IDENT().getText();
+        for (Map<String, Value> scope : constantTable) {
+            if (scope.containsKey(name)) {
+                return scope.get(name);
             }
         }
-
-        List<Value> indices = new ArrayList<>();
-        indices.add(zero);
-
-        for (var exp : ctx.exp()) {
-            indices.add(visit(exp));
-        }
-
-        return builder.buildGetElementPtr(
-                base,
-                indices.toArray(new Value[0]),
-                Option.of("gep"),
-                true
-        );
+        return findSymbol(name);
     }
 
     @Override
