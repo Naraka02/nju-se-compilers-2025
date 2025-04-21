@@ -121,6 +121,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 if (init instanceof Constant) {
                     gvar.setInitializer((Constant) init);
                 }
+            } else {
+                gvar.setInitializer(i32.getConstant(0, false));
             }
             addSymbol(name, gvar);
         } else {

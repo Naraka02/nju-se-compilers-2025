@@ -1,6 +1,10 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
+@a = external global i32
+@b = global i32 10
+@d = global i32 34
+
 define i32 @main() {
 mainEntry:
   %a = alloca i32, align 4
