@@ -247,24 +247,23 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return null;
     }
 
-    private void backPatch(List<BasicBlock> list, BasicBlock target) {
-        for (var block : list) {
-            builder.positionAfter(block);
-            builder.buildBranch(target);
+    private void backPatch(List<BranchInstruction> list, BasicBlock target) {
+        for (var addr : list) {
+            addr.setSuccessor(target, 0);
         }
     }
 
-    private List<BasicBlock> merge(List<BasicBlock> list1, List<BasicBlock> list2) {
-        List<BasicBlock> merged = new ArrayList<>(list1);
+    private List<BranchInstruction> merge(List<BranchInstruction> list1, List<BranchInstruction> list2) {
+        List<BranchInstruction> merged = new ArrayList<>(list1);
         merged.addAll(list2);
         return merged;
     }
 
     public static class BranchPatchInfo {
-        public final List<BasicBlock> trueList;
-        public final List<BasicBlock> falseList;
+        public final List<BranchInstruction> trueList;
+        public final List<BranchInstruction> falseList;
 
-        public BranchPatchInfo(List<BasicBlock> trueList, List<BasicBlock> falseList) {
+        public BranchPatchInfo(List<BranchInstruction> trueList, List<BranchInstruction> falseList) {
             this.trueList = trueList;
             this.falseList = falseList;
         }
@@ -308,41 +307,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             backPatch(leftInfo.falseList, rhsBlock);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), leftInfo.falseList);
-        } else if (ctx.LE() != null || ctx.GE() != null ||
-                 ctx.LT() != null || ctx.GT() != null ||
-                 ctx.EQ() != null || ctx.NEQ() != null) {
-             Value lhs = visit(ctx.cond(0));
-             Value rhs = visit(ctx.cond(1));
-             String op = ctx.getChild(1).getText();
-             IntPredicate predicate = null;
-             switch (op) {
-                 case "<": predicate = IntPredicate.SignedLessThan; break;
-                 case "<=": predicate = IntPredicate.SignedLessEqual; break;
-                 case ">": predicate = IntPredicate.SignedGreaterThan; break;
-                 case ">=": predicate = IntPredicate.SignedGreaterEqual; break;
-                 case "==": predicate = IntPredicate.Equal; break;
-                 case "!=": predicate = IntPredicate.NotEqual; break;
-                 default: throw new RuntimeException("Unknown comparison operator: " + op);
-             }
-             Value cmp = builder.buildIntCompare(predicate, lhs, rhs, Option.of("cond_"));
-             BasicBlock trueBlock = context.newBasicBlock("cond_true_");
-             BasicBlock falseBlock = context.newBasicBlock("cond_false_");
-             currentFunction.addBasicBlock(trueBlock);
-             currentFunction.addBasicBlock(falseBlock);
-             builder.buildConditionalBranch(cmp, trueBlock, falseBlock);
-
-             return new BranchPatchInfo(List.of(trueBlock), List.of(falseBlock));
-         } else if (ctx.exp() != null) {
-             Value cmp = visit(ctx.exp());
-             BasicBlock trueBlock = context.newBasicBlock("cond_true_");
-             BasicBlock falseBlock = context.newBasicBlock("cond_false_");
-             currentFunction.addBasicBlock(trueBlock);
-             currentFunction.addBasicBlock(falseBlock);
-             builder.buildConditionalBranch(cmp, trueBlock, falseBlock);
-
-             return new BranchPatchInfo(List.of(trueBlock), List.of(falseBlock));
-         } else {
-             throw new RuntimeException("Unsupported condition");
+        } else {
+             Value cmp = visit(ctx);
+             BranchInstruction trueBranch = builder.buildConditionalBranch(cmp, null, null);
+             BranchInstruction falseBranch = builder.buildBranch(null);
+             return new BranchPatchInfo(
+                     List.of(trueBranch),
+                     List.of(falseBranch)
+             );
          }
     }
 
