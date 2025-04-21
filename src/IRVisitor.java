@@ -309,6 +309,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             backPatch(leftInfo.falseList, rhsBlock, false);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
+        } else if (ctx.NOT() != null){
+             BranchPatchInfo innerInfo = generateBranchPatch(ctx.cond(0));
+             return new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
         } else {
              Value cmp = visit(ctx);
              BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
@@ -391,11 +394,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         operand,
                         WrapSemantics.Unspecified,
                         Option.of("neg"));
-                case "!": return builder.buildIntCompare(
-                        IntPredicate.Equal,
-                        operand,
-                        i32.getConstant(0, false),
-                        Option.of("not"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }

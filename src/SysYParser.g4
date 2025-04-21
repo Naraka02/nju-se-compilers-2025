@@ -98,6 +98,7 @@ cond
    | cond (EQ | NEQ) cond
    | cond AND cond
    | cond OR cond
+   | NOT cond
    ;
 
 lVal
