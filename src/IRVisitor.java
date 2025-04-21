@@ -99,10 +99,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         visitBlock(ctx.block());
 
-        if (returnType.isVoidType()) {
-            builder.buildReturn(Option.empty());
-        }
-
         leaveScope();
         currentFunction = null;
         currentReturnType = i32;

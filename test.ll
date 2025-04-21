@@ -33,8 +33,8 @@ while.end:                                        ; preds = %while.cond
   %load9 = load i32, i32* %i, align 4
   %tobool = icmp ne i32 %load9, 0
   %lnot = xor i1 %tobool, true
-  %"  %lnot = xor i1 %tobool, true.ext" = zext i1 %lnot to i32
-  ret i32 %"  %lnot = xor i1 %tobool, true.ext"
+  %zext = zext i1 %lnot to i32
+  ret i32 %zext
 
 if.then:                                          ; preds = %while.body
   %load3 = load i32, i32* @x, align 4
