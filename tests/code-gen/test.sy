@@ -1,7 +1,6 @@
 
 int a;
 int b = 10;
-const int c;
 const int d = 34;
 
 
