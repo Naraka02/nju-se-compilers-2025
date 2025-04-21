@@ -17,9 +17,10 @@ mainEntry:
 
 while.cond:                                       ; preds = %while.end4, %mainEntry
   %load = load i32, i32* %a, align 4
-  %not = icmp eq i32 %load, 0
-  %not1 = icmp eq i1 %not, i32 0
-  br i1 %not1, label %while.body, label %while.end
+  %tobool = icmp ne i32 %load, 0
+  %lnot = xor i1 %tobool, true
+  %lnot1 = xor i1 %lnot, true
+  br i1 %lnot1, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond
   br label %while.cond2
