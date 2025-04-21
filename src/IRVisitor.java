@@ -334,8 +334,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction.addBasicBlock(exitBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
-        backPatch(condInfo.trueList, trueBlock, !condInfo.isReversed);
-        backPatch(condInfo.falseList, falseBlock, condInfo.isReversed);
+        backPatch(condInfo.trueList, trueBlock, condInfo.isReversed);
+        backPatch(condInfo.falseList, falseBlock, !condInfo.isReversed);
 
         builder.positionAfter(trueBlock);
         visit(ctx.stmt(0));
