@@ -232,12 +232,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
             builder.buildBranch(breakTargets.peek());
-            BasicBlock unreachable = context.newBasicBlock("unreachable");
-            builder.positionAfter(unreachable);
         } else if (ctx.CONTINUE() != null) {
             builder.buildBranch(continueTargets.peek());
-            BasicBlock unreachable = context.newBasicBlock("unreachable");
-            builder.positionAfter(unreachable);
         } else if (ctx.block() != null) {
             enterScope();
             visit(ctx.block());
