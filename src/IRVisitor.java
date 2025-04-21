@@ -251,6 +251,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private void backPatch(List<BranchInstruction> list, BasicBlock target) {
         for (var addr : list) {
             addr.setSuccessor(target, 0);
+
         }
     }
 
