@@ -389,7 +389,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return evaluateConstantExpression(ctx);
         } else if (ctx.lVal() != null) {
             Value ptr = visit(ctx.lVal());
-            return builder.buildLoad(ptr, Option.of("load"));
+            return builder.buildLoad(ptr, Option.of(""));
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {

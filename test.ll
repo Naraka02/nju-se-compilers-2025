@@ -21,6 +21,7 @@ if.else:                                          ; preds = %lor.lhs.false
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
+  ret i32 0
 
 land.lhs.true:                                    ; preds = %mainEntry
   %load1 = load i32, i32* %b, align 4
