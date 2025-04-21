@@ -10,8 +10,7 @@ mainEntry:
   %load = load i32, i32* %a, align 4
   %load1 = load i32, i32* %b, align 4
   %cond_ = icmp slt i32 %load, %load1
-  br i1 %cond_, label %if.true, label %placeholder
-  br label %if.false
+  br i1 %cond_, label %if.true, label %if.false
 
 if.true:                                          ; preds = %mainEntry
   %load2 = load i32, i32* %a, align 4
