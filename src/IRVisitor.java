@@ -357,7 +357,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             builder.buildBranch(exitBlock);
         }
 
-        currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
     }
 
