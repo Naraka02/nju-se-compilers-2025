@@ -157,7 +157,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
-            if (retVal.getType().getRef().equals(context.getInt1Type().getConstant(0, false).getType().getRef())) {
+            if (retVal != null && retVal.getType().getRef().equals(context.getInt1Type().getConstant(0, false).getType().getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of(retVal.getAsString() + ".ext"));
             }
             builder.buildReturn(Option.of(retVal));
