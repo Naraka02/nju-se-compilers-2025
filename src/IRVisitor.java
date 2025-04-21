@@ -221,53 +221,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
-            BasicBlock thenBlock = context.newBasicBlock("if.then");
-            BasicBlock elseBlock = ctx.ELSE() != null ?
-                    context.newBasicBlock("if.else") : null;
-            BasicBlock mergeBlock = context.newBasicBlock("if.merge");
-
-            Value cond = visit(ctx.cond());
-            builder.buildConditionalBranch(cond, thenBlock, elseBlock != null ? elseBlock : mergeBlock);
-
-            currentFunction.addBasicBlock(thenBlock);
-            builder.positionAfter(thenBlock);
-            visit(ctx.stmt(0));
-            builder.buildBranch(mergeBlock);
-
-            if (elseBlock != null) {
-                currentFunction.addBasicBlock(elseBlock);
-                builder.positionAfter(elseBlock);
-                visit(ctx.stmt(1));
-                builder.buildBranch(mergeBlock);
-            }
-
-            currentFunction.addBasicBlock(mergeBlock);
-            builder.positionAfter(mergeBlock);
+            handleIfStmt(ctx);
         } else if (ctx.WHILE() != null) {
-            BasicBlock condBlock = context.newBasicBlock("whileCond");
-            BasicBlock bodyBlock = context.newBasicBlock("whileBody");
-            BasicBlock exitBlock = context.newBasicBlock("whileNext");
-
-            breakTargets.push(exitBlock);
-            continueTargets.push(condBlock);
-
-            builder.buildBranch(condBlock);
-
-            currentFunction.addBasicBlock(condBlock);
-            builder.positionAfter(condBlock);
-            Value cond = visit(ctx.cond());
-            builder.buildConditionalBranch(cond, bodyBlock, exitBlock);
-
-            currentFunction.addBasicBlock(bodyBlock);
-            builder.positionAfter(bodyBlock);
-            visit(ctx.stmt(0));
-            builder.buildBranch(condBlock);
-
-            currentFunction.addBasicBlock(exitBlock);
-            builder.positionAfter(exitBlock);
-
-            breakTargets.pop();
-            continueTargets.pop();
+            handleWhileStmt(ctx);
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
@@ -289,6 +245,103 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
 
         return null;
+    }
+
+    private void backPatch(List<BasicBlock> list, BasicBlock target) {
+        for (var block : list) {
+            builder.positionAfter(block);
+            builder.buildBranch(target);
+        }
+    }
+
+    private List<BasicBlock> merge(List<BasicBlock> list1, List<BasicBlock> list2) {
+        List<BasicBlock> merged = new ArrayList<>(list1);
+        merged.addAll(list2);
+        return merged;
+    }
+
+    public static class BranchPatchInfo {
+        public final List<BasicBlock> trueList;
+        public final List<BasicBlock> falseList;
+
+        public BranchPatchInfo(List<BasicBlock> trueList, List<BasicBlock> falseList) {
+            this.trueList = trueList;
+            this.falseList = falseList;
+        }
+    }
+
+    @Override
+    public Value visitCond(SysYParser.CondContext ctx) {
+        if (ctx.exp() != null) {
+            return visit(ctx.exp());
+        } else {
+            Value lhs = visit(ctx.cond(0));
+            Value rhs = visit(ctx.cond(1));
+            String op = ctx.getChild(1).getText();
+            IntPredicate predicate = null;
+            switch (op) {
+                case "<": predicate = IntPredicate.SignedLessThan; break;
+                case "<=": predicate = IntPredicate.SignedLessEqual; break;
+                case ">": predicate = IntPredicate.SignedGreaterThan; break;
+                case ">=": predicate = IntPredicate.SignedGreaterEqual; break;
+                case "==": predicate = IntPredicate.Equal; break;
+                case "!=": predicate = IntPredicate.NotEqual; break;
+                default: throw new RuntimeException("Unknown comparison operator: " + op);
+            }
+            return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cond_"));
+        }
+    }
+
+    private BranchPatchInfo generateBranchPatch(SysYParser.CondContext ctx) {
+        if (ctx.LE() != null || ctx.GE() != null ||
+                ctx.LT() != null || ctx.GT() != null ||
+                ctx.EQ() != null || ctx.NEQ() != null) {
+            Value lhs = visit(ctx.cond(0));
+            Value rhs = visit(ctx.cond(1));
+            String op = ctx.getChild(1).getText();
+            IntPredicate predicate = null;
+            switch (op) {
+                case "<": predicate = IntPredicate.SignedLessThan; break;
+                case "<=": predicate = IntPredicate.SignedLessEqual; break;
+                case ">": predicate = IntPredicate.SignedGreaterThan; break;
+                case ">=": predicate = IntPredicate.SignedGreaterEqual; break;
+                case "==": predicate = IntPredicate.Equal; break;
+                case "!=": predicate = IntPredicate.NotEqual; break;
+                default: throw new RuntimeException("Unknown comparison operator: " + op);
+            }
+            Value cmp = builder.buildIntCompare(predicate, lhs, rhs, Option.of("cond_"));
+            BasicBlock trueBlock = context.newBasicBlock("cond_true_");
+            BasicBlock falseBlock = context.newBasicBlock("cond_false_");
+
+            return new BranchPatchInfo(List.of(trueBlock), List.of(falseBlock));
+        } else if (ctx.AND() != null) {
+            BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
+            BasicBlock rhsBlock = context.newBasicBlock("and_rhs_");
+            backPatch(leftInfo.trueList, rhsBlock);
+            BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
+
+            return new BranchPatchInfo(leftInfo.trueList, merge(leftInfo.falseList, rightInfo.falseList));
+        } else if (ctx.OR() != null) {
+            BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
+            BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
+            backPatch(leftInfo.falseList, rightInfo.falseList.get(0));
+            return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), leftInfo.falseList);
+        }
+        throw new RuntimeException("Unsupported condition");
+    }
+
+    private void handleIfStmt(SysYParser.StmtContext ctx) {
+        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
+        BasicBlock trueBlock = context.newBasicBlock("if.true");
+        BasicBlock falseBlock = context.newBasicBlock("if.false");
+        BasicBlock exitBlock = context.newBasicBlock("if.exit");
+
+        backPatch(condInfo.trueList, trueBlock);
+        backPatch(condInfo.falseList, falseBlock);
+    }
+
+    private void handleWhileStmt(SysYParser.StmtContext ctx) {
+
     }
 
     @Override
