@@ -1,7 +1,7 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@a = external global i32
+@a = global i32 0
 @b = global i32 10
 @d = global i32 34
 
