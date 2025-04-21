@@ -12,6 +12,12 @@ mainEntry:
   %cond_ = icmp sgt i32 %load, %load1
   br i1 %cond_, label %cond_true_, label %cond_false_
 
+cond_true_:                                       ; preds = %mainEntry
+  br label %if.true
+
+cond_false_:                                      ; preds = %mainEntry
+  br label %if.false
+
 if.true:                                          ; preds = %cond_true_
   %load2 = load i32, i32* %a, align 4
   %add = add nuw i32 %load2, 1
