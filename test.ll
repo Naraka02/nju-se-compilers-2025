@@ -40,10 +40,11 @@ while.end3:                                       ; preds = %if.then, %while.con
 
 if.then:                                          ; preds = %while.body2
   br label %while.end3
+  br label %if.end
 
 if.else:                                          ; preds = %while.body2
   br label %if.end
 
-if.end:                                           ; preds = %if.else, %unreachable
+if.end:                                           ; preds = %if.else, %if.then
   br label %while.cond1
 }
