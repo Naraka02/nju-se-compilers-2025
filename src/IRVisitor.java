@@ -320,9 +320,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private void handleIfStmt(SysYParser.StmtContext ctx) {
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
-        BasicBlock trueBlock = context.newBasicBlock("if.true");
-        BasicBlock falseBlock = context.newBasicBlock("if.false");
-        BasicBlock exitBlock = context.newBasicBlock("if.exit");
+        BasicBlock trueBlock = context.newBasicBlock("if.then");
+        BasicBlock falseBlock = context.newBasicBlock("if.else");
+        BasicBlock exitBlock = context.newBasicBlock("if.end");
 
         currentFunction.addBasicBlock(trueBlock);
         currentFunction.addBasicBlock(falseBlock);

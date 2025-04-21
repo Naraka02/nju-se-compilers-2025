@@ -8,9 +8,11 @@ mainEntry:
   %b = alloca i32, align 4
   store i32 20, i32* %b, align 4
   %load = load i32, i32* %a, align 4
+  br i32 %load, label %if.true, label %if.false
   %load1 = load i32, i32* %b, align 4
-  %cond_ = icmp slt i32 %load, %load1
-  br i1 %cond_, label %if.true, label %if.false
+  br i32 %load1, label %placeholder, label %if.false
+
+and_rhs_:                                         ; No predecessors!
 
 if.true:                                          ; preds = %mainEntry
   %load2 = load i32, i32* %a, align 4
@@ -18,7 +20,7 @@ if.true:                                          ; preds = %mainEntry
   store i32 %add, i32* %a, align 4
   br label %if.exit
 
-if.false:                                         ; preds = %mainEntry
+if.false:                                         ; preds = %mainEntry, %mainEntry
   %load3 = load i32, i32* %b, align 4
   %add4 = add nuw i32 %load3, 1
   store i32 %add4, i32* %b, align 4
