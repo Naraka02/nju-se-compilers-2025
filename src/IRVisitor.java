@@ -294,7 +294,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private BranchPatchInfo generateBranchPatch(SysYParser.CondContext ctx) {
-        System.out.println("Generating branch patch for condition: " + ctx.getText());
          if (ctx.AND() != null) {
             BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
             BasicBlock rhsBlock = context.newBasicBlock("land.lhs.true");
@@ -312,6 +311,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
         } else if (ctx.NOT() != null) {
+             System.out.println("NOT");
              BranchPatchInfo innerInfo = generateBranchPatch(ctx.cond(0));
              innerInfo.isReversed = !innerInfo.isReversed;
              return new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
