@@ -300,15 +300,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             builder.positionAfter(rhsBlock);
             backPatch(leftInfo.trueList, rhsBlock, true);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
-
             return new BranchPatchInfo(rightInfo.trueList, merge(leftInfo.falseList, rightInfo.falseList));
         } else if (ctx.OR() != null) {
             BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
-            BasicBlock rhsBlock = context.newBasicBlock("or_rhs_");
+            BasicBlock rhsBlock = context.newBasicBlock("lor.lhs.false");
             currentFunction.addBasicBlock(rhsBlock);
+            builder.positionAfter(rhsBlock);
             backPatch(leftInfo.falseList, rhsBlock, false);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
-            return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), leftInfo.falseList);
+            return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
         } else {
              Value cmp = visit(ctx);
              BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
