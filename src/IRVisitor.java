@@ -23,6 +23,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
     private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
+    private final BasicBlock placeholder = context.newBasicBlock("placeholder");
 
     private Function currentFunction;
     private Type currentReturnType = i32;
@@ -309,7 +310,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), leftInfo.falseList);
         } else {
              Value cmp = visit(ctx);
-             BranchInstruction trueBranch = builder.buildConditionalBranch(cmp, null, null);
+             BranchInstruction trueBranch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
              BranchInstruction falseBranch = builder.buildBranch(null);
              return new BranchPatchInfo(
                      List.of(trueBranch),
