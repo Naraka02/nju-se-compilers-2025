@@ -250,7 +250,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private void backPatch(List<BasicBlock> list, BasicBlock target) {
         for (var block : list) {
             builder.positionAfter(block);
-            builder.buildBranch(target);
+            //builder.buildBranch(target);
         }
     }
 
@@ -336,8 +336,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock falseBlock = context.newBasicBlock("if.false");
         BasicBlock exitBlock = context.newBasicBlock("if.exit");
 
-        //backPatch(condInfo.trueList, trueBlock);
-        //backPatch(condInfo.falseList, falseBlock);
+        backPatch(condInfo.trueList, trueBlock);
+        backPatch(condInfo.falseList, falseBlock);
     }
 
     private void handleWhileStmt(SysYParser.StmtContext ctx) {

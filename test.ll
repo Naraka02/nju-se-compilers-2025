@@ -9,6 +9,9 @@ mainEntry:
   store i32 20, i32* %b, align 4
   %load = load i32, i32* %a, align 4
   %load1 = load i32, i32* %b, align 4
-  %add = add nuw i32 %load, %load1
+  %cond_ = icmp sgt i32 %load, %load1
+  %load2 = load i32, i32* %a, align 4
+  %load3 = load i32, i32* %b, align 4
+  %add = add nuw i32 %load2, %load3
   ret i32 %add
 }
