@@ -313,6 +313,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value cmp = builder.buildIntCompare(predicate, lhs, rhs, Option.of("cond_"));
             BasicBlock trueBlock = context.newBasicBlock("cond_true_");
             BasicBlock falseBlock = context.newBasicBlock("cond_false_");
+            builder.buildConditionalBranch(cmp, trueBlock, falseBlock);
 
             return new BranchPatchInfo(List.of(trueBlock), List.of(falseBlock));
         } else if (ctx.AND() != null) {
@@ -337,8 +338,25 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock falseBlock = context.newBasicBlock("if.false");
         BasicBlock exitBlock = context.newBasicBlock("if.exit");
 
+
         backPatch(condInfo.trueList, trueBlock);
         backPatch(condInfo.falseList, falseBlock);
+
+        builder.positionAfter(trueBlock);
+        visit(ctx.stmt(0));
+        builder.buildBranch(exitBlock);
+
+        if (ctx.ELSE() != null) {
+            builder.positionAfter(falseBlock);
+            visit(ctx.stmt(1));
+            builder.buildBranch(exitBlock);
+        } else {
+            builder.positionAfter(falseBlock);
+            builder.buildBranch(exitBlock);
+        }
+
+        currentFunction.addBasicBlock(exitBlock);
+        builder.positionAfter(exitBlock);
     }
 
     private void handleWhileStmt(SysYParser.StmtContext ctx) {
