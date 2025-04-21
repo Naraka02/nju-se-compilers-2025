@@ -221,7 +221,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
-            handleIfStmt(ctx);
+            //handleIfStmt(ctx);
         } else if (ctx.WHILE() != null) {
             handleWhileStmt(ctx);
         } else if (ctx.ASSIGN() != null) {
@@ -248,7 +248,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private void backPatch(List<BasicBlock> list, BasicBlock target) {
-        System.out.println("Backpatching " + list.size() + " blocks to " + target.getName());
         for (var block : list) {
             builder.positionAfter(block);
             builder.buildBranch(target);
