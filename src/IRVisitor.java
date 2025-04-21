@@ -248,10 +248,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return null;
     }
 
-    private void backPatch(List<BranchInstruction> list, BasicBlock target) {
+    private void backPatch(List<BranchInstruction> list, BasicBlock target, boolean isTrue) {
         for (var addr : list) {
-            addr.setSuccessor(target, 0);
-
+            addr.setSuccessor(target, isTrue ? 0 : 1);
         }
     }
 
@@ -298,7 +297,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
             BasicBlock rhsBlock = context.newBasicBlock("and_rhs_");
             currentFunction.addBasicBlock(rhsBlock);
-            backPatch(leftInfo.trueList, rhsBlock);
+            backPatch(leftInfo.trueList, rhsBlock, true);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
 
             return new BranchPatchInfo(leftInfo.trueList, merge(leftInfo.falseList, rightInfo.falseList));
@@ -306,16 +305,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
             BasicBlock rhsBlock = context.newBasicBlock("or_rhs_");
             currentFunction.addBasicBlock(rhsBlock);
-            backPatch(leftInfo.falseList, rhsBlock);
+            backPatch(leftInfo.falseList, rhsBlock, false);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), leftInfo.falseList);
         } else {
              Value cmp = visit(ctx);
-             BranchInstruction trueBranch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
-             BranchInstruction falseBranch = builder.buildBranch(placeholder);
+             BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
              return new BranchPatchInfo(
-                     List.of(trueBranch),
-                     List.of(falseBranch)
+                     List.of(branch),
+                     List.of(branch)
              );
          }
     }
@@ -330,8 +328,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction.addBasicBlock(falseBlock);
         currentFunction.addBasicBlock(exitBlock);
 
-        backPatch(condInfo.trueList, trueBlock);
-        backPatch(condInfo.falseList, falseBlock);
+        backPatch(condInfo.trueList, trueBlock, true);
+        backPatch(condInfo.falseList, falseBlock, false);
 
         builder.positionAfter(trueBlock);
         visit(ctx.stmt(0));

@@ -20,11 +20,14 @@ if.true:                                          ; preds = %mainEntry
   br label %if.exit
 
 if.false:                                         ; preds = %mainEntry
+  %load3 = load i32, i32* %b, align 4
+  %add4 = add nuw i32 %load3, 1
+  store i32 %add4, i32* %b, align 4
   br label %if.exit
 
 if.exit:                                          ; preds = %if.false, %if.true
-  %load3 = load i32, i32* %a, align 4
-  %load4 = load i32, i32* %b, align 4
-  %add5 = add nuw i32 %load3, %load4
-  ret i32 %add5
+  %load5 = load i32, i32* %a, align 4
+  %load6 = load i32, i32* %b, align 4
+  %add7 = add nuw i32 %load5, %load6
+  ret i32 %add7
 }
