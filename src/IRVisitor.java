@@ -249,7 +249,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private void backPatch(List<BasicBlock> list, BasicBlock target) {
         for (var block : list) {
-            builder.positionAfter(block);
+            System.out.println("Backpatching " + block.getName() + " to " + target.getName());
             builder.buildBranch(target);
         }
     }
