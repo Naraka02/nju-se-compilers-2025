@@ -10,6 +10,8 @@ mainEntry:
   %load = load i32, i32* %a, align 4
   %load1 = load i32, i32* %b, align 4
   %cond_ = icmp sgt i32 %load, %load1
+  br label %if.true
+  br label %if.false
   %load2 = load i32, i32* %a, align 4
   %load3 = load i32, i32* %b, align 4
   %add = add nuw i32 %load2, %load3
