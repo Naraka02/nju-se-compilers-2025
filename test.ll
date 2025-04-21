@@ -10,7 +10,7 @@ mainEntry:
   %load = load i32, i32* %a, align 4
   %load1 = load i32, i32* %b, align 4
   %cond_ = icmp sgt i32 %load, %load1
-  br i1 %cond_, label %if.then, label %if.else
+  br i1 %cond_, label %if.else, label %if.then
 
 if.then:                                          ; preds = %mainEntry
   ret i32 1
