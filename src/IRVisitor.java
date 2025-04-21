@@ -1,3 +1,4 @@
+import kotlin.Pair;
 import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
@@ -248,24 +249,25 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return null;
     }
 
-    private void backPatch(List<BranchInstruction> list, BasicBlock target, boolean isTrue) {
-        for (var addr : list) {
-            addr.setSuccessor(target, isTrue ? 0 : 1);
+    private void backPatch(List<Pair<BranchInstruction, Integer>> list, BasicBlock target) {
+        for (var pair : list) {
+            BranchInstruction addr = pair.getFirst();
+            int index = pair.getSecond();
+            addr.setSuccessor(target, index);
         }
     }
 
-    private List<BranchInstruction> merge(List<BranchInstruction> list1, List<BranchInstruction> list2) {
-        List<BranchInstruction> merged = new ArrayList<>(list1);
+    private List<Pair<BranchInstruction, Integer>> merge(List<Pair<BranchInstruction, Integer>> list1, List<Pair<BranchInstruction, Integer>> list2) {
+        List<Pair<BranchInstruction, Integer>> merged = new ArrayList<>(list1);
         merged.addAll(list2);
         return merged;
     }
 
     public static class BranchPatchInfo {
-        public final List<BranchInstruction> trueList;
-        public final List<BranchInstruction> falseList;
-        public boolean isReversed = false;
+        public final List<Pair<BranchInstruction, Integer>> trueList;
+        public final List<Pair<BranchInstruction, Integer>> falseList;
 
-        public BranchPatchInfo(List<BranchInstruction> trueList, List<BranchInstruction> falseList) {
+        public BranchPatchInfo(List<Pair<BranchInstruction, Integer>> trueList, List<Pair<BranchInstruction, Integer>> falseList) {
             this.trueList = trueList;
             this.falseList = falseList;
         }
@@ -299,7 +301,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BasicBlock rhsBlock = context.newBasicBlock("land.lhs.true");
             currentFunction.addBasicBlock(rhsBlock);
             builder.positionAfter(rhsBlock);
-            backPatch(leftInfo.trueList, rhsBlock, !leftInfo.isReversed);
+            backPatch(leftInfo.trueList, rhsBlock);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(rightInfo.trueList, merge(leftInfo.falseList, rightInfo.falseList));
         } else if (ctx.OR() != null) {
@@ -307,21 +309,20 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BasicBlock rhsBlock = context.newBasicBlock("lor.lhs.false");
             currentFunction.addBasicBlock(rhsBlock);
             builder.positionAfter(rhsBlock);
-            backPatch(leftInfo.falseList, rhsBlock, leftInfo.isReversed);
+            backPatch(leftInfo.falseList, rhsBlock);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
         } else if (ctx.NOT() != null) {
              BranchPatchInfo innerInfo = generateBranchPatch(ctx.cond(0));
-             BranchPatchInfo result = new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
-             result.isReversed = !innerInfo.isReversed;
-             return result;
+             return new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
         } else {
              Value cmp = visit(ctx);
              BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
-             return new BranchPatchInfo(
-                     List.of(branch),
-                     List.of(branch)
-             );
+                List<Pair<BranchInstruction, Integer>> trueList = new ArrayList<>();
+                trueList.add(new Pair<>(branch, 0));
+                List<Pair<BranchInstruction, Integer>> falseList = new ArrayList<>();
+                falseList.add(new Pair<>(branch, 1));
+                return new BranchPatchInfo(trueList, falseList);
          }
     }
 
@@ -335,8 +336,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction.addBasicBlock(exitBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
-        backPatch(condInfo.trueList, trueBlock, !condInfo.isReversed);
-        backPatch(condInfo.falseList, falseBlock, condInfo.isReversed);
+        backPatch(condInfo.trueList, trueBlock);
+        backPatch(condInfo.falseList, falseBlock);
 
         builder.positionAfter(trueBlock);
         visit(ctx.stmt(0));
@@ -370,8 +371,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         builder.positionAfter(condBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
-        backPatch(condInfo.trueList, bodyBlock, !condInfo.isReversed);
-        backPatch(condInfo.falseList, exitBlock, condInfo.isReversed);
+        backPatch(condInfo.trueList, bodyBlock);
+        backPatch(condInfo.falseList, exitBlock);
 
         builder.positionAfter(bodyBlock);
         visit(ctx.stmt(0));
