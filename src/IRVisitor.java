@@ -349,7 +349,31 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private void handleWhileStmt(SysYParser.StmtContext ctx) {
+        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
+        BasicBlock condBlock = context.newBasicBlock("while.cond");
+        BasicBlock bodyBlock = context.newBasicBlock("while.body");
+        BasicBlock exitBlock = context.newBasicBlock("while.end");
 
+        currentFunction.addBasicBlock(condBlock);
+        currentFunction.addBasicBlock(bodyBlock);
+        currentFunction.addBasicBlock(exitBlock);
+
+        breakTargets.push(exitBlock);
+        continueTargets.push(condBlock);
+
+        builder.buildBranch(condBlock);
+        builder.positionAfter(condBlock);
+
+        backPatch(condInfo.trueList, bodyBlock, true);
+        backPatch(condInfo.falseList, exitBlock, false);
+
+        builder.positionAfter(bodyBlock);
+        visit(ctx.stmt(0));
+        builder.buildBranch(condBlock);
+
+        builder.positionAfter(exitBlock);
+        breakTargets.pop();
+        continueTargets.pop();
     }
 
     @Override
