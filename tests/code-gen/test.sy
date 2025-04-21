@@ -2,7 +2,7 @@
 int main() {
     int a = 1;
     int b = 3, c = 2;
-    while (a && b || c) {
+    while (a) {
         if (a > 0) break;
         a = a + 1;
     }
