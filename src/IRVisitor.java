@@ -295,7 +295,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private BranchPatchInfo generateBranchPatch(SysYParser.CondContext ctx) {
          if (ctx.AND() != null) {
             BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
-            BasicBlock rhsBlock = context.newBasicBlock("and_rhs_");
+            BasicBlock rhsBlock = context.newBasicBlock("land.lhs.true");
             currentFunction.addBasicBlock(rhsBlock);
             builder.positionAfter(rhsBlock);
             backPatch(leftInfo.trueList, rhsBlock, true);

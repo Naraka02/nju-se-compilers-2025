@@ -9,10 +9,10 @@ mainEntry:
   store i32 20, i32* %b, align 4
   %load = load i32, i32* %a, align 4
   br i32 %load, label %if.then, label %if.else
-  %load1 = load i32, i32* %b, align 4
-  br i32 %load1, label %placeholder, label %if.else
 
 and_rhs_:                                         ; No predecessors!
+  %load1 = load i32, i32* %b, align 4
+  br i32 %load1, label %placeholder, label %if.else
 
 if.then:                                          ; preds = %mainEntry
   %load2 = load i32, i32* %a, align 4
@@ -20,7 +20,7 @@ if.then:                                          ; preds = %mainEntry
   store i32 %add, i32* %a, align 4
   br label %if.end
 
-if.else:                                          ; preds = %mainEntry, %mainEntry
+if.else:                                          ; preds = %and_rhs_, %mainEntry
   %load3 = load i32, i32* %b, align 4
   %add4 = add nuw i32 %load3, 1
   store i32 %add4, i32* %b, align 4
