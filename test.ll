@@ -10,8 +10,8 @@ mainEntry:
   %c = alloca i32, align 4
   store i32 2, i32* %c, align 4
   %load = load i32, i32* %a, align 4
-  %tobool = icmp ne i32 %load, 0
-  br i1 %tobool, label %if.else, label %if.then
+  %not = icmp eq i32 %load, 0
+  br i1 %not, label %if.then, label %if.else
 
 if.then:                                          ; preds = %mainEntry
   ret i32 1
