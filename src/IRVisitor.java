@@ -312,6 +312,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value cmp = builder.buildIntCompare(predicate, lhs, rhs, Option.of("cond_"));
             BasicBlock trueBlock = context.newBasicBlock("cond_true_");
             BasicBlock falseBlock = context.newBasicBlock("cond_false_");
+            currentFunction.addBasicBlock(trueBlock);
+            currentFunction.addBasicBlock(falseBlock);
             builder.buildConditionalBranch(cmp, trueBlock, falseBlock);
 
             return new BranchPatchInfo(List.of(trueBlock), List.of(falseBlock));
