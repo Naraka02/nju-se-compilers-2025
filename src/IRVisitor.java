@@ -401,6 +401,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         operand,
                         WrapSemantics.Unspecified,
                         Option.of("neg"));
+                case "!": return builder.buildIntCompare(
+                        IntPredicate.Equal,
+                        operand,
+                        zero,
+                        Option.of("not"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
