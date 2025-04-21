@@ -291,7 +291,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "!=": predicate = IntPredicate.NotEqual; break;
                 default: throw new RuntimeException("Unknown comparison operator: " + op);
             }
-            return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cond_"));
+            return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cmp"));
         }
     }
 
@@ -317,6 +317,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
              return new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
         } else {
              Value cmp = visit(ctx);
+             if (cmp.getType().getRef().equals(i32.getRef())) {
+                 cmp = builder.buildIntCompare(IntPredicate.NotEqual, cmp, zero, Option.of("tobool"));
+             }
              BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
              List<Pair<BranchInstruction, Integer>> trueList = new ArrayList<>();
              trueList.add(new Pair<>(branch, 0));
