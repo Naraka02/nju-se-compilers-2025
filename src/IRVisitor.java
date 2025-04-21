@@ -320,7 +320,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private void handleIfStmt(SysYParser.StmtContext ctx) {
-        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         BasicBlock trueBlock = context.newBasicBlock("if.then");
         BasicBlock falseBlock = context.newBasicBlock("if.else");
         BasicBlock exitBlock = context.newBasicBlock("if.end");
@@ -329,6 +328,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction.addBasicBlock(falseBlock);
         currentFunction.addBasicBlock(exitBlock);
 
+        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         backPatch(condInfo.trueList, trueBlock, true);
         backPatch(condInfo.falseList, falseBlock, false);
 
@@ -349,7 +349,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private void handleWhileStmt(SysYParser.StmtContext ctx) {
-        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         BasicBlock condBlock = context.newBasicBlock("while.cond");
         BasicBlock bodyBlock = context.newBasicBlock("while.body");
         BasicBlock exitBlock = context.newBasicBlock("while.end");
@@ -364,6 +363,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         builder.buildBranch(condBlock);
         builder.positionAfter(condBlock);
 
+        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         backPatch(condInfo.trueList, bodyBlock, true);
         backPatch(condInfo.falseList, exitBlock, false);
 
