@@ -310,7 +310,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             backPatch(leftInfo.falseList, rhsBlock, leftInfo.isReversed);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
-        } else if (ctx.NOT() != null){
+        } else if (ctx.NOT() != null) {
+             System.out.println("NOT");
              BranchPatchInfo innerInfo = generateBranchPatch(ctx.cond(0));
              innerInfo.isReversed = !innerInfo.isReversed;
              return new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
@@ -334,8 +335,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction.addBasicBlock(exitBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
-        backPatch(condInfo.trueList, trueBlock, condInfo.isReversed);
-        backPatch(condInfo.falseList, falseBlock, !condInfo.isReversed);
+        backPatch(condInfo.trueList, trueBlock, !condInfo.isReversed);
+        backPatch(condInfo.falseList, falseBlock, condInfo.isReversed);
 
         builder.positionAfter(trueBlock);
         visit(ctx.stmt(0));
