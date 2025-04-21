@@ -318,11 +318,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else {
              Value cmp = visit(ctx);
              BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
-                List<Pair<BranchInstruction, Integer>> trueList = new ArrayList<>();
-                trueList.add(new Pair<>(branch, 0));
-                List<Pair<BranchInstruction, Integer>> falseList = new ArrayList<>();
-                falseList.add(new Pair<>(branch, 1));
-                return new BranchPatchInfo(trueList, falseList);
+             List<Pair<BranchInstruction, Integer>> trueList = new ArrayList<>();
+             trueList.add(new Pair<>(branch, 0));
+             List<Pair<BranchInstruction, Integer>> falseList = new ArrayList<>();
+             falseList.add(new Pair<>(branch, 1));
+             return new BranchPatchInfo(trueList, falseList);
          }
     }
 
