@@ -8,25 +8,25 @@ mainEntry:
   %b = alloca i32, align 4
   store i32 20, i32* %b, align 4
   %load = load i32, i32* %a, align 4
-  br i32 %load, label %if.true, label %if.false
+  br i32 %load, label %if.then, label %if.else
   %load1 = load i32, i32* %b, align 4
-  br i32 %load1, label %placeholder, label %if.false
+  br i32 %load1, label %placeholder, label %if.else
 
 and_rhs_:                                         ; No predecessors!
 
-if.true:                                          ; preds = %mainEntry
+if.then:                                          ; preds = %mainEntry
   %load2 = load i32, i32* %a, align 4
   %add = add nuw i32 %load2, 1
   store i32 %add, i32* %a, align 4
-  br label %if.exit
+  br label %if.end
 
-if.false:                                         ; preds = %mainEntry, %mainEntry
+if.else:                                          ; preds = %mainEntry, %mainEntry
   %load3 = load i32, i32* %b, align 4
   %add4 = add nuw i32 %load3, 1
   store i32 %add4, i32* %b, align 4
-  br label %if.exit
+  br label %if.end
 
-if.exit:                                          ; preds = %if.false, %if.true
+if.end:                                           ; preds = %if.else, %if.then
   %load5 = load i32, i32* %a, align 4
   %load6 = load i32, i32* %b, align 4
   %add7 = add nuw i32 %load5, %load6
