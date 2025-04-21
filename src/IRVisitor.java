@@ -248,6 +248,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private void backPatch(List<BasicBlock> list, BasicBlock target) {
+        System.out.println("Backpatching " + list.size() + " blocks to " + target.getName());
         for (var block : list) {
             builder.positionAfter(block);
             builder.buildBranch(target);
@@ -272,7 +273,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitCond(SysYParser.CondContext ctx) {
-        System.out.println("Visiting condition: " + ctx.getText());
         if (ctx.exp() != null) {
             return visit(ctx.exp());
         } else {
