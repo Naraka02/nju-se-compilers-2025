@@ -336,7 +336,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock falseBlock = context.newBasicBlock("if.false");
         BasicBlock exitBlock = context.newBasicBlock("if.exit");
 
-        backPatch(condInfo.trueList, trueBlock);
+        //backPatch(condInfo.trueList, trueBlock);
         //backPatch(condInfo.falseList, falseBlock);
     }
 
