@@ -15,40 +15,41 @@ mainEntry:
   store i32 2, i32* %c, align 4
   br label %while.cond
 
-while.cond:                                       ; preds = %while.end3, %mainEntry
+while.cond:                                       ; preds = %while.end4, %mainEntry
   %load = load i32, i32* %a, align 4
-  %tobool = icmp ne i32 %load, 0
-  br i1 %tobool, label %while.body, label %while.end
+  %not = icmp eq i32 %load, 0
+  %not1 = icmp eq i1 %not, i32 0
+  br i1 %not1, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond
-  br label %while.cond1
+  br label %while.cond2
 
 while.end:                                        ; preds = %while.cond
   ret i32 0
 
-while.cond1:                                      ; preds = %if.end, %while.body
-  %load4 = load i32, i32* %b, align 4
-  %cmp = icmp sgt i32 %load4, 0
-  br i1 %cmp, label %while.body2, label %while.end3
+while.cond2:                                      ; preds = %if.end, %while.body
+  %load5 = load i32, i32* %b, align 4
+  %cmp = icmp sgt i32 %load5, 0
+  br i1 %cmp, label %while.body3, label %while.end4
 
-while.body2:                                      ; preds = %while.cond1
-  %load5 = load i32, i32* %c, align 4
-  %cmp6 = icmp sgt i32 %load5, 0
-  br i1 %cmp6, label %if.then, label %if.else
+while.body3:                                      ; preds = %while.cond2
+  %load6 = load i32, i32* %c, align 4
+  %cmp7 = icmp sgt i32 %load6, 0
+  br i1 %cmp7, label %if.then, label %if.else
 
-while.end3:                                       ; preds = %if.then, %while.cond1
-  %load7 = load i32, i32* %a, align 4
-  %add = add i32 %load7, 1
+while.end4:                                       ; preds = %if.then, %while.cond2
+  %load8 = load i32, i32* %a, align 4
+  %add = add i32 %load8, 1
   store i32 %add, i32* %a, align 4
   br label %while.cond
 
-if.then:                                          ; preds = %while.body2
-  br label %while.end3
+if.then:                                          ; preds = %while.body3
+  br label %while.end4
   br label %if.end
 
-if.else:                                          ; preds = %while.body2
+if.else:                                          ; preds = %while.body3
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  br label %while.cond1
+  br label %while.cond2
 }

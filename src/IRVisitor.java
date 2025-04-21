@@ -336,11 +336,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         operand,
                         WrapSemantics.Unspecified,
                         Option.of("neg"));
-                case "!": return builder.buildIntCompare(
-                        IntPredicate.Equal,
-                        operand,
-                        zero,
-                        Option.of("not"));
+                case "!":
+                    if (operand.getType().getRef().equals(i32.getRef())) {
+                        operand = builder.buildIntCompare(IntPredicate.NotEqual, operand, zero, Option.of("tobool"));
+                    }
+                    return builder.buildLogicalXor(operand, context.getInt1Type().getConstant(1, false), Option.of("lnot"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
