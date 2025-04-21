@@ -333,7 +333,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), leftInfo.falseList);
         }
-        throw new RuntimeException("Unsupported condition");
+        throw new RuntimeException("Unsupported condition" + ctx.getText());
     }
 
     private void handleIfStmt(SysYParser.StmtContext ctx) {
