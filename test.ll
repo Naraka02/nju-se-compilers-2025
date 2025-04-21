@@ -1,19 +1,39 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-define i32 @f(i32 %0) {
-fEntry:
-  %i = alloca i32, align 4
-  store i32 %0, i32* %i, align 4
-  %load = load i32, i32* %i, align 4
-  ret i32 %load
-}
+@a = global i32 0
+@count = global i32 0
 
 define i32 @main() {
 mainEntry:
-  %a = alloca i32, align 4
-  store i32 1, i32* %a, align 4
-  %load = load i32, i32* %a, align 4
-  %call_f = call i32 @f(i32 %load)
-  ret i32 %call_f
+  br label %while.cond
+
+while.cond:                                       ; preds = %if.end, %mainEntry
+  %load = load i32, i32* @a, align 4
+  %cond_ = icmp sle i32 %load, 0
+  br i1 %cond_, label %while.body, label %while.end
+
+while.body:                                       ; preds = %while.cond
+  %load1 = load i32, i32* @a, align 4
+  %sub = sub nuw i32 %load1, 1
+  store i32 %sub, i32* @a, align 4
+  %load2 = load i32, i32* @count, align 4
+  %add = add nuw i32 %load2, 1
+  store i32 %add, i32* @count, align 4
+  %load3 = load i32, i32* @a, align 4
+  %cond_4 = icmp slt i32 %load3, -20
+  br i1 %cond_4, label %if.then, label %if.else
+
+while.end:                                        ; preds = %if.then, %while.cond
+  %load5 = load i32, i32* @count, align 4
+  ret i32 %load5
+
+if.then:                                          ; preds = %while.body
+  br label %while.end
+
+if.else:                                          ; preds = %while.body
+  br label %if.end
+
+if.end:                                           ; preds = %if.else, %unreachable
+  br label %while.cond
 }

@@ -423,11 +423,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value rhs = visit(ctx.exp(1));
             String op = ctx.getChild(1).getText();
             switch (op) {
-                case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.NoUnsigned, Option.of("mul"));
+                case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.Unspecified, Option.of("mul"));
                 case "/": return builder.buildSignedDiv(lhs, rhs, true,Option.of("div"));
                 case "%": return builder.buildSignedRem(lhs, rhs, Option.of("rem"));
-                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.NoUnsigned, Option.of("add"));
-                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.NoUnsigned,Option.of("sub"));
+                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.Unspecified, Option.of("add"));
+                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.Unspecified,Option.of("sub"));
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
