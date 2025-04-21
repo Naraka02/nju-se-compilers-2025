@@ -1,14 +1,22 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@g_var = global i32 2
-
 define i32 @main() {
 mainEntry:
   %a = alloca i32, align 4
   store i32 1, i32* %a, align 4
+  %b = alloca i32, align 4
+  store i32 3, i32* %b, align 4
   %load = load i32, i32* %a, align 4
-  %load1 = load i32, i32* @g_var, align 4
-  %add = add i32 %load, %load1
-  ret i32 %add
+  %cond_ = icmp eq i32 %load, 0
+  br i1 %cond_, label %if.then, label %if.else
+
+if.then:                                          ; preds = %mainEntry
+  ret i32 1
+  br label %if.end
+
+if.else:                                          ; preds = %mainEntry
+  br label %if.end
+
+if.end:                                           ; preds = %if.else, %if.then
 }

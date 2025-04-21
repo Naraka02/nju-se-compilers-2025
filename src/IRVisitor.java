@@ -395,7 +395,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         IntPredicate.Equal,
                         operand,
                         i32.getConstant(0, false),
-                        Option.of("cond_"));
+                        Option.of("not"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
