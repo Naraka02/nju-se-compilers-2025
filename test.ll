@@ -11,7 +11,7 @@ mainEntry:
   store i32 2, i32* %c, align 4
   %load = load i32, i32* %a, align 4
   %tobool = icmp ne i32 %load, 0
-  br i1 %tobool, label %if.then, label %if.else
+  br i1 %tobool, label %if.else, label %if.then
 
 if.then:                                          ; preds = %mainEntry
   ret i32 1
