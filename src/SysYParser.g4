@@ -112,7 +112,6 @@ number
 unaryOp
    : PLUS
    | MINUS
-   | NOT
    ;
 
 funcRParams
