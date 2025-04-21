@@ -15,10 +15,10 @@ while.cond:                                       ; preds = %if.end, %mainEntry
 
 while.body:                                       ; preds = %while.cond
   %load1 = load i32, i32* @a, align 4
-  %sub = sub nuw i32 %load1, 1
+  %sub = sub i32 %load1, 1
   store i32 %sub, i32* @a, align 4
   %load2 = load i32, i32* @count, align 4
-  %add = add nuw i32 %load2, 1
+  %add = add i32 %load2, 1
   store i32 %add, i32* @count, align 4
   %load3 = load i32, i32* @a, align 4
   %cond_4 = icmp slt i32 %load3, -20
