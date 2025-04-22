@@ -123,6 +123,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
+                if (init.getType().getRef().equals(i1.getRef())) {
+                    init = builder.buildZeroExt(init, i32, Option.of("zext"));
+                }
                 gvar.setInitializer((Constant) init);
             } else {
                 gvar.setInitializer(i32.getConstant(0, false));
@@ -132,6 +135,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value alloc = builder.buildAlloca(i32, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
+                if (init.getType().getRef().equals(i1.getRef())) {
+                    init = builder.buildZeroExt(init, i32, Option.of("zext"));
+                }
                 builder.buildStore(alloc, init);
             }
             addSymbol(name, alloc);
@@ -151,6 +157,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else {
             constantTable.peek().put(name, init);
             Value alloc = builder.buildAlloca(i32, Option.of(name));
+            if (init.getType().getRef().equals(i1.getRef())) {
+                init = builder.buildZeroExt(init, i32, Option.of("zext"));
+            }
             builder.buildStore(alloc, init);
         }
         return null;
@@ -178,7 +187,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
-            System.out.println("lhs: " + rhs);
             if (rhs.getType().getRef().equals(i1.getRef())) {
                 rhs = builder.buildZeroExt(rhs, i32, Option.of("zext"));
             }
