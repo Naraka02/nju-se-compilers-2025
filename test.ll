@@ -12,10 +12,12 @@ mainEntry:
   %load1 = load i32, i32* @b, align 4
   %cmp = icmp sgt i32 %load, %load1
   %load2 = load i32, i32* @c, align 4
-  %cmp3 = icmp sgt i1 %cmp, i32 %load2
+  %conv = zext i1 %cmp to i32
+  %cmp3 = icmp sgt i32 %conv, %load2
   %load4 = load i32, i32* @d, align 4
-  %cmp5 = icmp sgt i1 %cmp3, i32 %load4
-  br i1 %cmp5, label %if.then, label %if.else
+  %conv5 = zext i1 %cmp3 to i32
+  %cmp6 = icmp sgt i32 %conv5, %load4
+  br i1 %cmp6, label %if.then, label %if.else
 
 if.then:                                          ; preds = %mainEntry
   ret i32 0
