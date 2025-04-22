@@ -140,6 +140,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     @Override
+    public Value visitInitVal(SysYParser.InitValContext ctx) {
+        Value initVal = visit(ctx.exp());
+        if (!initVal.getType().getRef().equals(i32.getRef())) {
+            initVal = builder.buildZeroExt(initVal, i32, Option.of("zext"));
+        }
+        return initVal;
+    }
+
+    @Override
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
         Value init = visit(ctx.constInitVal());
@@ -147,13 +156,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             gvar.setInitializer((Constant) init);
-            addSymbol(name, gvar);
             constantTable.peek().put(name, init);
         } else {
             Value alloc = builder.buildAlloca(i32, Option.of(name));
             builder.buildStore(alloc, init);
             constantTable.peek().put(name, init);
-            addSymbol(name, alloc);
         }
         return null;
     }
@@ -383,12 +390,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
-            return visit(ctx.number());
+            return parseNumber(ctx.number());
         }
         throw new RuntimeException("Unsupported expression");
     }
-
-
 
     private Value parseNumber(SysYParser.NumberContext ctx) {
         String text = ctx.INTEGER_CONST().getText();
