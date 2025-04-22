@@ -111,24 +111,48 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return func;
     }
 
+    private int evaluateConstExp(SysYParser.ConstExpContext ctx) {
+        Value result = visit(ctx.exp());
+        return extractIntegerValue(result);
+    }
+
+    private int extractIntegerValue(Value value) {
+        if (value instanceof ConstantInt) {
+            return (int) ((ConstantInt) value).getSignExtendedValue();
+        }
+        throw new RuntimeException("Expected constant integer value");
+    }
+
     @Override
     public Value visitVarDef(SysYParser.VarDefContext ctx) {
         String name = ctx.IDENT().getText();
+        List<Integer> dimensions = new ArrayList<>();
+
+        for (var exp : ctx.constExp()) {
+            dimensions.add(evaluateConstExp(exp));
+        }
+
+        Type baseType = i32;
+        for (int i = dimensions.size() - 1; i >= 0; i--) {
+            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
+        }
 
         if (currentFunction == null) {
-            GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
+            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
                 if (init instanceof Constant) {
                     gvar.setInitializer((Constant) init);
+                } else {
+                    throw new RuntimeException("Global initializer must be constant");
                 }
             }
             addSymbol(name, gvar);
         } else {
-            Value alloc = builder.buildAlloca(i32, Option.of(name));
+            Value alloc = builder.buildAlloca(baseType, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                builder.buildStore(alloc, init);
+                storeAggregate(alloc, init, baseType);
             }
             addSymbol(name, alloc);
         }
@@ -138,18 +162,59 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
-        Value init = visit(ctx.constInitVal());
+        List<Integer> dimensions = new ArrayList<>();
+
+        for (var exp : ctx.constExp()) {
+            dimensions.add(evaluateConstExp(exp));
+        }
+
+        Type baseType = i32;
+        for (int i = dimensions.size() - 1; i >= 0; i--) {
+            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
+        }
 
         if (currentFunction == null) {
-            GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
-            gvar.setInitializer((Constant) init);
+            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
+            Value init = visit(ctx.constInitVal());
+            if (init instanceof Constant) {
+                gvar.setInitializer((Constant) init);
+            }
             addSymbol(name, gvar);
             constantTable.peek().put(name, init);
         } else {
+            Value alloc = builder.buildAlloca(baseType, Option.of(name));
+            Value init = visit(ctx.constInitVal());
+            storeAggregate(alloc, init, baseType);
             constantTable.peek().put(name, init);
-            addSymbol(name, init);
+            addSymbol(name, alloc);
         }
         return null;
+    }
+
+    private ArrayType getArrayType(Type type) {
+        if (type.isArrayType()) {
+            return (ArrayType) type;
+        }
+        throw new RuntimeException("Expected array type");
+    }
+
+    private void storeAggregate(Value ptr, Value value, Type targetType) {
+        if (targetType.isArrayType()) {
+            ArrayType arrayType = getArrayType(targetType);
+            Type elementType = arrayType.getElementType();
+            for (int i = 0; i < arrayType.getElementCount(); i++) {
+                Value elementPtr = builder.buildGetElementPtr(
+                        ptr,
+                        new Value[]{zero, i32.getConstant(i, false)},
+                        Option.of("gep"),
+                        true
+                );
+                Value elementVal = builder.buildExtractValue(value, i, Option.of("extract"));
+                storeAggregate(elementPtr, elementVal, elementType);
+            }
+        } else {
+            builder.buildStore(ptr, value);
+        }
     }
 
     @Override
@@ -319,12 +384,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (isConstantExpression(ctx)) {
             return evaluateConstantExpression(ctx);
         } else if (ctx.lVal() != null) {
-            Value lVal = visit(ctx.lVal());
-            if (lVal.getType().isPointerType()) {
-                return builder.buildLoad(lVal, Option.of("load"));
-            } else {
-                return lVal;
-            }
+            Value ptr = visit(ctx.lVal());
+            return builder.buildLoad(ptr, Option.of("load"));
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {
@@ -475,13 +536,27 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
-        String name = ctx.IDENT().getText();
-        for (Map<String, Value> scope : constantTable) {
-            if (scope.containsKey(name)) {
-                return scope.get(name);
+        Value base = findSymbol(ctx.IDENT().getText());
+
+        if (ctx.exp().isEmpty()) {
+            if (base.getType().isPointerType()) {
+                return base;
             }
         }
-        return findSymbol(name);
+
+        List<Value> indices = new ArrayList<>();
+        indices.add(zero);
+
+        for (var exp : ctx.exp()) {
+            indices.add(visit(exp));
+        }
+
+        return builder.buildGetElementPtr(
+                base,
+                indices.toArray(new Value[0]),
+                Option.of("gep"),
+                true
+        );
     }
 
     @Override
