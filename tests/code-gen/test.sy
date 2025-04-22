@@ -1,6 +1,7 @@
 int main() {
-    if (0) {
-        return 1;
+    int a = 3 , b = 2, c = 1;
+    if (a > b > c) {
+        return 1; // 真分支终止
     }
-    // 缺少 else 返回
+    // 此处不应有隐含返回
 }
