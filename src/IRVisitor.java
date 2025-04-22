@@ -335,6 +335,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         currentFunction.addBasicBlock(condBlock);
         builder.buildBranch(condBlock);
+        blockTerminatorMap.put(currentBlock, true);
         builder.positionAfter(condBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
