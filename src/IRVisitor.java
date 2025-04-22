@@ -27,6 +27,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
 
     private Function currentFunction;
+    private boolean hasReturn = false;
 
     public IRVisitor() {
         enterScope(); // Global scope
@@ -60,6 +61,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
+        hasReturn = false;
         enterScope();
 
         Type returnType = ctx.funcType().VOID() != null ?
@@ -100,6 +102,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
+        if (!hasReturn) {
+            if (returnType.isVoidType()) {
+                builder.buildReturn(Option.empty());
+            } else {
+                builder.buildReturn(Option.of(i32.getConstant(0, false)));
+            }
+        }
+        hasReturn = false;
 
         return func;
     }
@@ -152,6 +162,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
+            hasReturn = true;
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
