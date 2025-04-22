@@ -3,14 +3,14 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  br i1 true, label %if.then, label %if.else
+  br label %while.cond
 
-if.then:                                          ; preds = %mainEntry
-  ret i32 1
+while.cond:                                       ; preds = %mainEntry
+  br i1 true, label %while.body, label %while.end
 
-if.else:                                          ; preds = %mainEntry
-  br label %if.end
+while.body:                                       ; preds = %while.cond
+  br label %while.end
 
-if.end:                                           ; preds = %if.else
+while.end:                                        ; preds = %while.body, %while.cond
   ret i32 0
 }
