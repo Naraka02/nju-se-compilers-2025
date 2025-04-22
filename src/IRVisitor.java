@@ -26,7 +26,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Map<BasicBlock, Boolean> blockTerminatorMap = new HashMap<>();
 
     private Function currentFunction;
-    private BasicBlock currentBlock, lastBlock;
+    private final Deque<BasicBlock> currentBlockStack = new ArrayDeque<>();
 
     public IRVisitor() {
         enterScope();
@@ -80,7 +80,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction = func;
 
         BasicBlock entry = context.newBasicBlock(func.getName() + "Entry");
-        currentBlock = entry;
+        currentBlockStack.push(entry);
         blockTerminatorMap.put(entry, false);
         func.addBasicBlock(entry);
         builder.positionAfter(entry);
@@ -99,7 +99,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
-        System.out.println("currentBlock: " + currentBlock.getName());
+
         if (!blockTerminatorMap.get(entry)) {
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
@@ -168,7 +168,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
-            blockTerminatorMap.put(currentBlock, true);
+            blockTerminatorMap.put(currentBlockStack.peek(), true);
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
@@ -182,11 +182,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
-            blockTerminatorMap.put(currentBlock, true);
-            builder.buildBranch(breakTargets.peek());
+            BasicBlock breakBlock = breakTargets.peek();
+            blockTerminatorMap.put(currentBlockStack.peek(), true);
+            builder.buildBranch(breakBlock);
         } else if (ctx.CONTINUE() != null) {
-            blockTerminatorMap.put(currentBlock, true);
-            builder.buildBranch(continueTargets.peek());
+            BasicBlock continueBlock = continueTargets.peek();
+            blockTerminatorMap.put(currentBlockStack.peek(), true);
+            builder.buildBranch(continueBlock);
         } else if (ctx.block() != null) {
             enterScope();
             visit(ctx.block());
@@ -297,25 +299,23 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         currentFunction.addBasicBlock(trueBlock);
         builder.positionAfter(trueBlock);
-        lastBlock = currentBlock;
-        currentBlock = trueBlock;
+        currentBlockStack.push(trueBlock);
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlock)) {
+        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
             builder.buildBranch(exitBlock);
         }
-        currentBlock = lastBlock;
+        currentBlockStack.pop();
 
         currentFunction.addBasicBlock(falseBlock);
         builder.positionAfter(falseBlock);
-        lastBlock = currentBlock;
-        currentBlock = falseBlock;
+        currentBlockStack.push(falseBlock);
         if (ctx.ELSE() != null) {
             visit(ctx.stmt(1));
         }
-        if (!blockTerminatorMap.get(currentBlock)) {
+        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
             builder.buildBranch(exitBlock);
         }
-        currentBlock = lastBlock;
+        currentBlockStack.pop();
 
         currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
@@ -343,15 +343,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         currentFunction.addBasicBlock(bodyBlock);
         builder.positionAfter(bodyBlock);
-        lastBlock = currentBlock;
-        currentBlock = bodyBlock;
+        currentBlockStack.push(bodyBlock);
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlock)) {
+        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
             builder.buildBranch(condBlock);
-            blockTerminatorMap.put(currentBlock, true);
         }
-        currentBlock = lastBlock;
-
+        currentBlockStack.pop();
 
         currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
