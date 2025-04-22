@@ -181,8 +181,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
+            blockTerminatorMap.put(currentBlock, true);
             builder.buildBranch(breakTargets.peek());
         } else if (ctx.CONTINUE() != null) {
+            blockTerminatorMap.put(currentBlock, true);
             builder.buildBranch(continueTargets.peek());
         } else if (ctx.block() != null) {
             enterScope();
@@ -288,8 +290,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         blockTerminatorMap.put(falseBlock, false);
         blockTerminatorMap.put(exitBlock, false);
 
-
-
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         backPatch(condInfo.trueList, trueBlock);
         backPatch(condInfo.falseList, falseBlock);
@@ -301,7 +301,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         visit(ctx.stmt(0));
         if (!blockTerminatorMap.get(currentBlock)) {
             builder.buildBranch(exitBlock);
-            blockTerminatorMap.put(currentBlock, true);
         }
         currentBlock = lastBlock;
 
@@ -314,7 +313,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         }
         if (!blockTerminatorMap.get(currentBlock)) {
             builder.buildBranch(exitBlock);
-            blockTerminatorMap.put(currentBlock, true);
         }
         currentBlock = lastBlock;
 
@@ -334,8 +332,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         continueTargets.push(condBlock);
 
         currentFunction.addBasicBlock(condBlock);
+
         builder.buildBranch(condBlock);
-        blockTerminatorMap.put(currentBlock, true);
         builder.positionAfter(condBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());

@@ -52,5 +52,4 @@ if.end8:                                          ; preds = %if.else7, %if.then6
 while.end:                                        ; preds = %if.then6, %while.cond
   %tmp_12 = load i32, i32* %sum, align 4
   ret i32 %tmp_12
-  ret i32 0
 }
