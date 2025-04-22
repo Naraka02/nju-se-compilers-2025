@@ -1,5 +1,8 @@
 int main() {
-    int a = 10, b = 20;
-    int result = (a > 5) && (b < 30);
-    return result; // 应返回 1 (true)
+    int x = 5, y = 15;
+    if (x < 10 || y > 20 && y % 2 == 0) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
