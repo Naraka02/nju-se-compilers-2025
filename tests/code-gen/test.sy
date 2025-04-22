@@ -1,8 +1,13 @@
-int factorial(int n) {
-    if (n <= 1) return 1;
-    return n * factorial(n - 1);
-}
-
 int main() {
-    return factorial(5); // 应返回 120
+    int a = 10, b = 20;
+    if (a > 5) {
+        if (b < 30) {
+            a = a + b;
+        } else {
+            a = a - b;
+        }
+    } else {
+        a = 0;
+    }
+    return a;
 }
