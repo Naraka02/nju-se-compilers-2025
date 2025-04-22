@@ -288,8 +288,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock exitBlock = context.newBasicBlock("if.end");
 
         currentFunction.addBasicBlock(trueBlock);
-        currentFunction.addBasicBlock(falseBlock);
-        currentFunction.addBasicBlock(exitBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         backPatch(condInfo.trueList, trueBlock);
@@ -299,6 +297,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         visit(ctx.stmt(0));
         builder.buildBranch(exitBlock);
 
+        currentFunction.addBasicBlock(falseBlock);
         if (ctx.ELSE() != null) {
             builder.positionAfter(falseBlock);
             visit(ctx.stmt(1));
@@ -308,6 +307,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             builder.buildBranch(exitBlock);
         }
 
+        currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
     }
 
