@@ -153,7 +153,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             constantTable.peek().put(name, init);
         } else {
             constantTable.peek().put(name, init);
-            builder.buildAlloca(i32, Option.of(name));
+            Value alloc = builder.buildAlloca(i32, Option.of(name));
+            builder.buildStore(alloc, init);
         }
         return null;
     }
