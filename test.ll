@@ -74,41 +74,43 @@ sumEntry:
 define void @test() {
 testEntry:
   %result = alloca i32, align 4
-  %call_sum = call i32 @sum(i32 10, i32 20)
+  %tmp_ = load i32, i32* @a, align 4
+  %tmp_1 = load i32, i32* @b, align 4
+  %call_sum = call i32 @sum(i32 %tmp_, i32 %tmp_1)
   store i32 %call_sum, i32* %result, align 4
-  %tmp_ = load i32, i32* %result, align 4
-  %cmp = icmp sgt i32 %tmp_, 10
+  %tmp_2 = load i32, i32* %result, align 4
+  %cmp = icmp sgt i32 %tmp_2, 10
   br i1 %cmp, label %land.lhs.true, label %if.else
 
 if.then:                                          ; preds = %land.lhs.true
-  %tmp_3 = load i32, i32* %result, align 4
-  %sub = sub i32 %tmp_3, 10
+  %tmp_5 = load i32, i32* %result, align 4
+  %sub = sub i32 %tmp_5, 10
   store i32 %sub, i32* %result, align 4
-  br label %if.end9
+  br label %if.end11
 
 land.lhs.true:                                    ; preds = %testEntry
-  %tmp_1 = load i32, i32* %result, align 4
-  %cmp2 = icmp slt i32 %tmp_1, 15
-  br i1 %cmp2, label %if.then, label %if.else
+  %tmp_3 = load i32, i32* %result, align 4
+  %cmp4 = icmp slt i32 %tmp_3, 15
+  br i1 %cmp4, label %if.then, label %if.else
 
 if.else:                                          ; preds = %land.lhs.true, %testEntry
-  %tmp_5 = load i32, i32* %result, align 4
-  %cmp6 = icmp slt i32 %tmp_5, 20
-  br i1 %cmp6, label %if.then4, label %if.else8
-
-if.then4:                                         ; preds = %if.else
   %tmp_7 = load i32, i32* %result, align 4
-  %add = add i32 %tmp_7, 10
+  %cmp8 = icmp slt i32 %tmp_7, 20
+  br i1 %cmp8, label %if.then6, label %if.else10
+
+if.then6:                                         ; preds = %if.else
+  %tmp_9 = load i32, i32* %result, align 4
+  %add = add i32 %tmp_9, 10
   store i32 %add, i32* %result, align 4
   br label %if.end
 
-if.else8:                                         ; preds = %if.else
+if.else10:                                        ; preds = %if.else
   br label %if.end
 
-if.end:                                           ; preds = %if.else8, %if.then4
-  br label %if.end9
+if.end:                                           ; preds = %if.else10, %if.then6
+  br label %if.end11
 
-if.end9:                                          ; preds = %if.end, %if.then
+if.end11:                                         ; preds = %if.end, %if.then
   ret void
 }
 
