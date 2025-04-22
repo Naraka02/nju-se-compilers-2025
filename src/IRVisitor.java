@@ -172,7 +172,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             isInInnerBlock = true;
-            //handleIfStmt(ctx);
+            handleIfStmt(ctx);
             isInInnerBlock = false;
         } else if (ctx.WHILE() != null) {
             isInInnerBlock = true;
