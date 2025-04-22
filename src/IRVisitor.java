@@ -316,13 +316,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock bodyBlock = context.newBasicBlock("while.body");
         BasicBlock exitBlock = context.newBasicBlock("while.end");
 
-        currentFunction.addBasicBlock(condBlock);
-        currentFunction.addBasicBlock(bodyBlock);
-        currentFunction.addBasicBlock(exitBlock);
-
         breakTargets.push(exitBlock);
         continueTargets.push(condBlock);
 
+        currentFunction.addBasicBlock(condBlock);
         builder.buildBranch(condBlock);
         builder.positionAfter(condBlock);
 
@@ -330,10 +327,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         backPatch(condInfo.trueList, bodyBlock);
         backPatch(condInfo.falseList, exitBlock);
 
+        currentFunction.addBasicBlock(bodyBlock);
         builder.positionAfter(bodyBlock);
         visit(ctx.stmt(0));
         builder.buildBranch(condBlock);
 
+        currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
         breakTargets.pop();
         continueTargets.pop();
