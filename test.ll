@@ -135,6 +135,7 @@ if.else:                                          ; preds = %factorialEntry
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
+  ret i32 0
 }
 
 define void @calculate() {
@@ -164,6 +165,5 @@ while.body:                                       ; preds = %while.cond
   br label %while.cond
 
 while.end:                                        ; preds = %while.cond
-  ret void
   ret void
 }
