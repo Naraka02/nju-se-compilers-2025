@@ -392,33 +392,19 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
-            return parseNumber(ctx.number());
+            return visit(ctx.number());
         }
         throw new RuntimeException("Unsupported expression");
-    }
-
-    private Value parseNumber(SysYParser.NumberContext ctx) {
-        String text = ctx.INTEGER_CONST().getText();
-        try {
-            int radix = 10;
-            if (text.startsWith("0x") || text.startsWith("0X")) {
-                radix = 16;
-                text = text.substring(2);
-            } else if (text.startsWith("0") && text.length() > 1) {
-                radix = 8;
-            }
-
-            long value = Long.parseLong(text, radix);
-
-            return context.getInt32Type().getConstant((int)value, false);
-        } catch (NumberFormatException e) {
-            throw new RuntimeException("Invalid integer constant: " + text);
-        }
     }
 
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
         String name = ctx.IDENT().getText();
+        for (Map<String, Value> scope : constantTable) {
+            if (scope.containsKey(name)) {
+                return scope.get(name);
+            }
+        }
         return findSymbol(name);
     }
 
