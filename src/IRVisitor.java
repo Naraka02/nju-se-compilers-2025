@@ -416,27 +416,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
-        Value base = findSymbol(ctx.IDENT().getText());
-
-        if (ctx.exp().isEmpty()) {
-            if (base.getType().isPointerType()) {
-                return base;
+        String name = ctx.IDENT().getText();
+        for (Map<String, Value> scope : constantTable) {
+            if (scope.containsKey(name)) {
+                return scope.get(name);
             }
         }
-
-        List<Value> indices = new ArrayList<>();
-        indices.add(zero);
-
-        for (var exp : ctx.exp()) {
-            indices.add(visit(exp));
-        }
-
-        return builder.buildGetElementPtr(
-                base,
-                indices.toArray(new Value[0]),
-                Option.of("gep"),
-                true
-        );
+        return findSymbol(name);
     }
 
     @Override
