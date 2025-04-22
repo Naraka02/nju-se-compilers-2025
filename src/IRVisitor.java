@@ -74,6 +74,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             for (var param : ctx.funcFParams().funcFParam()) {
                 paramTypes.add(i32);
                 paramNames.add(param.IDENT().getText());
+                System.out.println(param.IDENT().getText());
             }
         }
 
