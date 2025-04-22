@@ -17,6 +17,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final IRBuilder builder = context.newIRBuilder();
     private final Module module = context.newModule("module");
     private final IntegerType i32 = context.getInt32Type();
+    private final IntegerType i1 = context.getInt1Type();
     private final ConstantInt zero = i32.getConstant(0, false);
 
     private final Deque<Map<String, Value>> symbolTable = new ArrayDeque<>();
@@ -153,7 +154,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
-            if (retVal != null && retVal.getType().getRef().equals(context.getInt1Type().getConstant(0, false).getType().getRef())) {
+            if (retVal != null && retVal.getType().getRef().equals(i1.getConstant(0, false).getType().getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             builder.buildReturn(Option.of(retVal));
@@ -221,6 +222,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "==": predicate = IntPredicate.Equal; break;
                 case "!=": predicate = IntPredicate.NotEqual; break;
                 default: throw new RuntimeException("Unknown comparison operator: " + op);
+            }
+            if (lhs.getType().getRef().equals(i32.getRef())) {
+                lhs = builder.buildZeroExt(lhs, i32, Option.of("conv"));
+            }
+            if (rhs.getType().getRef().equals(i32.getRef())) {
+                rhs = builder.buildZeroExt(rhs, i32, Option.of("conv"));
             }
             return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cmp"));
         }
@@ -339,7 +346,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                     if (operand.getType().getRef().equals(i32.getRef())) {
                         operand = builder.buildIntCompare(IntPredicate.NotEqual, operand, zero, Option.of("tobool"));
                     }
-                    return builder.buildLogicalXor(operand, context.getInt1Type().getConstant(1, false), Option.of("lnot"));
+                    return builder.buildLogicalXor(operand, i1.getConstant(1, false), Option.of("lnot"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
@@ -437,7 +444,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
             long value = Long.parseLong(text, radix);
 
-            return context.getInt32Type().getConstant((int)value, false);
+            return i32.getConstant((int)value, false);
         } catch (NumberFormatException e) {
             throw new RuntimeException("Invalid integer constant: " + text);
         }
@@ -447,8 +454,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         int value = (int) ((ConstantInt)operand).getSignExtendedValue();
         switch (op) {
             case "+": return operand;
-            case "-": return context.getInt32Type().getConstant(-value, false);
-            case "!": return context.getInt1Type().getConstant(value == 0 ? 1 : 0, false);
+            case "-": return i32.getConstant(-value, false);
+            case "!": return i1.getConstant(value == 0 ? 1 : 0, false);
             default: throw new RuntimeException("Unknown unary operator: " + op);
         }
     }
@@ -458,19 +465,19 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         int right = (int) ((ConstantInt)rhs).getSignExtendedValue();
 
         switch (op) {
-            case "*": return context.getInt32Type().getConstant(left * right, false);
-            case "/": return context.getInt32Type().getConstant(left / right, false);
-            case "%": return context.getInt32Type().getConstant(left % right, false);
-            case "+": return context.getInt32Type().getConstant(left + right, false);
-            case "-": return context.getInt32Type().getConstant(left - right, false);
-            case "<": return context.getInt1Type().getConstant(left < right ? 1 : 0, false);
-            case ">": return context.getInt1Type().getConstant(left > right ? 1 : 0, false);
-            case "<=": return context.getInt1Type().getConstant(left <= right ? 1 : 0, false);
-            case ">=": return context.getInt1Type().getConstant(left >= right ? 1 : 0, false);
-            case "==": return context.getInt1Type().getConstant(left == right ? 1 : 0, false);
-            case "!=": return context.getInt1Type().getConstant(left != right ? 1 : 0, false);
-            case "&&": return context.getInt1Type().getConstant((left != 0 && right != 0) ? 1 : 0, false);
-            case "||": return context.getInt1Type().getConstant((left != 0 || right != 0) ? 1 : 0, false);
+            case "*": return i32.getConstant(left * right, false);
+            case "/": return i32.getConstant(left / right, false);
+            case "%": return i32.getConstant(left % right, false);
+            case "+": return i32.getConstant(left + right, false);
+            case "-": return i32.getConstant(left - right, false);
+            case "<": return i1.getConstant(left < right ? 1 : 0, false);
+            case ">": return i1.getConstant(left > right ? 1 : 0, false);
+            case "<=": return i1.getConstant(left <= right ? 1 : 0, false);
+            case ">=": return i1.getConstant(left >= right ? 1 : 0, false);
+            case "==": return i1.getConstant(left == right ? 1 : 0, false);
+            case "!=": return i1.getConstant(left != right ? 1 : 0, false);
+            case "&&": return i1.getConstant((left != 0 && right != 0) ? 1 : 0, false);
+            case "||": return i1.getConstant((left != 0 || right != 0) ? 1 : 0, false);
             default: throw new RuntimeException("Unknown binary operator: " + op);
         }
     }
