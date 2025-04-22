@@ -99,6 +99,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
+        System.out.println("currentBlock: " + currentBlock.getName());
         if (!blockTerminatorMap.get(entry)) {
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
