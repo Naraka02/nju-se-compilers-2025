@@ -1,8 +1,10 @@
 int main() {
-    int x = 5, y = 15;
-    if (x < 10 || y > 20 && y % 2 == 0) {
-        return 1;
-    } else {
-        return 0;
+    int i = 0, sum = 0;
+    while (i < 10) {
+        i = i + 1;
+        if (i % 3 == 0) continue;
+        if (i > 6) break;
+        sum = sum + i;
     }
+    return sum; // 1+2+4+5 = 12
 }
