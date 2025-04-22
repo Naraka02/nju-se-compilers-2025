@@ -163,7 +163,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             hasReturn = true;
-            System.out.println(ctx.parent.getText());
+            System.out.println(ctx.getParent());
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
