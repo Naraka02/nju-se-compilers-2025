@@ -1,16 +1,16 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-define i32 @main() {
-mainEntry:
-  br label %while.cond
+define i32 @func() {
+funcEntry:
+  br i1 false, label %if.then, label %if.else
 
-while.cond:                                       ; preds = %mainEntry
-  br i1 true, label %while.body, label %while.end
+if.then:                                          ; preds = %funcEntry
+  ret i32 1
 
-while.body:                                       ; preds = %while.cond
-  br label %while.end
+if.else:                                          ; preds = %funcEntry
+  br label %if.end
 
-while.end:                                        ; preds = %while.body, %while.cond
+if.end:                                           ; preds = %if.else
   ret i32 0
 }
