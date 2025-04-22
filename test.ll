@@ -8,6 +8,7 @@ source_filename = "module"
 
 define void @do_nothing() {
 do_nothingEntry:
+  ret void
 }
 
 define i32 @main() {
@@ -91,6 +92,7 @@ if.else:                                          ; preds = %land.lhs.true, %tes
   br i1 %cmp8, label %if.then4, label %if.else5
 
 if.end:                                           ; preds = %if.end6, %if.then
+  ret void
 
 land.lhs.true:                                    ; preds = %testEntry
   %load1 = load i32, i32* %result, align 4
