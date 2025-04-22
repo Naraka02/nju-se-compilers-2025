@@ -178,6 +178,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
+            if (rhs.getType().getRef().equals(i1.getRef())) {
+                rhs = builder.buildZeroExt(rhs, i32, Option.of("zext"));
+            }
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
             builder.buildBranch(breakTargets.peek());
