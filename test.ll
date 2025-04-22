@@ -28,13 +28,6 @@ while.body:                                       ; preds = %while.cond
   %cmp2 = icmp eq i32 %rem, 0
   br i1 %cmp2, label %if.then, label %if.else
 
-while.end:                                        ; preds = %while.cond
-  call void @do_nothing()
-  %tmp_9 = load i32, i32* %i, align 4
-  %not = icmp eq i32 %tmp_9, 0
-  %zext = zext i1 %not to i32
-  ret i32 %zext
-
 if.then:                                          ; preds = %while.body
   %tmp_3 = load i32, i32* @x, align 4
   %tmp_4 = load i32, i32* %i, align 4
@@ -54,18 +47,26 @@ if.end:                                           ; preds = %if.else, %if.then
   %add8 = add i32 %tmp_7, 1
   store i32 %add8, i32* %i, align 4
   br label %while.cond
+
+while.end:                                        ; preds = %while.cond
+  call void @do_nothing()
+  %tmp_9 = load i32, i32* %i, align 4
+  %tobool = icmp ne i32 %tmp_9, 0
+  %lnot = xor i1 %tobool, true
+  %zext = zext i1 %lnot to i32
+  ret i32 %zext
 }
 
-define i32 @sum(i32 %0, i32 %1) {
+define i32 @sum(i32 %x, i32 %y) {
 sumEntry:
-  %x = alloca i32, align 4
-  store i32 %0, i32* %x, align 4
-  %y = alloca i32, align 4
-  store i32 %1, i32* %y, align 4
-  store i32 10, i32* %x, align 4
-  store i32 20, i32* %y, align 4
-  %tmp_ = load i32, i32* %x, align 4
-  %tmp_1 = load i32, i32* %y, align 4
+  %x.addr = alloca i32, align 4
+  store i32 %x, i32* %x.addr, align 4
+  %y.addr = alloca i32, align 4
+  store i32 %y, i32* %y.addr, align 4
+  store i32 10, i32* %x.addr, align 4
+  store i32 20, i32* %y.addr, align 4
+  %tmp_ = load i32, i32* %x.addr, align 4
+  %tmp_1 = load i32, i32* %y.addr, align 4
   %add = add i32 %tmp_, %tmp_1
   ret i32 %add
 }
@@ -83,39 +84,39 @@ if.then:                                          ; preds = %land.lhs.true
   %tmp_3 = load i32, i32* %result, align 4
   %sub = sub i32 %tmp_3, 10
   store i32 %sub, i32* %result, align 4
-  br label %if.end
-
-if.else:                                          ; preds = %land.lhs.true, %testEntry
-  %tmp_7 = load i32, i32* %result, align 4
-  %cmp8 = icmp slt i32 %tmp_7, 20
-  br i1 %cmp8, label %if.then4, label %if.else5
-
-if.end:                                           ; preds = %if.end6, %if.then
-  ret void
+  br label %if.end9
 
 land.lhs.true:                                    ; preds = %testEntry
   %tmp_1 = load i32, i32* %result, align 4
   %cmp2 = icmp slt i32 %tmp_1, 15
   br i1 %cmp2, label %if.then, label %if.else
 
+if.else:                                          ; preds = %land.lhs.true, %testEntry
+  %tmp_5 = load i32, i32* %result, align 4
+  %cmp6 = icmp slt i32 %tmp_5, 20
+  br i1 %cmp6, label %if.then4, label %if.else8
+
 if.then4:                                         ; preds = %if.else
-  %tmp_9 = load i32, i32* %result, align 4
-  %add = add i32 %tmp_9, 10
+  %tmp_7 = load i32, i32* %result, align 4
+  %add = add i32 %tmp_7, 10
   store i32 %add, i32* %result, align 4
-  br label %if.end6
-
-if.else5:                                         ; preds = %if.else
-  br label %if.end6
-
-if.end6:                                          ; preds = %if.else5, %if.then4
   br label %if.end
+
+if.else8:                                         ; preds = %if.else
+  br label %if.end
+
+if.end:                                           ; preds = %if.else8, %if.then4
+  br label %if.end9
+
+if.end9:                                          ; preds = %if.end, %if.then
+  ret void
 }
 
-define i32 @factorial(i32 %0) {
+define i32 @factorial(i32 %n) {
 factorialEntry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  %tmp_ = load i32, i32* %n, align 4
+  %n.addr = alloca i32, align 4
+  store i32 %n, i32* %n.addr, align 4
+  %tmp_ = load i32, i32* %n.addr, align 4
   %cmp = icmp sle i32 %tmp_, 1
   br i1 %cmp, label %if.then, label %if.else
 
@@ -124,8 +125,8 @@ if.then:                                          ; preds = %factorialEntry
   br label %if.end
 
 if.else:                                          ; preds = %factorialEntry
-  %tmp_1 = load i32, i32* %n, align 4
-  %tmp_2 = load i32, i32* %n, align 4
+  %tmp_1 = load i32, i32* %n.addr, align 4
+  %tmp_2 = load i32, i32* %n.addr, align 4
   %sub = sub i32 %tmp_2, 1
   %call_factorial = call i32 @factorial(i32 %sub)
   %mul = mul i32 %tmp_1, %call_factorial
