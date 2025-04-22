@@ -1,10 +1,10 @@
-int global = 100;
+const int global = 100;
 
 void modify() {
-    global = global + 10;
+
 }
 
 int main() {
     modify();
-    return 3 + 4 / 2;
+    return 3 + 4 / 2 + global;
 }

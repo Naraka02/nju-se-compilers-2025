@@ -14,5 +14,5 @@ modifyEntry:
 define i32 @main() {
 mainEntry:
   call void @modify()
-  ret i32 7
+  ret i32 5
 }
