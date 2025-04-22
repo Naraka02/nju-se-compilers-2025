@@ -1,3 +1,4 @@
+import kotlin.Pair;
 import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
@@ -23,6 +24,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
     private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
+    private final BasicBlock placeholder = context.newBasicBlock("placeholder");
 
     private Function currentFunction;
     private Type currentReturnType = i32;
@@ -109,48 +111,24 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return func;
     }
 
-    private int evaluateConstExp(SysYParser.ConstExpContext ctx) {
-        Value result = visit(ctx.exp());
-        return extractIntegerValue(result);
-    }
-
-    private int extractIntegerValue(Value value) {
-        if (value instanceof ConstantInt) {
-            return (int) ((ConstantInt) value).getSignExtendedValue();
-        }
-        throw new RuntimeException("Expected constant integer value");
-    }
-
     @Override
     public Value visitVarDef(SysYParser.VarDefContext ctx) {
         String name = ctx.IDENT().getText();
-        List<Integer> dimensions = new ArrayList<>();
-
-        for (var exp : ctx.constExp()) {
-            dimensions.add(evaluateConstExp(exp));
-        }
-
-        Type baseType = i32;
-        for (int i = dimensions.size() - 1; i >= 0; i--) {
-            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
-        }
 
         if (currentFunction == null) {
-            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
+            GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
                 if (init instanceof Constant) {
                     gvar.setInitializer((Constant) init);
-                } else {
-                    throw new RuntimeException("Global initializer must be constant");
                 }
             }
             addSymbol(name, gvar);
         } else {
-            Value alloc = builder.buildAlloca(baseType, Option.of(name));
+            Value alloc = builder.buildAlloca(i32, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                storeAggregate(alloc, init, baseType);
+                builder.buildStore(alloc, init);
             }
             addSymbol(name, alloc);
         }
@@ -160,59 +138,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
-        List<Integer> dimensions = new ArrayList<>();
-
-        for (var exp : ctx.constExp()) {
-            dimensions.add(evaluateConstExp(exp));
-        }
-
-        Type baseType = i32;
-        for (int i = dimensions.size() - 1; i >= 0; i--) {
-            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
-        }
+        Value init = visit(ctx.constInitVal());
 
         if (currentFunction == null) {
-            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
-            Value init = visit(ctx.constInitVal());
-            if (init instanceof Constant) {
-                gvar.setInitializer((Constant) init);
-            }
+            GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
+            gvar.setInitializer((Constant) init);
             addSymbol(name, gvar);
             constantTable.peek().put(name, init);
         } else {
-            Value alloc = builder.buildAlloca(baseType, Option.of(name));
-            Value init = visit(ctx.constInitVal());
-            storeAggregate(alloc, init, baseType);
             constantTable.peek().put(name, init);
-            addSymbol(name, alloc);
+            addSymbol(name, init);
         }
         return null;
-    }
-
-    private ArrayType getArrayType(Type type) {
-        if (type.isArrayType()) {
-            return (ArrayType) type;
-        }
-        throw new RuntimeException("Expected array type");
-    }
-
-    private void storeAggregate(Value ptr, Value value, Type targetType) {
-        if (targetType.isArrayType()) {
-            ArrayType arrayType = getArrayType(targetType);
-            Type elementType = arrayType.getElementType();
-            for (int i = 0; i < arrayType.getElementCount(); i++) {
-                Value elementPtr = builder.buildGetElementPtr(
-                        ptr,
-                        new Value[]{zero, i32.getConstant(i, false)},
-                        Option.of("gep"),
-                        true
-                );
-                Value elementVal = builder.buildExtractValue(value, i, Option.of("extract"));
-                storeAggregate(elementPtr, elementVal, elementType);
-            }
-        } else {
-            builder.buildStore(ptr, value);
-        }
     }
 
     @Override
@@ -223,42 +160,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
         } else if (ctx.WHILE() != null) {
-            BasicBlock condBlock = context.newBasicBlock("whileCond");
-            BasicBlock bodyBlock = context.newBasicBlock("whileBody");
-            BasicBlock exitBlock = context.newBasicBlock("whileNext");
-
-            breakTargets.push(exitBlock);
-            continueTargets.push(condBlock);
-
-            builder.buildBranch(condBlock);
-
-            currentFunction.addBasicBlock(condBlock);
-            builder.positionAfter(condBlock);
-            Value cond = visit(ctx.cond());
-            builder.buildConditionalBranch(cond, bodyBlock, exitBlock);
-
-            currentFunction.addBasicBlock(bodyBlock);
-            builder.positionAfter(bodyBlock);
-            visit(ctx.stmt(0));
-            builder.buildBranch(condBlock);
-
-            currentFunction.addBasicBlock(exitBlock);
-            builder.positionAfter(exitBlock);
-
-            breakTargets.pop();
-            continueTargets.pop();
+            handleWhileStmt(ctx);
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
             builder.buildBranch(breakTargets.peek());
-            BasicBlock unreachable = context.newBasicBlock("unreachable");
-            builder.positionAfter(unreachable);
         } else if (ctx.CONTINUE() != null) {
             builder.buildBranch(continueTargets.peek());
-            BasicBlock unreachable = context.newBasicBlock("unreachable");
-            builder.positionAfter(unreachable);
         } else if (ctx.block() != null) {
             enterScope();
             visit(ctx.block());
@@ -270,33 +180,138 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return null;
     }
 
-    private void backpatch(List<BranchInstruction> list, BasicBlock target) {
-        for (var branch : list) {
-            branch.setSuccessor(target, 0);
+    private void backPatch(List<Pair<BranchInstruction, Integer>> list, BasicBlock target) {
+        for (var pair : list) {
+            BranchInstruction addr = pair.getFirst();
+            int index = pair.getSecond();
+            addr.setSuccessor(target, index);
         }
     }
 
-    private List<BranchInstruction> merge(List<BranchInstruction> list1, List<BranchInstruction> list2) {
-        List<BranchInstruction> merged = new ArrayList<>(list1);
+    private List<Pair<BranchInstruction, Integer>> merge(List<Pair<BranchInstruction, Integer>> list1, List<Pair<BranchInstruction, Integer>> list2) {
+        List<Pair<BranchInstruction, Integer>> merged = new ArrayList<>(list1);
         merged.addAll(list2);
         return merged;
     }
 
-    private static class booleanList {
-        private List<BranchInstruction> trueList;
-        private List<BranchInstruction> falseList;
+    public static class BranchPatchInfo {
+        public final List<Pair<BranchInstruction, Integer>> trueList;
+        public final List<Pair<BranchInstruction, Integer>> falseList;
+
+        public BranchPatchInfo(List<Pair<BranchInstruction, Integer>> trueList, List<Pair<BranchInstruction, Integer>> falseList) {
+            this.trueList = trueList;
+            this.falseList = falseList;
+        }
     }
 
-    private booleanList generateBooleanList(SysYParser.CondContext ctx) {
-        if (ctx.LT() != null || ctx.LE() != null ||
-                ctx.GT() != null || ctx.GE() != null ||
-                ctx.EQ() != null || ctx.NEQ() != null) {
+    @Override
+    public Value visitCond(SysYParser.CondContext ctx) {
+        if (ctx.exp() != null) {
+            return visit(ctx.exp());
+        } else {
+            Value lhs = visit(ctx.cond(0));
+            Value rhs = visit(ctx.cond(1));
+            String op = ctx.getChild(1).getText();
+            IntPredicate predicate = null;
+            switch (op) {
+                case "<": predicate = IntPredicate.SignedLessThan; break;
+                case "<=": predicate = IntPredicate.SignedLessEqual; break;
+                case ">": predicate = IntPredicate.SignedGreaterThan; break;
+                case ">=": predicate = IntPredicate.SignedGreaterEqual; break;
+                case "==": predicate = IntPredicate.Equal; break;
+                case "!=": predicate = IntPredicate.NotEqual; break;
+                default: throw new RuntimeException("Unknown comparison operator: " + op);
+            }
+            return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cmp"));
+        }
+    }
 
+    private BranchPatchInfo generateBranchPatch(SysYParser.CondContext ctx) {
+        if (ctx.AND() != null) {
+            BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
+            BasicBlock rhsBlock = context.newBasicBlock("land.lhs.true");
+            currentFunction.addBasicBlock(rhsBlock);
+            builder.positionAfter(rhsBlock);
+            backPatch(leftInfo.trueList, rhsBlock);
+            BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
+            return new BranchPatchInfo(rightInfo.trueList, merge(leftInfo.falseList, rightInfo.falseList));
+        } else if (ctx.OR() != null) {
+            BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
+            BasicBlock rhsBlock = context.newBasicBlock("lor.lhs.false");
+            currentFunction.addBasicBlock(rhsBlock);
+            builder.positionAfter(rhsBlock);
+            backPatch(leftInfo.falseList, rhsBlock);
+            BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
+            return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
+        } else {
+            Value cmp = visit(ctx);
+            if (cmp.getType().getRef().equals(i32.getRef())) {
+                cmp = builder.buildIntCompare(IntPredicate.NotEqual, cmp, zero, Option.of("tobool"));
+            }
+            BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
+            List<Pair<BranchInstruction, Integer>> trueList = new ArrayList<>();
+            trueList.add(new Pair<>(branch, 0));
+            List<Pair<BranchInstruction, Integer>> falseList = new ArrayList<>();
+            falseList.add(new Pair<>(branch, 1));
+            return new BranchPatchInfo(trueList, falseList);
         }
     }
 
     private void handleIfStmt(SysYParser.StmtContext ctx) {
+        BasicBlock trueBlock = context.newBasicBlock("if.then");
+        BasicBlock falseBlock = context.newBasicBlock("if.else");
+        BasicBlock exitBlock = context.newBasicBlock("if.end");
 
+        currentFunction.addBasicBlock(trueBlock);
+        currentFunction.addBasicBlock(falseBlock);
+        currentFunction.addBasicBlock(exitBlock);
+
+        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
+        backPatch(condInfo.trueList, trueBlock);
+        backPatch(condInfo.falseList, falseBlock);
+
+        builder.positionAfter(trueBlock);
+        visit(ctx.stmt(0));
+        builder.buildBranch(exitBlock);
+
+        if (ctx.ELSE() != null) {
+            builder.positionAfter(falseBlock);
+            visit(ctx.stmt(1));
+            builder.buildBranch(exitBlock);
+        } else {
+            builder.positionAfter(falseBlock);
+            builder.buildBranch(exitBlock);
+        }
+
+        builder.positionAfter(exitBlock);
+    }
+
+    private void handleWhileStmt(SysYParser.StmtContext ctx) {
+        BasicBlock condBlock = context.newBasicBlock("while.cond");
+        BasicBlock bodyBlock = context.newBasicBlock("while.body");
+        BasicBlock exitBlock = context.newBasicBlock("while.end");
+
+        currentFunction.addBasicBlock(condBlock);
+        currentFunction.addBasicBlock(bodyBlock);
+        currentFunction.addBasicBlock(exitBlock);
+
+        breakTargets.push(exitBlock);
+        continueTargets.push(condBlock);
+
+        builder.buildBranch(condBlock);
+        builder.positionAfter(condBlock);
+
+        BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
+        backPatch(condInfo.trueList, bodyBlock);
+        backPatch(condInfo.falseList, exitBlock);
+
+        builder.positionAfter(bodyBlock);
+        visit(ctx.stmt(0));
+        builder.buildBranch(condBlock);
+
+        builder.positionAfter(exitBlock);
+        breakTargets.pop();
+        continueTargets.pop();
     }
 
     @Override
@@ -304,8 +319,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (isConstantExpression(ctx)) {
             return evaluateConstantExpression(ctx);
         } else if (ctx.lVal() != null) {
-            Value ptr = visit(ctx.lVal());
-            return builder.buildLoad(ptr, Option.of("load"));
+            Value lVal = visit(ctx.lVal());
+            if (lVal.getType().isPointerType()) {
+                return builder.buildLoad(lVal, Option.of("load"));
+            } else {
+                return lVal;
+            }
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {
@@ -317,8 +336,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "!": return builder.buildIntCompare(
                         IntPredicate.Equal,
                         operand,
-                        i32.getConstant(0, false),
-                        Option.of("cond_"));
+                        zero,
+                        Option.of("not"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
@@ -346,11 +365,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value rhs = visit(ctx.exp(1));
             String op = ctx.getChild(1).getText();
             switch (op) {
-                case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.NoUnsigned, Option.of("mul"));
-                case "/": return builder.buildSignedDiv(lhs, rhs, true,Option.of("div"));
+                case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.Unspecified, Option.of("mul"));
+                case "/": return builder.buildSignedDiv(lhs, rhs, true, Option.of("div"));
                 case "%": return builder.buildSignedRem(lhs, rhs, Option.of("rem"));
-                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.NoUnsigned, Option.of("add"));
-                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.NoUnsigned,Option.of("sub"));
+                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.Unspecified, Option.of("add"));
+                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.Unspecified,Option.of("sub"));
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
@@ -456,27 +475,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
-        Value base = findSymbol(ctx.IDENT().getText());
-
-        if (ctx.exp().isEmpty()) {
-            if (base.getType().isPointerType()) {
-                return base;
+        String name = ctx.IDENT().getText();
+        for (Map<String, Value> scope : constantTable) {
+            if (scope.containsKey(name)) {
+                return scope.get(name);
             }
         }
-
-        List<Value> indices = new ArrayList<>();
-        indices.add(zero);
-
-        for (var exp : ctx.exp()) {
-            indices.add(visit(exp));
-        }
-
-        return builder.buildGetElementPtr(
-                base,
-                indices.toArray(new Value[0]),
-                Option.of("gep"),
-                true
-        );
+        return findSymbol(name);
     }
 
     @Override
