@@ -23,10 +23,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> breakTargets = new ArrayDeque<>();
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
+    private final Map<BasicBlock, Boolean> blockTerminatorMap = new HashMap<>();
 
     private Function currentFunction;
-    private boolean hasTerminator = false;
-    private boolean isInInnerBlock = false;
+    private BasicBlock currentBlock, lastBlock;
 
     public IRVisitor() {
         enterScope();
@@ -55,8 +55,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
-        hasTerminator = false;
-        isInInnerBlock = false;
         enterScope();
 
         Type returnType = ctx.funcType().VOID() != null ?
@@ -82,6 +80,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         currentFunction = func;
 
         BasicBlock entry = context.newBasicBlock(func.getName() + "Entry");
+        currentBlock = entry;
+        blockTerminatorMap.put(entry, false);
         func.addBasicBlock(entry);
         builder.positionAfter(entry);
 
@@ -99,15 +99,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
-        if (!hasTerminator) {
+        if (!blockTerminatorMap.get(entry)) {
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
             } else {
                 builder.buildReturn(Option.of(i32.getConstant(0, false)));
             }
         }
-        hasTerminator = false;
-        isInInnerBlock = false;
 
         return func;
     }
@@ -169,18 +167,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
-            if (!isInInnerBlock) {
-                hasTerminator = true;
-            }
+            blockTerminatorMap.put(currentBlock, true);
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
-            isInInnerBlock = true;
             handleIfStmt(ctx);
-            isInInnerBlock = false;
         } else if (ctx.WHILE() != null) {
-            isInInnerBlock = true;
             handleWhileStmt(ctx);
-            isInInnerBlock = false;
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
@@ -292,26 +284,35 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock trueBlock = context.newBasicBlock("if.then");
         BasicBlock falseBlock = context.newBasicBlock("if.else");
         BasicBlock exitBlock = context.newBasicBlock("if.end");
+        blockTerminatorMap.put(trueBlock, false);
+        blockTerminatorMap.put(falseBlock, false);
+        blockTerminatorMap.put(exitBlock, false);
 
-        currentFunction.addBasicBlock(trueBlock);
+
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         backPatch(condInfo.trueList, trueBlock);
         backPatch(condInfo.falseList, falseBlock);
 
+        currentFunction.addBasicBlock(trueBlock);
         builder.positionAfter(trueBlock);
+        lastBlock = currentBlock;
+        currentBlock = trueBlock;
         visit(ctx.stmt(0));
-        builder.buildBranch(exitBlock);
+        if (!blockTerminatorMap.get(currentBlock))
+            builder.buildBranch(exitBlock);
+        currentBlock = lastBlock;
 
         currentFunction.addBasicBlock(falseBlock);
+        builder.positionAfter(falseBlock);
+        lastBlock = currentBlock;
+        currentBlock = falseBlock;
         if (ctx.ELSE() != null) {
-            builder.positionAfter(falseBlock);
             visit(ctx.stmt(1));
-            builder.buildBranch(exitBlock);
-        } else {
-            builder.positionAfter(falseBlock);
-            builder.buildBranch(exitBlock);
         }
+        if (!blockTerminatorMap.get(currentBlock))
+            builder.buildBranch(exitBlock);
+        currentBlock = lastBlock;
 
         currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
@@ -335,8 +336,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         currentFunction.addBasicBlock(bodyBlock);
         builder.positionAfter(bodyBlock);
+        lastBlock = currentBlock;
+        currentBlock = bodyBlock;
         visit(ctx.stmt(0));
-        builder.buildBranch(condBlock);
+        if (!blockTerminatorMap.get(currentBlock))
+            builder.buildBranch(condBlock);
+        currentBlock = lastBlock;
+
 
         currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);

@@ -3,33 +3,53 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  %x = alloca i32, align 4
-  store i32 5, i32* %x, align 4
-  %y = alloca i32, align 4
-  store i32 15, i32* %y, align 4
-  %tmp_ = load i32, i32* %x, align 4
-  %cmp = icmp slt i32 %tmp_, 10
-  br i1 %cmp, label %if.then, label %lor.lhs.false
+  %i = alloca i32, align 4
+  store i32 0, i32* %i, align 4
+  %sum = alloca i32, align 4
+  store i32 0, i32* %sum, align 4
+  br label %while.cond
 
-if.then:                                          ; preds = %land.lhs.true, %mainEntry
-  ret i32 1
+while.cond:                                       ; preds = %if.end8, %if.then, %mainEntry
+  %tmp_ = load i32, i32* %i, align 4
+  %cmp = icmp slt i32 %tmp_, 10
+  br i1 %cmp, label %while.body, label %while.end
+
+while.body:                                       ; preds = %while.cond
+  %tmp_1 = load i32, i32* %i, align 4
+  %add = add i32 %tmp_1, 1
+  store i32 %add, i32* %i, align 4
+  %tmp_2 = load i32, i32* %i, align 4
+  %rem = srem i32 %tmp_2, 3
+  %cmp3 = icmp eq i32 %rem, 0
+  br i1 %cmp3, label %if.then, label %if.else
+
+if.then:                                          ; preds = %while.body
+  br label %while.cond
   br label %if.end
 
-lor.lhs.false:                                    ; preds = %mainEntry
-  %tmp_1 = load i32, i32* %y, align 4
-  %cmp2 = icmp sgt i32 %tmp_1, 20
-  br i1 %cmp2, label %land.lhs.true, label %if.else
-
-land.lhs.true:                                    ; preds = %lor.lhs.false
-  %tmp_3 = load i32, i32* %y, align 4
-  %rem = srem i32 %tmp_3, 2
-  %cmp4 = icmp eq i32 %rem, 0
-  br i1 %cmp4, label %if.then, label %if.else
-
-if.else:                                          ; preds = %land.lhs.true, %lor.lhs.false
-  ret i32 0
+if.else:                                          ; preds = %while.body
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  ret i32 0
+  %tmp_5 = load i32, i32* %i, align 4
+  %cmp6 = icmp sgt i32 %tmp_5, 6
+  br i1 %cmp6, label %if.then4, label %if.else7
+
+if.then4:                                         ; preds = %if.end
+  br label %while.end
+  br label %if.end8
+
+if.else7:                                         ; preds = %if.end
+  br label %if.end8
+
+if.end8:                                          ; preds = %if.else7, %if.then4
+  %tmp_9 = load i32, i32* %sum, align 4
+  %tmp_10 = load i32, i32* %i, align 4
+  %add11 = add i32 %tmp_9, %tmp_10
+  store i32 %add11, i32* %sum, align 4
+  br label %while.cond
+
+while.end:                                        ; preds = %if.then4, %while.cond
+  %tmp_12 = load i32, i32* %sum, align 4
+  ret i32 %tmp_12
 }
