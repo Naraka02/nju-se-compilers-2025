@@ -62,7 +62,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
         hasTerminator = false;
-        isInInnerBlock = true;
+        isInInnerBlock = false;
         enterScope();
 
         Type returnType = ctx.funcType().VOID() != null ?
@@ -106,7 +106,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         leaveScope();
         currentFunction = null;
         if (!hasTerminator) {
-            System.out.println("Warning: Function " + func.getName() + " does not have a return statement.");
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
             } else {
