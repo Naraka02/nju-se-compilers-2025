@@ -1,7 +1,17 @@
-int main() {
-    int a = 3 , b = 2, c = 1;
-    if (a > b > c) {
-        return 1; // 真分支终止
-    }
-    // 此处不应有隐含返回
+int counter = 3;
+
+int change() {
+    counter = counter - 1;
+    return counter;
 }
+
+int main() {
+    int a = 0;
+    int b = 1;
+    int c = 1;
+
+    if (a && change() > 0 || b && c) {
+        return counter;
+    }
+    return 0;
+}//返回3
