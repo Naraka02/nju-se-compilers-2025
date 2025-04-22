@@ -27,6 +27,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final BasicBlock placeholder = context.newBasicBlock("placeholder");
 
     private Function currentFunction;
+    private boolean hasTerminator = false;
+    private boolean isInInnerBlock = false;
 
     public IRVisitor() {
         enterScope(); // Global scope
@@ -61,6 +63,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
         enterScope();
+        isInInnerBlock = false;
+        hasTerminator = false;
 
         Type returnType = ctx.funcType().VOID() != null ?
                 context.getVoidType() : i32;
@@ -98,12 +102,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         visitBlock(ctx.block());
 
-        if (returnType.isVoidType()) {
-            builder.buildReturn(Option.empty());
-        }
-
         leaveScope();
         currentFunction = null;
+        if (!hasTerminator) {
+            if (returnType.isVoidType()) {
+                builder.buildReturn(Option.empty());
+            } else {
+                builder.buildReturn(Option.of(zero));
+            }
+        }
 
         return func;
     }
@@ -163,11 +170,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (retVal != null && !retVal.getType().getRef().equals(i32.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
+            if (!isInInnerBlock) {
+                hasTerminator = true;
+            }
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
+            isInInnerBlock = true;
             handleIfStmt(ctx);
+            isInInnerBlock = false;
         } else if (ctx.WHILE() != null) {
+            isInInnerBlock = true;
             handleWhileStmt(ctx);
+            isInInnerBlock = false;
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
