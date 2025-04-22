@@ -1,19 +1,12 @@
-
-int a;
-int b = 10;
-const int d = 34;
-
-
-int main() {
-    int a = 1;
-    int b = 3, c = 2;
-    while (!!+a) {
-        while (b > 0) {
-            if (c > 0) {
-                break;
-            }
-        }
-        a = a + 1;
+int a=5;
+int b=4;
+int c=3;
+int d=2;
+int main()
+{
+    if (a>b>c>d)
+    {
+        return 0;
     }
-    return 0;
+    return 1;
 }
