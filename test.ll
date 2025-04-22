@@ -14,6 +14,5 @@ modifyEntry:
 define i32 @main() {
 mainEntry:
   call void @modify()
-  %tmp_ = load i32, i32* @global, align 4
-  ret i32 %tmp_
+  ret i32 7
 }
