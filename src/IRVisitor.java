@@ -123,11 +123,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                if (init instanceof Constant) {
-                    gvar.setInitializer((Constant) init);
-                } else {
-                    throw new RuntimeException("Global initializer must be constant");
-                }
+                gvar.setInitializer((Constant) init);
+            } else {
+                gvar.setInitializer(i32.getConstant(0, false));
             }
             addSymbol(name, gvar);
         } else {
@@ -144,18 +142,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
+        Value init = visit(ctx.constInitVal());
 
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
-            Value init = visit(ctx.constInitVal());
-            if (init instanceof Constant) {
-                gvar.setInitializer((Constant) init);
-            }
+            gvar.setInitializer((Constant) init);
             addSymbol(name, gvar);
             constantTable.peek().put(name, init);
         } else {
             Value alloc = builder.buildAlloca(i32, Option.of(name));
-            Value init = visit(ctx.constInitVal());
             builder.buildStore(alloc, init);
             constantTable.peek().put(name, init);
             addSymbol(name, alloc);
