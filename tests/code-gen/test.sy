@@ -10,7 +10,7 @@ int main() {
     int b = 1;
     int c = 1;
 
-    if (a && change() > 0 || b && c) {
+    if (change() && a> 0 || b && c) {
         return counter;
     }
     return 0;
