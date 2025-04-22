@@ -77,7 +77,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
         }
 
-        System.out.println(paramTypes);
         FunctionType funcType = context.getFunctionType(
                 returnType,
                 paramTypes.toArray(new Type[0]),
@@ -94,9 +93,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         int index = 0;
         for (var param : func.getParameters()) {
-            Value alloc = builder.buildAlloca(i32, Option.of(paramNames.get(index) + ".addr"));
+            String name = paramNames.get(index);
+            Value alloc = builder.buildAlloca(i32, Option.of(name + ".addr"));
+            param.setName(name);
             builder.buildStore(alloc, param);
-            addSymbol(paramNames.get(index), alloc);
+            addSymbol(name, alloc);
             index++;
         }
 

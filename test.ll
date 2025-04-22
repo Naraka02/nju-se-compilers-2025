@@ -59,14 +59,14 @@ if.end:                                           ; preds = %if.else, %if.then
 
 define i32 @sum(i32 %0, i32 %1) {
 sumEntry:
-  %x = alloca i32, align 4
-  store i32 %0, i32* %x, align 4
-  %y = alloca i32, align 4
-  store i32 %1, i32* %y, align 4
-  store i32 10, i32* %x, align 4
-  store i32 20, i32* %y, align 4
-  %2 = load i32, i32* %x, align 4
-  %3 = load i32, i32* %y, align 4
+  %x.addr = alloca i32, align 4
+  store i32 %0, i32* %x.addr, align 4
+  %y.addr = alloca i32, align 4
+  store i32 %1, i32* %y.addr, align 4
+  store i32 10, i32* %x.addr, align 4
+  store i32 20, i32* %y.addr, align 4
+  %2 = load i32, i32* %x.addr, align 4
+  %3 = load i32, i32* %y.addr, align 4
   %add = add i32 %2, %3
   ret i32 %add
   ret i32 0
@@ -115,9 +115,9 @@ if.end4:                                          ; preds = %if.else3, %if.then2
 
 define i32 @factorial(i32 %0) {
 factorialEntry:
-  %n = alloca i32, align 4
-  store i32 %0, i32* %n, align 4
-  %1 = load i32, i32* %n, align 4
+  %n.addr = alloca i32, align 4
+  store i32 %0, i32* %n.addr, align 4
+  %1 = load i32, i32* %n.addr, align 4
   %cmp = icmp sle i32 %1, 1
   br i1 %cmp, label %if.then, label %if.else
 
@@ -126,8 +126,8 @@ if.then:                                          ; preds = %factorialEntry
   br label %if.end
 
 if.else:                                          ; preds = %factorialEntry
-  %2 = load i32, i32* %n, align 4
-  %3 = load i32, i32* %n, align 4
+  %2 = load i32, i32* %n.addr, align 4
+  %3 = load i32, i32* %n.addr, align 4
   %sub = sub i32 %3, 1
   %call_factorial = call i32 @factorial(i32 %sub)
   %mul = mul i32 %2, %call_factorial
