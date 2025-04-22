@@ -18,6 +18,7 @@ mainEntry:
   %tobool = icmp ne i32 %tmp_, 0
   %lnot = xor i1 %tobool, true
   %lnot1 = xor i1 %lnot, true
-  store i1 %lnot1, i32* %b, align 1
+  %zext = zext i1 %lnot1 to i32
+  store i32 %zext, i32* %b, align 4
   ret i32 105
 }
