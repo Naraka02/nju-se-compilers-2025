@@ -1,40 +1,28 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-define i32 @factorial(i32 %n) {
-factorialEntry:
-  %n.addr = alloca i32, align 4
-  store i32 %n, i32* %n.addr, align 4
-  %result = alloca i32, align 4
-  store i32 1, i32* %result, align 4
-  br label %while.cond
-
-while.cond:                                       ; preds = %while.body, %factorialEntry
-  %tmp_ = load i32, i32* %n.addr, align 4
-  %cmp = icmp sgt i32 %tmp_, 1
-  br i1 %cmp, label %while.body, label %while.end
-
-while.body:                                       ; preds = %while.cond
-  %tmp_1 = load i32, i32* %result, align 4
-  %tmp_2 = load i32, i32* %n.addr, align 4
-  %mul = mul i32 %tmp_1, %tmp_2
-  store i32 %mul, i32* %result, align 4
-  %tmp_3 = load i32, i32* %n.addr, align 4
-  %sub = sub i32 %tmp_3, 1
-  store i32 %sub, i32* %n.addr, align 4
-  br label %while.cond
-
-while.end:                                        ; preds = %while.cond
-  %tmp_4 = load i32, i32* %result, align 4
-  ret i32 %tmp_4
-}
-
 define i32 @main() {
 mainEntry:
-  %x = alloca i32, align 4
-  %call_factorial = call i32 @factorial(i32 5)
-  store i32 %call_factorial, i32* %x, align 4
-  %tmp_ = load i32, i32* %x, align 4
-  ret i32 %tmp_
+  %a = alloca i32, align 4
+  store i32 0, i32* %a, align 4
+  %b = alloca i32, align 4
+  store i32 10, i32* %b, align 4
+  %tmp_ = load i32, i32* %a, align 4
+  %cmp = icmp sgt i32 %tmp_, 0
+  br i1 %cmp, label %land.lhs.true, label %if.else
+
+if.then:                                          ; preds = %land.lhs.true
+  ret i32 1
+  br label %if.end
+
+if.else:                                          ; preds = %land.lhs.true, %mainEntry
+  br label %if.end
+
+if.end:                                           ; preds = %if.else, %if.then
   ret i32 0
+
+land.lhs.true:                                    ; preds = %mainEntry
+  %tmp_1 = load i32, i32* %b, align 4
+  %cmp2 = icmp slt i32 %tmp_1, 20
+  br i1 %cmp2, label %if.then, label %if.else
 }
