@@ -346,7 +346,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else if (ctx.lVal() != null) {
             Value lVal = visit(ctx.lVal());
             if (lVal.getType().isPointerType()) {
-                return builder.buildLoad(lVal, Option.of(""));
+                return builder.buildLoad(lVal, Option.of("tmp_"));
             } else {
                 return lVal;
             }

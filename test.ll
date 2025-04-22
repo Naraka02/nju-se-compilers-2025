@@ -57,17 +57,17 @@ if.end:                                           ; preds = %if.else, %if.then
   br label %while.cond
 }
 
-define i32 @sum(i32 %0, i32 %1) {
+define i32 @sum(i32 %x, i32 %y) {
 sumEntry:
   %x.addr = alloca i32, align 4
-  store i32 %0, i32* %x.addr, align 4
+  store i32 %x, i32* %x.addr, align 4
   %y.addr = alloca i32, align 4
-  store i32 %1, i32* %y.addr, align 4
+  store i32 %y, i32* %y.addr, align 4
   store i32 10, i32* %x.addr, align 4
   store i32 20, i32* %y.addr, align 4
-  %2 = load i32, i32* %x.addr, align 4
-  %3 = load i32, i32* %y.addr, align 4
-  %add = add i32 %2, %3
+  %0 = load i32, i32* %x.addr, align 4
+  %1 = load i32, i32* %y.addr, align 4
+  %add = add i32 %0, %1
   ret i32 %add
   ret i32 0
 }
@@ -113,12 +113,12 @@ if.end4:                                          ; preds = %if.else3, %if.then2
   br label %if.end
 }
 
-define i32 @factorial(i32 %0) {
+define i32 @factorial(i32 %n) {
 factorialEntry:
   %n.addr = alloca i32, align 4
-  store i32 %0, i32* %n.addr, align 4
-  %1 = load i32, i32* %n.addr, align 4
-  %cmp = icmp sle i32 %1, 1
+  store i32 %n, i32* %n.addr, align 4
+  %0 = load i32, i32* %n.addr, align 4
+  %cmp = icmp sle i32 %0, 1
   br i1 %cmp, label %if.then, label %if.else
 
 if.then:                                          ; preds = %factorialEntry
@@ -126,11 +126,11 @@ if.then:                                          ; preds = %factorialEntry
   br label %if.end
 
 if.else:                                          ; preds = %factorialEntry
+  %1 = load i32, i32* %n.addr, align 4
   %2 = load i32, i32* %n.addr, align 4
-  %3 = load i32, i32* %n.addr, align 4
-  %sub = sub i32 %3, 1
+  %sub = sub i32 %2, 1
   %call_factorial = call i32 @factorial(i32 %sub)
-  %mul = mul i32 %2, %call_factorial
+  %mul = mul i32 %1, %call_factorial
   ret i32 %mul
   br label %if.end
 
