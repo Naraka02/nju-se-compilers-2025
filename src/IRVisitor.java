@@ -28,6 +28,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private Function currentFunction;
     private boolean hasReturn = false;
+    private boolean isInBlock = false;
 
     public IRVisitor() {
         enterScope(); // Global scope
@@ -62,6 +63,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
         hasReturn = false;
+        isInBlock = true;
         enterScope();
 
         Type returnType = ctx.funcType().VOID() != null ?
@@ -110,6 +112,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
         }
         hasReturn = false;
+        isInBlock = false;
 
         return func;
     }
@@ -162,13 +165,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
-            hasReturn = true;
-            System.out.println(ctx.getParent().getParent().getParent().getText());
+            if (!isInBlock) {
+                hasReturn = true;
+            }
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
+            isInBlock = true;
             handleIfStmt(ctx);
+            isInBlock = false;
         } else if (ctx.WHILE() != null) {
+            isInBlock = true;
             handleWhileStmt(ctx);
+            isInBlock = false;
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
