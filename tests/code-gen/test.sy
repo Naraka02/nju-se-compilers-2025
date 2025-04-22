@@ -1,10 +1,10 @@
+int global = 100;
+
+void modify() {
+    global = global + 10;
+}
+
 int main() {
-    int sum = 0, i = 0;
-    while (i < 10) {
-        i = i + 1;
-        if (i % 2 == 0) continue;
-        if (i > 5) break;
-        sum = sum + i;
-    }
-    return sum; // 应返回 1+3+5=9
+    modify();
+    return global; // 应返回 110
 }
