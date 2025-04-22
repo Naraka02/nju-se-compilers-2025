@@ -156,10 +156,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             gvar.setInitializer((Constant) init);
+            addSymbol(name, gvar);
             constantTable.peek().put(name, init);
         } else {
             Value alloc = builder.buildAlloca(i32, Option.of(name));
             builder.buildStore(alloc, init);
+            addSymbol(name, alloc);
             constantTable.peek().put(name, init);
         }
         return null;
@@ -417,11 +419,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
         String name = ctx.IDENT().getText();
-        for (Map<String, Value> scope : constantTable) {
-            if (scope.containsKey(name)) {
-                return scope.get(name);
-            }
-        }
         return findSymbol(name);
     }
 

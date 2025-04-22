@@ -1,101 +1,169 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@counter = global i32 0
+@a = global i32 10
+@b = global i32 20
+@x = global i32 5
+@y = global i32 10
 
-define i32 @increment() {
-incrementEntry:
-  %load = load i32, i32* @counter, align 4
-  %add = add i32 %load, 1
-  store i32 %add, i32* @counter, align 4
-  %load1 = load i32, i32* @counter, align 4
-  ret i32 %load1
+define void @do_nothing() {
+do_nothingEntry:
+  ret void
 }
 
 define i32 @main() {
 mainEntry:
-  %a = alloca i32, align 4
-  store i32 1, i32* %a, align 4
-  %b = alloca i32, align 4
-  store i32 3, i32* %b, align 4
-  %load = load i32, i32* %a, align 4
-  %load1 = load i32, i32* %b, align 4
-  %cmp = icmp sgt i32 %load, %load1
-  br i1 %cmp, label %if.then, label %lor.lhs.false
+  %i = alloca i32, align 4
+  store i32 0, i32* %i, align 4
+  br label %while.cond
 
-if.then:                                          ; preds = %lor.lhs.false, %mainEntry
-  %call_increment2 = call i32 @increment()
-  ret i32 %call_increment2
+while.cond:                                       ; preds = %if.end, %mainEntry
+  %load = load i32, i32* %i, align 4
+  %cmp = icmp slt i32 %load, 10
+  br i1 %cmp, label %while.body, label %while.end
+
+while.body:                                       ; preds = %while.cond
+  %load1 = load i32, i32* %i, align 4
+  %rem = srem i32 %load1, 2
+  %cmp2 = icmp eq i32 %rem, 0
+  br i1 %cmp2, label %if.then, label %if.else
+
+while.end:                                        ; preds = %while.cond
+  call void @do_nothing()
+  %load9 = load i32, i32* %i, align 4
+  %not = icmp eq i32 %load9, 0
+  %zext = zext i1 %not to i32
+  ret i32 %zext
+
+if.then:                                          ; preds = %while.body
+  %load3 = load i32, i32* @x, align 4
+  %load4 = load i32, i32* %i, align 4
+  %add = add i32 %load3, %load4
+  store i32 %add, i32* @x, align 4
   br label %if.end
 
-if.else:                                          ; preds = %lor.lhs.false
+if.else:                                          ; preds = %while.body
+  %load5 = load i32, i32* @x, align 4
+  %load6 = load i32, i32* %i, align 4
+  %mul = mul i32 %load5, %load6
+  store i32 %mul, i32* @y, align 4
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  store i32 3, i32* @counter, align 4
-  %load6 = load i32, i32* %a, align 4
-  %load7 = load i32, i32* %b, align 4
-  %cmp8 = icmp sgt i32 %load6, %load7
-  br i1 %cmp8, label %land.lhs.true, label %if.else4
+  %load7 = load i32, i32* %i, align 4
+  %add8 = add i32 %load7, 1
+  store i32 %add8, i32* %i, align 4
+  br label %while.cond
+}
 
-lor.lhs.false:                                    ; preds = %mainEntry
-  %call_increment = call i32 @increment()
-  %not = icmp eq i32 %call_increment, 0
-  br i1 %not, label %if.then, label %if.else
+define i32 @sum(i32 %0, i32 %1) {
+sumEntry:
+  %x = alloca i32, align 4
+  store i32 %0, i32* %x, align 4
+  %y = alloca i32, align 4
+  store i32 %1, i32* %y, align 4
+  store i32 10, i32* %x, align 4
+  store i32 20, i32* %y, align 4
+  %load = load i32, i32* %x, align 4
+  %load1 = load i32, i32* %y, align 4
+  %add = add i32 %load, %load1
+  ret i32 %add
+}
 
-if.then3:                                         ; preds = %land.lhs.true
-  %call_increment10 = call i32 @increment()
-  ret i32 %call_increment10
-  br label %if.end5
+define void @test() {
+testEntry:
+  %result = alloca i32, align 4
+  %load = load half, i32 10, align 2
+  %load1 = load half, i32 20, align 2
+  %call_sum = call i32 @sum(half %load, half %load1)
+  store i32 %call_sum, i32* %result, align 4
+  %load2 = load i32, i32* %result, align 4
+  %cmp = icmp sgt i32 %load2, 10
+  br i1 %cmp, label %land.lhs.true, label %if.else
 
-if.else4:                                         ; preds = %land.lhs.true, %if.end
-  br label %if.end5
+if.then:                                          ; preds = %land.lhs.true
+  %load5 = load i32, i32* %result, align 4
+  %sub = sub i32 %load5, 10
+  store i32 %sub, i32* %result, align 4
+  br label %if.end
 
-if.end5:                                          ; preds = %if.else4, %if.then3
-  store i32 6, i32* @counter, align 4
-  %load14 = load i32, i32* %a, align 4
-  %load15 = load i32, i32* %b, align 4
-  %cmp16 = icmp slt i32 %load14, %load15
-  br i1 %cmp16, label %land.lhs.true17, label %if.else12
+if.else:                                          ; preds = %land.lhs.true, %testEntry
+  %load9 = load i32, i32* %result, align 4
+  %cmp10 = icmp slt i32 %load9, 20
+  br i1 %cmp10, label %if.then6, label %if.else7
 
-land.lhs.true:                                    ; preds = %if.end
-  %call_increment9 = call i32 @increment()
-  %tobool = icmp ne i32 %call_increment9, 0
-  br i1 %tobool, label %if.then3, label %if.else4
+if.end:                                           ; preds = %if.end8, %if.then
+  ret void
 
-if.then11:                                        ; preds = %land.lhs.true17
-  %call_increment20 = call i32 @increment()
-  ret i32 %call_increment20
-  br label %if.end13
+land.lhs.true:                                    ; preds = %testEntry
+  %load3 = load i32, i32* %result, align 4
+  %cmp4 = icmp slt i32 %load3, 15
+  br i1 %cmp4, label %if.then, label %if.else
 
-if.else12:                                        ; preds = %land.lhs.true17, %if.end5
-  br label %if.end13
+if.then6:                                         ; preds = %if.else
+  %load11 = load i32, i32* %result, align 4
+  %add = add i32 %load11, 10
+  store i32 %add, i32* %result, align 4
+  br label %if.end8
 
-if.end13:                                         ; preds = %if.else12, %if.then11
-  store i32 9, i32* @counter, align 4
-  %load24 = load i32, i32* %a, align 4
-  %load25 = load i32, i32* %b, align 4
-  %cmp26 = icmp sgt i32 %load24, %load25
-  br i1 %cmp26, label %if.then21, label %lor.lhs.false27
+if.else7:                                         ; preds = %if.else
+  br label %if.end8
 
-land.lhs.true17:                                  ; preds = %if.end5
-  %call_increment18 = call i32 @increment()
-  %not19 = icmp eq i32 %call_increment18, 0
-  br i1 %not19, label %if.then11, label %if.else12
+if.end8:                                          ; preds = %if.else7, %if.then6
+  br label %if.end
+}
 
-if.then21:                                        ; preds = %lor.lhs.false27, %if.end13
-  %call_increment30 = call i32 @increment()
-  ret i32 %call_increment30
-  br label %if.end23
+define i32 @factorial(i32 %0) {
+factorialEntry:
+  %n = alloca i32, align 4
+  store i32 %0, i32* %n, align 4
+  %load = load i32, i32* %n, align 4
+  %cmp = icmp sle i32 %load, 1
+  br i1 %cmp, label %if.then, label %if.else
 
-if.else22:                                        ; preds = %lor.lhs.false27
-  br label %if.end23
+if.then:                                          ; preds = %factorialEntry
+  ret i32 1
+  br label %if.end
 
-if.end23:                                         ; preds = %if.else22, %if.then21
+if.else:                                          ; preds = %factorialEntry
+  %load1 = load i32, i32* %n, align 4
+  %load2 = load i32, i32* %n, align 4
+  %sub = sub i32 %load2, 1
+  %call_factorial = call i32 @factorial(i32 %sub)
+  %mul = mul i32 %load1, %call_factorial
+  ret i32 %mul
+  br label %if.end
+
+if.end:                                           ; preds = %if.else, %if.then
   ret i32 0
+}
 
-lor.lhs.false27:                                  ; preds = %if.end13
-  %call_increment28 = call i32 @increment()
-  %tobool29 = icmp ne i32 %call_increment28, 0
-  br i1 %tobool29, label %if.then21, label %if.else22
+define void @calculate() {
+calculateEntry:
+  %num = alloca i32, align 4
+  store i32 5, i32* %num, align 4
+  %fact = alloca i32, align 4
+  %load = load i32, i32* %num, align 4
+  %call_factorial = call i32 @factorial(i32 %load)
+  store i32 %call_factorial, i32* %fact, align 4
+  %count = alloca i32, align 4
+  store i32 0, i32* %count, align 4
+  %max = alloca i32, align 4
+  store i32 10, i32* %max, align 4
+  br label %while.cond
+
+while.cond:                                       ; preds = %while.body, %calculateEntry
+  %load1 = load i32, i32* %count, align 4
+  %load2 = load i32, i32* %max, align 4
+  %cmp = icmp slt i32 %load1, %load2
+  br i1 %cmp, label %while.body, label %while.end
+
+while.body:                                       ; preds = %while.cond
+  %load3 = load i32, i32* %count, align 4
+  %add = add i32 %load3, 1
+  store i32 %add, i32* %count, align 4
+  br label %while.cond
+
+while.end:                                        ; preds = %while.cond
+  ret void
 }
