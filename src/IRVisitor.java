@@ -322,6 +322,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock condBlock = context.newBasicBlock("while.cond");
         BasicBlock bodyBlock = context.newBasicBlock("while.body");
         BasicBlock exitBlock = context.newBasicBlock("while.end");
+        blockTerminatorMap.put(condBlock, false);
+        blockTerminatorMap.put(bodyBlock, false);
+        blockTerminatorMap.put(exitBlock, false);
 
         breakTargets.push(exitBlock);
         continueTargets.push(condBlock);
