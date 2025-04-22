@@ -1,57 +1,74 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@count = global i32 0
-@n = global i32 3
-
-define void @hanoi(i32 %n, i32 %source, i32 %target, i32 %auxiliary) {
-hanoiEntry:
+define i32 @factorial(i32 %n) {
+factorialEntry:
   %n.addr = alloca i32, align 4
   store i32 %n, i32* %n.addr, align 4
-  %source.addr = alloca i32, align 4
-  store i32 %source, i32* %source.addr, align 4
-  %target.addr = alloca i32, align 4
-  store i32 %target, i32* %target.addr, align 4
-  %auxiliary.addr = alloca i32, align 4
-  store i32 %auxiliary, i32* %auxiliary.addr, align 4
-  %tmp_ = load i32, i32* %n.addr, align 4
-  %cmp = icmp eq i32 %tmp_, 1
-  br i1 %cmp, label %if.then, label %if.else
+  %result = alloca i32, align 4
+  store i32 1, i32* %result, align 4
+  %i = alloca i32, align 4
+  store i32 1, i32* %i, align 4
+  br label %while.cond
 
-if.then:                                          ; preds = %hanoiEntry
-  %tmp_1 = load i32, i32* @count, align 4
-  %add = add i32 %tmp_1, 1
-  store i32 %add, i32* @count, align 4
-  ret void
+while.cond:                                       ; preds = %if.end, %factorialEntry
+  %tmp_ = load i32, i32* %i, align 4
+  %tmp_1 = load i32, i32* %n.addr, align 4
+  %cmp = icmp sle i32 %tmp_, %tmp_1
+  br i1 %cmp, label %while.body, label %while.end
+
+while.body:                                       ; preds = %while.cond
+  %tmp_2 = load i32, i32* %result, align 4
+  %tmp_3 = load i32, i32* %i, align 4
+  %mul = mul i32 %tmp_2, %tmp_3
+  store i32 %mul, i32* %result, align 4
+  %tmp_4 = load i32, i32* %i, align 4
+  %add = add i32 %tmp_4, 1
+  store i32 %add, i32* %i, align 4
+  %tmp_5 = load i32, i32* %i, align 4
+  %cmp6 = icmp sgt i32 %tmp_5, 10
+  br i1 %cmp6, label %if.then, label %if.else
+
+while.end:                                        ; preds = %if.then, %while.cond
+  %tmp_7 = load i32, i32* %result, align 4
+  ret i32 %tmp_7
+
+if.then:                                          ; preds = %while.body
+  br label %while.end
   br label %if.end
 
-if.else:                                          ; preds = %hanoiEntry
+if.else:                                          ; preds = %while.body
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  %tmp_2 = load i32, i32* %n.addr, align 4
-  %sub = sub i32 %tmp_2, 1
-  %tmp_3 = load i32, i32* %source.addr, align 4
-  %tmp_4 = load i32, i32* %auxiliary.addr, align 4
-  %tmp_5 = load i32, i32* %target.addr, align 4
-  call void @hanoi(i32 %sub, i32 %tmp_3, i32 %tmp_4, i32 %tmp_5)
-  %tmp_6 = load i32, i32* @count, align 4
-  %add7 = add i32 %tmp_6, 1
-  store i32 %add7, i32* @count, align 4
-  %tmp_8 = load i32, i32* %n.addr, align 4
-  %sub9 = sub i32 %tmp_8, 1
-  %tmp_10 = load i32, i32* %auxiliary.addr, align 4
-  %tmp_11 = load i32, i32* %target.addr, align 4
-  %tmp_12 = load i32, i32* %source.addr, align 4
-  call void @hanoi(i32 %sub9, i32 %tmp_10, i32 %tmp_11, i32 %tmp_12)
-  ret void
+  br label %while.cond
 }
 
 define i32 @main() {
 mainEntry:
-  %tmp_ = load i32, i32* @n, align 4
-  call void @hanoi(i32 %tmp_, i32 1, i32 3, i32 2)
-  %tmp_1 = load i32, i32* @count, align 4
-  ret i32 %tmp_1
-  ret i32 0
+  %sum = alloca i32, align 4
+  store i32 0, i32* %sum, align 4
+  %j = alloca i32, align 4
+  store i32 0, i32* %j, align 4
+  br label %while.cond
+
+while.cond:                                       ; preds = %while.body, %mainEntry
+  %tmp_ = load i32, i32* %j, align 4
+  %cmp = icmp slt i32 %tmp_, 5
+  br i1 %cmp, label %while.body, label %while.end
+
+while.body:                                       ; preds = %while.cond
+  %tmp_1 = load i32, i32* %sum, align 4
+  %tmp_2 = load i32, i32* %j, align 4
+  %call_factorial = call i32 @factorial(i32 %tmp_2)
+  %add = add i32 %tmp_1, %call_factorial
+  store i32 %add, i32* %sum, align 4
+  %tmp_3 = load i32, i32* %j, align 4
+  %add4 = add i32 %tmp_3, 1
+  store i32 %add4, i32* %j, align 4
+  br label %while.cond
+
+while.end:                                        ; preds = %while.cond
+  %tmp_5 = load i32, i32* %sum, align 4
+  ret i32 %tmp_5
 }
