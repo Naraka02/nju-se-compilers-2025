@@ -154,12 +154,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             gvar.setInitializer((Constant) init);
             constantTable.peek().put(name, init);
+            addSymbol(name, gvar);
         } else {
             constantTable.peek().put(name, init);
             Value alloc = builder.buildAlloca(i32, Option.of(name));
             if (init.getType().getRef().equals(i1.getRef())) {
                 init = builder.buildZeroExt(init, i32, Option.of("zext"));
             }
+            builder.buildStore(alloc, init);
+            addSymbol(name, alloc);
         }
         return null;
     }
@@ -350,7 +353,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
             Value lVal = visit(ctx.lVal());
-            System.out.println("LVal: " + lVal);
             if (lVal.getType().isPointerType()) {
                 return builder.buildLoad(lVal, Option.of("tmp_"));
             } else {
@@ -412,11 +414,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
         String name = ctx.IDENT().getText();
-        for (Map<String, Value> scope : constantTable) {
-            if (scope.containsKey(name)) {
-                return scope.get(name);
-            }
-        }
+//        for (Map<String, Value> scope : constantTable) {
+//            if (scope.containsKey(name)) {
+//                return scope.get(name);
+//            }
+//        }
         return findSymbol(name);
     }
 
