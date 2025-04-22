@@ -6,5 +6,5 @@ void modify() {
 
 int main() {
     modify();
-    return 3 + 4 / 2 + global;
+    return --3 + 4 / 2 + global;
 }
