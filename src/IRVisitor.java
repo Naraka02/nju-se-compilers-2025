@@ -27,7 +27,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
 
     private Function currentFunction;
-    private Type currentReturnType = i32;
 
     public IRVisitor() {
         enterScope(); // Global scope
@@ -65,7 +64,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         Type returnType = ctx.funcType().VOID() != null ?
                 context.getVoidType() : i32;
-        currentReturnType = returnType;
 
         List<Type> paramTypes = new ArrayList<>();
         List<String> paramNames = new ArrayList<>();
@@ -102,7 +100,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
-        currentReturnType = i32;
 
         return func;
     }
@@ -115,9 +112,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                if (init instanceof Constant) {
-                    gvar.setInitializer((Constant) init);
-                }
+                gvar.setInitializer((Constant) init);
             } else {
                 gvar.setInitializer(i32.getConstant(0, false));
             }
@@ -154,7 +149,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
-            if (retVal != null && retVal.getType().getRef().equals(i1.getConstant(0, false).getType().getRef())) {
+            if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             builder.buildReturn(Option.of(retVal));
