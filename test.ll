@@ -8,16 +8,16 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  %load = load i32, i32* @a, align 4
-  %tobool = icmp ne i32 %load, 0
+  %0 = load i32, i32* @a, align 4
+  %tobool = icmp ne i32 %0, 0
   %lnot = xor i1 %tobool, true
   %lnot1 = xor i1 %lnot, true
   br i1 %lnot1, label %if.then, label %if.else
 
 if.then:                                          ; preds = %mainEntry
-  %load5 = load i32, i32* @b, align 4
-  %tobool6 = icmp ne i32 %load5, 0
-  br i1 %tobool6, label %if.then2, label %if.else3
+  %1 = load i32, i32* @b, align 4
+  %tobool5 = icmp ne i32 %1, 0
+  br i1 %tobool5, label %if.then2, label %if.else3
 
 if.else:                                          ; preds = %mainEntry
   br label %if.end
