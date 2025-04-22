@@ -31,25 +31,26 @@ if.else:                                          ; preds = %while.body
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  %tmp_5 = load i32, i32* %i, align 4
-  %cmp6 = icmp sgt i32 %tmp_5, 6
-  br i1 %cmp6, label %if.then4, label %if.else7
+  %tmp_4 = load i32, i32* %i, align 4
+  %cmp5 = icmp sgt i32 %tmp_4, 6
+  br i1 %cmp5, label %if.then6, label %if.else7
 
-if.then4:                                         ; preds = %if.end
+if.then6:                                         ; preds = %if.end
   br label %while.end
   br label %if.end8
 
 if.else7:                                         ; preds = %if.end
   br label %if.end8
 
-if.end8:                                          ; preds = %if.else7, %if.then4
+if.end8:                                          ; preds = %if.else7, %if.then6
   %tmp_9 = load i32, i32* %sum, align 4
   %tmp_10 = load i32, i32* %i, align 4
   %add11 = add i32 %tmp_9, %tmp_10
   store i32 %add11, i32* %sum, align 4
   br label %while.cond
 
-while.end:                                        ; preds = %if.then4, %while.cond
+while.end:                                        ; preds = %if.then6, %while.cond
   %tmp_12 = load i32, i32* %sum, align 4
   ret i32 %tmp_12
+  ret i32 0
 }

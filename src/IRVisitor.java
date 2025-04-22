@@ -299,8 +299,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         lastBlock = currentBlock;
         currentBlock = trueBlock;
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlock))
+        if (!blockTerminatorMap.get(currentBlock)) {
             builder.buildBranch(exitBlock);
+            blockTerminatorMap.put(currentBlock, true);
+        }
         currentBlock = lastBlock;
 
         currentFunction.addBasicBlock(falseBlock);
@@ -310,8 +312,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.ELSE() != null) {
             visit(ctx.stmt(1));
         }
-        if (!blockTerminatorMap.get(currentBlock))
+        if (!blockTerminatorMap.get(currentBlock)) {
             builder.buildBranch(exitBlock);
+            blockTerminatorMap.put(currentBlock, true);
+        }
         currentBlock = lastBlock;
 
         currentFunction.addBasicBlock(exitBlock);
@@ -342,8 +346,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         lastBlock = currentBlock;
         currentBlock = bodyBlock;
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlock))
+        if (!blockTerminatorMap.get(currentBlock)) {
             builder.buildBranch(condBlock);
+            blockTerminatorMap.put(currentBlock, true);
+        }
         currentBlock = lastBlock;
 
 
