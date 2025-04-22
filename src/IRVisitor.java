@@ -2,7 +2,6 @@ import kotlin.Pair;
 import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.llvm4j.Type;
-import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.optional.Option;
 import java.io.File;
 import java.util.ArrayDeque;
@@ -116,48 +115,24 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         return func;
     }
 
-    private int evaluateConstExp(SysYParser.ConstExpContext ctx) {
-        Value result = visit(ctx.exp());
-        return extractIntegerValue(result);
-    }
-
-    private int extractIntegerValue(Value value) {
-        if (value instanceof ConstantInt) {
-            return (int) ((ConstantInt) value).getSignExtendedValue();
-        }
-        throw new RuntimeException("Expected constant integer value");
-    }
-
     @Override
     public Value visitVarDef(SysYParser.VarDefContext ctx) {
         String name = ctx.IDENT().getText();
-        List<Integer> dimensions = new ArrayList<>();
-
-        for (var exp : ctx.constExp()) {
-            dimensions.add(evaluateConstExp(exp));
-        }
-
-        Type baseType = i32;
-        for (int i = dimensions.size() - 1; i >= 0; i--) {
-            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
-        }
 
         if (currentFunction == null) {
-            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
+            GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                if (init instanceof Constant) {
-                    gvar.setInitializer((Constant) init);
-                } else {
-                    throw new RuntimeException("Global initializer must be constant");
-                }
+                gvar.setInitializer((Constant) init);
+            } else {
+                gvar.setInitializer(i32.getConstant(0, false));
             }
             addSymbol(name, gvar);
         } else {
-            Value alloc = builder.buildAlloca(baseType, Option.of(name));
+            Value alloc = builder.buildAlloca(i32, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
-                storeAggregate(alloc, init, baseType);
+                builder.buildStore(alloc, init);
             }
             addSymbol(name, alloc);
         }
@@ -167,68 +142,27 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
-        List<Integer> dimensions = new ArrayList<>();
-
-        for (var exp : ctx.constExp()) {
-            dimensions.add(evaluateConstExp(exp));
-        }
-
-        Type baseType = i32;
-        for (int i = dimensions.size() - 1; i >= 0; i--) {
-            baseType = context.getArrayType(baseType, dimensions.get(i)).unwrap();
-        }
+        Value init = visit(ctx.constInitVal());
 
         if (currentFunction == null) {
-            GlobalVariable gvar = module.addGlobalVariable(name, baseType, Option.empty()).unwrap();
-            Value init = visit(ctx.constInitVal());
-            if (init instanceof Constant) {
-                gvar.setInitializer((Constant) init);
-            }
-            addSymbol(name, gvar);
+            GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
+            gvar.setInitializer((Constant) init);
             constantTable.peek().put(name, init);
         } else {
-            Value alloc = builder.buildAlloca(baseType, Option.of(name));
-            Value init = visit(ctx.constInitVal());
-            storeAggregate(alloc, init, baseType);
             constantTable.peek().put(name, init);
-            addSymbol(name, alloc);
+            Value alloc = builder.buildAlloca(i32, Option.of(name));
+            builder.buildStore(alloc, init);
         }
         return null;
-    }
-
-    private ArrayType getArrayType(Type type) {
-        if (type.isArrayType()) {
-            return (ArrayType) type;
-        }
-        throw new RuntimeException("Expected array type");
-    }
-
-    private void storeAggregate(Value ptr, Value value, Type targetType) {
-        if (targetType.isArrayType()) {
-            ArrayType arrayType = getArrayType(targetType);
-            Type elementType = arrayType.getElementType();
-            for (int i = 0; i < arrayType.getElementCount(); i++) {
-                Value elementPtr = builder.buildGetElementPtr(
-                        ptr,
-                        new Value[]{zero, i32.getConstant(i, false)},
-                        Option.of("gep"),
-                        true
-                );
-                Value elementVal = builder.buildExtractValue(value, i, Option.of("extract"));
-                storeAggregate(elementPtr, elementVal, elementType);
-            }
-        } else {
-            builder.buildStore(ptr, value);
-        }
     }
 
     @Override
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
-            if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
-                retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
-            }
+//            if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
+//                retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
+//            }
             if (!isInInnerBlock) {
                 hasTerminator = true;
             }
