@@ -1,6 +1,5 @@
 import kotlin.Pair;
 import org.llvm4j.llvm4j.*;
-import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.llvm4j.Type;
 import org.llvm4j.optional.Option;
@@ -17,6 +16,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final IRBuilder builder = context.newIRBuilder();
     private final Module module = context.newModule("module");
     private final IntegerType i32 = context.getInt32Type();
+    private final IntegerType i1 = context.getInt1Type();
     private final ConstantInt zero = i32.getConstant(0, false);
 
     private final Deque<Map<String, Value>> symbolTable = new ArrayDeque<>();
@@ -24,14 +24,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
     private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
-    private final BasicBlock placeholder = context.newBasicBlock("placeholder");
 
     private Function currentFunction;
     private boolean hasTerminator = false;
     private boolean isInInnerBlock = false;
 
     public IRVisitor() {
-        enterScope(); // Global scope
+        enterScope();
     }
 
     private void enterScope() {
@@ -45,9 +44,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private void addSymbol(String name, Value value) {
-        if (symbolTable.peek().containsKey(name)) {
-            throw new RuntimeException("Duplicate symbol: " + name);
-        }
         symbolTable.peek().put(name, value);
     }
 
@@ -62,9 +58,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
-        enterScope();
-        isInInnerBlock = false;
         hasTerminator = false;
+        isInInnerBlock = false;
+        enterScope();
 
         Type returnType = ctx.funcType().VOID() != null ?
                 context.getVoidType() : i32;
@@ -94,9 +90,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         int index = 0;
         for (var param : func.getParameters()) {
-            Value alloc = builder.buildAlloca(i32, Option.of(paramNames.get(index)));
+            String name = paramNames.get(index);
+            Value alloc = builder.buildAlloca(i32, Option.of(name + ".addr"));
+            param.setName(name);
             builder.buildStore(alloc, param);
-            addSymbol(paramNames.get(index), alloc);
+            addSymbol(name, alloc);
             index++;
         }
 
@@ -108,9 +106,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
             } else {
-                builder.buildReturn(Option.of(zero));
+                builder.buildReturn(Option.of(i32.getConstant(0, false)));
             }
         }
+        hasTerminator = false;
+        isInInnerBlock = false;
 
         return func;
     }
@@ -123,6 +123,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
+                if (init.getType().getRef().equals(i1.getRef())) {
+                    init = builder.buildZeroExt(init, i32, Option.of("zext"));
+                }
                 gvar.setInitializer((Constant) init);
             } else {
                 gvar.setInitializer(i32.getConstant(0, false));
@@ -132,20 +135,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value alloc = builder.buildAlloca(i32, Option.of(name));
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
+                if (init.getType().getRef().equals(i1.getRef())) {
+                    init = builder.buildZeroExt(init, i32, Option.of("zext"));
+                }
                 builder.buildStore(alloc, init);
             }
             addSymbol(name, alloc);
         }
         return null;
-    }
-
-    @Override
-    public Value visitInitVal(SysYParser.InitValContext ctx) {
-        Value initVal = visit(ctx.exp());
-        if (!initVal.getType().getRef().equals(i32.getRef())) {
-            initVal = builder.buildZeroExt(initVal, i32, Option.of("zext"));
-        }
-        return initVal;
     }
 
     @Override
@@ -158,9 +155,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             gvar.setInitializer((Constant) init);
             constantTable.peek().put(name, init);
         } else {
-            Value alloc = builder.buildAlloca(i32, Option.of(name));
-            builder.buildStore(alloc, init);
             constantTable.peek().put(name, init);
+            Value alloc = builder.buildAlloca(i32, Option.of(name));
+            if (init.getType().getRef().equals(i1.getRef())) {
+                init = builder.buildZeroExt(init, i32, Option.of("zext"));
+            }
+            builder.buildStore(alloc, init);
         }
         return null;
     }
@@ -169,7 +169,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitStmt(SysYParser.StmtContext ctx) {
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
-            if (retVal != null && !retVal.getType().getRef().equals(i32.getRef())) {
+            if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             if (!isInInnerBlock) {
@@ -187,6 +187,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
+            if (rhs.getType().getRef().equals(i1.getRef())) {
+                rhs = builder.buildZeroExt(rhs, i32, Option.of("zext"));
+            }
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
             builder.buildBranch(breakTargets.peek());
@@ -245,6 +248,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "!=": predicate = IntPredicate.NotEqual; break;
                 default: throw new RuntimeException("Unknown comparison operator: " + op);
             }
+            if (lhs.getType().getRef().equals(i1.getRef())) {
+                lhs = builder.buildZeroExt(lhs, i32, Option.of("conv"));
+            }
+            if (rhs.getType().getRef().equals(i1.getRef())) {
+                rhs = builder.buildZeroExt(rhs, i32, Option.of("conv"));
+            }
             return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cmp"));
         }
     }
@@ -271,7 +280,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (cmp.getType().getRef().equals(i32.getRef())) {
                 cmp = builder.buildIntCompare(IntPredicate.NotEqual, cmp, zero, Option.of("tobool"));
             }
-            BranchInstruction branch = builder.buildConditionalBranch(cmp, placeholder, placeholder);
+            BasicBlock trueBlock = context.newBasicBlock("cond.true");
+            BasicBlock falseBlock = context.newBasicBlock("cond.false");
+            BranchInstruction branch = builder.buildConditionalBranch(cmp, trueBlock, falseBlock);
             List<Pair<BranchInstruction, Integer>> trueList = new ArrayList<>();
             trueList.add(new Pair<>(branch, 0));
             List<Pair<BranchInstruction, Integer>> falseList = new ArrayList<>();
@@ -286,8 +297,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock exitBlock = context.newBasicBlock("if.end");
 
         currentFunction.addBasicBlock(trueBlock);
-        currentFunction.addBasicBlock(falseBlock);
-        currentFunction.addBasicBlock(exitBlock);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         backPatch(condInfo.trueList, trueBlock);
@@ -297,6 +306,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         visit(ctx.stmt(0));
         builder.buildBranch(exitBlock);
 
+        currentFunction.addBasicBlock(falseBlock);
         if (ctx.ELSE() != null) {
             builder.positionAfter(falseBlock);
             visit(ctx.stmt(1));
@@ -306,6 +316,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             builder.buildBranch(exitBlock);
         }
 
+        currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
     }
 
@@ -314,13 +325,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         BasicBlock bodyBlock = context.newBasicBlock("while.body");
         BasicBlock exitBlock = context.newBasicBlock("while.end");
 
-        currentFunction.addBasicBlock(condBlock);
-        currentFunction.addBasicBlock(bodyBlock);
-        currentFunction.addBasicBlock(exitBlock);
-
         breakTargets.push(exitBlock);
         continueTargets.push(condBlock);
 
+        currentFunction.addBasicBlock(condBlock);
         builder.buildBranch(condBlock);
         builder.positionAfter(condBlock);
 
@@ -328,10 +336,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         backPatch(condInfo.trueList, bodyBlock);
         backPatch(condInfo.falseList, exitBlock);
 
+        currentFunction.addBasicBlock(bodyBlock);
         builder.positionAfter(bodyBlock);
         visit(ctx.stmt(0));
         builder.buildBranch(condBlock);
 
+        currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
         breakTargets.pop();
         continueTargets.pop();
@@ -341,11 +351,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
             Value lVal = visit(ctx.lVal());
-            if (lVal.getType().isPointerType()) {
-                return builder.buildLoad(lVal, Option.of("tmp_"));
-            } else {
                 return lVal;
-            }
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {
@@ -354,11 +360,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                         operand,
                         WrapSemantics.Unspecified,
                         Option.of("neg"));
-                case "!": return builder.buildIntCompare(
-                        IntPredicate.Equal,
-                        operand,
-                        zero,
-                        Option.of("not"));
+                case "!":
+                    if (operand.getType().getRef().equals(i32.getRef())) {
+                        operand = builder.buildIntCompare(IntPredicate.NotEqual, operand, zero, Option.of("tobool"));
+                    }
+                    return builder.buildLogicalXor(operand, i1.getConstant(1, false), Option.of("lnot"));
                 case "+": return operand;
                 default: throw new RuntimeException("Unknown unary operator: " + ctx.unaryOp().getText());
             }
