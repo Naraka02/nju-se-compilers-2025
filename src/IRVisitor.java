@@ -106,6 +106,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         leaveScope();
         currentFunction = null;
         if (!hasTerminator) {
+            System.out.println("Warning: Function " + func.getName() + " does not have a return statement.");
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
             } else {
