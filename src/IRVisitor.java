@@ -348,11 +348,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
             Value lVal = visit(ctx.lVal());
-            if (lVal.getType().isPointerType()) {
-                return builder.buildLoad(lVal, Option.of("tmp_"));
-            } else {
-                return lVal;
-            }
+            return builder.buildLoad(lVal, Option.of("tmp_"));
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {

@@ -1,12 +1,5 @@
-const int global = 100;
-
-void modify() {
-
-}
-
 int main() {
-    modify();
-    int a = 3;
-    int b = !!a;
-    return --3 + 4 / 2 + global;
+    int a = 10, b = 20;
+    int result = (a > 5) && (b < 30);
+    return result; // 应返回 1 (true)
 }
