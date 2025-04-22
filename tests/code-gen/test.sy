@@ -1,9 +1,13 @@
-int main() {
-    int a = 10;
-    if (a > 5) {
-        a = a + 1;
-    } else {
-        a = a - 1;
+int factorial(int n) {
+    int result = 1;
+    while (n > 1) {
+        result = result * n;
+        n = n - 1;
     }
-    return a;
+    return result;
+}
+
+int main() {
+    int x = factorial(5);
+    return x;
 }
