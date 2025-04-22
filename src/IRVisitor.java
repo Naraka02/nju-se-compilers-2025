@@ -64,7 +64,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         Type returnType = ctx.funcType().VOID() != null ?
                 context.getVoidType() : i32;
-        currentReturnType = returnType;
 
         List<Type> paramTypes = new ArrayList<>();
         List<String> paramNames = new ArrayList<>();
@@ -105,7 +104,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
-        currentReturnType = i32;
 
         return func;
     }
