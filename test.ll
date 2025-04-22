@@ -69,6 +69,7 @@ sumEntry:
   %load1 = load i32, i32* %y, align 4
   %add = add i32 %load, %load1
   ret i32 %add
+  ret i32 0
 }
 
 define void @test() {
@@ -134,6 +135,7 @@ if.else:                                          ; preds = %factorialEntry
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
+  ret i32 0
 }
 
 define void @calculate() {
