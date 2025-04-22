@@ -150,11 +150,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             gvar.setInitializer((Constant) init);
-            addSymbol(name, gvar);
             constantTable.peek().put(name, init);
         } else {
             constantTable.peek().put(name, init);
-            addSymbol(name, init);
+            Value alloc = builder.buildAlloca(i32, Option.of(name));
         }
         return null;
     }
