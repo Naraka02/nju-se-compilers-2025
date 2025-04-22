@@ -23,7 +23,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> breakTargets = new ArrayDeque<>();
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
-    private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
 
     private Function currentFunction;
     private boolean hasTerminator = false;
@@ -35,12 +34,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     private void enterScope() {
         symbolTable.push(new HashMap<>());
-        constantTable.push(new HashMap<>());
     }
 
     private void leaveScope() {
         symbolTable.pop();
-        constantTable.pop();
     }
 
     private void addSymbol(String name, Value value) {
@@ -153,10 +150,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             gvar.setInitializer((Constant) init);
-            constantTable.peek().put(name, init);
             addSymbol(name, gvar);
         } else {
-            constantTable.peek().put(name, init);
             Value alloc = builder.buildAlloca(i32, Option.of(name));
             if (init.getType().getRef().equals(i1.getRef())) {
                 init = builder.buildZeroExt(init, i32, Option.of("zext"));
@@ -413,13 +408,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitLVal(SysYParser.LValContext ctx) {
-        String name = ctx.IDENT().getText();
-//        for (Map<String, Value> scope : constantTable) {
-//            if (scope.containsKey(name)) {
-//                return scope.get(name);
-//            }
-//        }
-        return findSymbol(name);
+        return findSymbol(ctx.IDENT().getText());
     }
 
     @Override
