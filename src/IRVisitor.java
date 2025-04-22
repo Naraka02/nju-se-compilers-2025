@@ -256,7 +256,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private BranchPatchInfo generateBranchPatch(SysYParser.CondContext ctx) {
-        System.out.println("Generating branch patch for condition: " + ctx.getText());
+        System.out.println("Generating branch patch for condition: " + ctx.getText() + ctx.AND());
         if (ctx.AND() != null) {
             BranchPatchInfo leftInfo = generateBranchPatch(ctx.cond(0));
             BasicBlock rhsBlock = context.newBasicBlock("land.lhs.true");
