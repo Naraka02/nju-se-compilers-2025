@@ -32,7 +32,8 @@ while.end:                                        ; preds = %while.cond
   call void @do_nothing()
   %load9 = load i32, i32* %i, align 4
   %not = icmp eq i32 %load9, 0
-  ret i1 %not
+  %zext = zext i1 %not to i32
+  ret i32 %zext
 
 if.then:                                          ; preds = %while.body
   %load3 = load i32, i32* @x, align 4
