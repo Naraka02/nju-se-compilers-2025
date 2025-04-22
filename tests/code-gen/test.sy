@@ -1,12 +1,17 @@
-int a=5;
-int b=4;
-int c=3;
-int d=2;
-int main()
-{
-    if (a>b>c>d)
-    {
-        return 0;
+int counter = 3;
+
+int change() {
+    counter = counter - 1;
+    return counter;
+}
+
+int main() {
+    int a = 0;
+    int b = 1;
+    int c = 1;
+
+    if (a && change() > 0 || b && c) {
+        return counter;
     }
-    return 1;
+    return 0;
 }
