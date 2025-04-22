@@ -160,7 +160,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (init.getType().getRef().equals(i1.getRef())) {
                 init = builder.buildZeroExt(init, i32, Option.of("zext"));
             }
-            builder.buildStore(alloc, init);
         }
         return null;
     }
@@ -350,8 +349,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     @Override
     public Value visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
-            Value ptr = visit(ctx.lVal());
-            return builder.buildLoad(ptr, Option.of("load"));
+            Value lVal = visit(ctx.lVal());
+            if (lVal.getType().isPointerType()) {
+                return builder.buildLoad(lVal, Option.of("tmp_"));
+            } else {
+                return lVal;
+            }
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
             switch (ctx.unaryOp().getText()) {

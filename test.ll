@@ -18,40 +18,40 @@ mainEntry:
   br label %while.cond
 
 while.cond:                                       ; preds = %if.end, %mainEntry
-  %tmp_ = load i32, i32* %i, align 4
-  %cmp = icmp slt i32 %tmp_, 10
+  %load = load i32, i32* %i, align 4
+  %cmp = icmp slt i32 %load, 10
   br i1 %cmp, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond
-  %tmp_1 = load i32, i32* %i, align 4
-  %rem = srem i32 %tmp_1, 2
+  %load1 = load i32, i32* %i, align 4
+  %rem = srem i32 %load1, 2
   %cmp2 = icmp eq i32 %rem, 0
   br i1 %cmp2, label %if.then, label %if.else
 
 if.then:                                          ; preds = %while.body
-  %tmp_3 = load i32, i32* @x, align 4
-  %tmp_4 = load i32, i32* %i, align 4
-  %add = add i32 %tmp_3, %tmp_4
+  %load3 = load i32, i32* @x, align 4
+  %load4 = load i32, i32* %i, align 4
+  %add = add i32 %load3, %load4
   store i32 %add, i32* @x, align 4
   br label %if.end
 
 if.else:                                          ; preds = %while.body
-  %tmp_5 = load i32, i32* @x, align 4
-  %tmp_6 = load i32, i32* %i, align 4
-  %mul = mul i32 %tmp_5, %tmp_6
+  %load5 = load i32, i32* @x, align 4
+  %load6 = load i32, i32* %i, align 4
+  %mul = mul i32 %load5, %load6
   store i32 %mul, i32* @y, align 4
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  %tmp_7 = load i32, i32* %i, align 4
-  %add8 = add i32 %tmp_7, 1
+  %load7 = load i32, i32* %i, align 4
+  %add8 = add i32 %load7, 1
   store i32 %add8, i32* %i, align 4
   br label %while.cond
 
 while.end:                                        ; preds = %while.cond
   call void @do_nothing()
-  %tmp_9 = load i32, i32* %i, align 4
-  %tobool = icmp ne i32 %tmp_9, 0
+  %load9 = load i32, i32* %i, align 4
+  %tobool = icmp ne i32 %load9, 0
   %lnot = xor i1 %tobool, true
   %zext = zext i1 %lnot to i32
   ret i32 %zext
@@ -65,50 +65,52 @@ sumEntry:
   store i32 %y, i32* %y.addr, align 4
   store i32 10, i32* %x.addr, align 4
   store i32 20, i32* %y.addr, align 4
-  %tmp_ = load i32, i32* %x.addr, align 4
-  %tmp_1 = load i32, i32* %y.addr, align 4
-  %add = add i32 %tmp_, %tmp_1
+  %load = load i32, i32* %x.addr, align 4
+  %load1 = load i32, i32* %y.addr, align 4
+  %add = add i32 %load, %load1
   ret i32 %add
 }
 
 define void @test() {
 testEntry:
   %result = alloca i32, align 4
-  %call_sum = call i32 @sum(i32 10, i32 20)
+  %load = load half, i32 10, align 2
+  %load1 = load half, i32 20, align 2
+  %call_sum = call i32 @sum(half %load, half %load1)
   store i32 %call_sum, i32* %result, align 4
-  %tmp_ = load i32, i32* %result, align 4
-  %cmp = icmp sgt i32 %tmp_, 10
+  %load2 = load i32, i32* %result, align 4
+  %cmp = icmp sgt i32 %load2, 10
   br i1 %cmp, label %land.lhs.true, label %if.else
 
 if.then:                                          ; preds = %land.lhs.true
-  %tmp_3 = load i32, i32* %result, align 4
-  %sub = sub i32 %tmp_3, 10
+  %load5 = load i32, i32* %result, align 4
+  %sub = sub i32 %load5, 10
   store i32 %sub, i32* %result, align 4
-  br label %if.end9
+  br label %if.end11
 
 land.lhs.true:                                    ; preds = %testEntry
-  %tmp_1 = load i32, i32* %result, align 4
-  %cmp2 = icmp slt i32 %tmp_1, 15
-  br i1 %cmp2, label %if.then, label %if.else
+  %load3 = load i32, i32* %result, align 4
+  %cmp4 = icmp slt i32 %load3, 15
+  br i1 %cmp4, label %if.then, label %if.else
 
 if.else:                                          ; preds = %land.lhs.true, %testEntry
-  %tmp_5 = load i32, i32* %result, align 4
-  %cmp6 = icmp slt i32 %tmp_5, 20
-  br i1 %cmp6, label %if.then4, label %if.else8
+  %load7 = load i32, i32* %result, align 4
+  %cmp8 = icmp slt i32 %load7, 20
+  br i1 %cmp8, label %if.then6, label %if.else10
 
-if.then4:                                         ; preds = %if.else
-  %tmp_7 = load i32, i32* %result, align 4
-  %add = add i32 %tmp_7, 10
+if.then6:                                         ; preds = %if.else
+  %load9 = load i32, i32* %result, align 4
+  %add = add i32 %load9, 10
   store i32 %add, i32* %result, align 4
   br label %if.end
 
-if.else8:                                         ; preds = %if.else
+if.else10:                                        ; preds = %if.else
   br label %if.end
 
-if.end:                                           ; preds = %if.else8, %if.then4
-  br label %if.end9
+if.end:                                           ; preds = %if.else10, %if.then6
+  br label %if.end11
 
-if.end9:                                          ; preds = %if.end, %if.then
+if.end11:                                         ; preds = %if.end, %if.then
   ret void
 }
 
@@ -116,8 +118,8 @@ define i32 @factorial(i32 %n) {
 factorialEntry:
   %n.addr = alloca i32, align 4
   store i32 %n, i32* %n.addr, align 4
-  %tmp_ = load i32, i32* %n.addr, align 4
-  %cmp = icmp sle i32 %tmp_, 1
+  %load = load i32, i32* %n.addr, align 4
+  %cmp = icmp sle i32 %load, 1
   br i1 %cmp, label %if.then, label %if.else
 
 if.then:                                          ; preds = %factorialEntry
@@ -125,11 +127,11 @@ if.then:                                          ; preds = %factorialEntry
   br label %if.end
 
 if.else:                                          ; preds = %factorialEntry
-  %tmp_1 = load i32, i32* %n.addr, align 4
-  %tmp_2 = load i32, i32* %n.addr, align 4
-  %sub = sub i32 %tmp_2, 1
+  %load1 = load i32, i32* %n.addr, align 4
+  %load2 = load i32, i32* %n.addr, align 4
+  %sub = sub i32 %load2, 1
   %call_factorial = call i32 @factorial(i32 %sub)
-  %mul = mul i32 %tmp_1, %call_factorial
+  %mul = mul i32 %load1, %call_factorial
   ret i32 %mul
   br label %if.end
 
@@ -142,8 +144,8 @@ calculateEntry:
   %num = alloca i32, align 4
   store i32 5, i32* %num, align 4
   %fact = alloca i32, align 4
-  %tmp_ = load i32, i32* %num, align 4
-  %call_factorial = call i32 @factorial(i32 %tmp_)
+  %load = load i32, i32* %num, align 4
+  %call_factorial = call i32 @factorial(i32 %load)
   store i32 %call_factorial, i32* %fact, align 4
   %count = alloca i32, align 4
   store i32 0, i32* %count, align 4
@@ -152,14 +154,14 @@ calculateEntry:
   br label %while.cond
 
 while.cond:                                       ; preds = %while.body, %calculateEntry
-  %tmp_1 = load i32, i32* %count, align 4
-  %tmp_2 = load i32, i32* %max, align 4
-  %cmp = icmp slt i32 %tmp_1, %tmp_2
+  %load1 = load i32, i32* %count, align 4
+  %load2 = load i32, i32* %max, align 4
+  %cmp = icmp slt i32 %load1, %load2
   br i1 %cmp, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond
-  %tmp_3 = load i32, i32* %count, align 4
-  %add = add i32 %tmp_3, 1
+  %load3 = load i32, i32* %count, align 4
+  %add = add i32 %load3, 1
   store i32 %add, i32* %count, align 4
   br label %while.cond
 
