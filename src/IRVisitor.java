@@ -1,6 +1,5 @@
 import kotlin.Pair;
 import org.llvm4j.llvm4j.*;
-import org.llvm4j.llvm4j.ArrayType;
 import org.llvm4j.llvm4j.Module;
 import org.llvm4j.llvm4j.Type;
 import org.llvm4j.optional.Option;
@@ -27,8 +26,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Deque<Map<String, Value>> constantTable = new ArrayDeque<>();
 
     private Function currentFunction;
-    private boolean hasReturn = false;
-    private boolean isInBlock = false;
+    private boolean hasTerminator = false;
+    private boolean isInInnerBlock = false;
 
     public IRVisitor() {
         enterScope(); // Global scope
@@ -62,8 +61,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitFuncDef(SysYParser.FuncDefContext ctx) {
-        hasReturn = false;
-        isInBlock = true;
+        hasTerminator = false;
+        isInInnerBlock = true;
         enterScope();
 
         Type returnType = ctx.funcType().VOID() != null ?
@@ -104,15 +103,15 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
-        if (!hasReturn) {
+        if (!hasTerminator) {
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
             } else {
                 builder.buildReturn(Option.of(i32.getConstant(0, false)));
             }
         }
-        hasReturn = false;
-        isInBlock = false;
+        hasTerminator = false;
+        isInInnerBlock = false;
 
         return func;
     }
@@ -165,18 +164,18 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
-            if (!isInBlock) {
-                hasReturn = true;
+            if (!isInInnerBlock) {
+                hasTerminator = true;
             }
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
-            isInBlock = true;
+            isInInnerBlock = true;
             handleIfStmt(ctx);
-            isInBlock = false;
+            isInInnerBlock = false;
         } else if (ctx.WHILE() != null) {
-            isInBlock = true;
+            isInInnerBlock = true;
             handleWhileStmt(ctx);
-            isInBlock = false;
+            isInInnerBlock = false;
         } else if (ctx.ASSIGN() != null) {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
