@@ -223,10 +223,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "!=": predicate = IntPredicate.NotEqual; break;
                 default: throw new RuntimeException("Unknown comparison operator: " + op);
             }
-            if (lhs.getType().getRef().equals(i32.getRef())) {
+            if (lhs.getType().getRef().equals(i1.getRef())) {
                 lhs = builder.buildZeroExt(lhs, i32, Option.of("conv"));
             }
-            if (rhs.getType().getRef().equals(i32.getRef())) {
+            if (rhs.getType().getRef().equals(i1.getRef())) {
                 rhs = builder.buildZeroExt(rhs, i32, Option.of("conv"));
             }
             return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cmp"));
