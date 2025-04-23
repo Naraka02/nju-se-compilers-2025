@@ -277,7 +277,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 SysYParser.ExpContext childExp = expCtx.exp(0);
                 // Create a fake CondContext wrapping the child expression
                 SysYParser.CondContext childCond = new SysYParser.CondContext(ctx.getParent(), ctx.invokingState);
-                childCond.exp().addChild(childExp);
+                childCond.addChild(childExp);
                 BranchPatchInfo childInfo = generateBranchPatch(childCond);
                 return new BranchPatchInfo(childInfo.falseList, childInfo.trueList);
             } else {
