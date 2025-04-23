@@ -270,18 +270,14 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
         } else if (ctx.exp() != null) {
-            // Check if the exp is a logical NOT
             SysYParser.ExpContext expCtx = ctx.exp();
             if (expCtx.unaryOp() != null && expCtx.unaryOp().NOT() != null) {
-                // Handle logical NOT: generate child's patch info and swap true/false lists
                 SysYParser.ExpContext childExp = expCtx.exp(0);
-                // Create a fake CondContext wrapping the child expression
                 SysYParser.CondContext childCond = new SysYParser.CondContext(ctx.getParent(), ctx.invokingState);
                 childCond.addChild(childExp);
                 BranchPatchInfo childInfo = generateBranchPatch(childCond);
                 return new BranchPatchInfo(childInfo.falseList, childInfo.trueList);
             } else {
-                // Original handling for exp without NOT
                 Value cmp = visit(ctx);
                 if (cmp.getType().getRef().equals(i32.getRef())) {
                     cmp = builder.buildIntCompare(IntPredicate.NotEqual, cmp, zero, Option.of("tobool"));
