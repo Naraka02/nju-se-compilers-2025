@@ -269,16 +269,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             backPatch(leftInfo.falseList, rhsBlock);
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
+        } else if (ctx.NOT() != null) {
+            BranchPatchInfo innerInfo = generateBranchPatch(ctx.cond(0));
+            List<Pair<BranchInstruction, Integer>> trueList = innerInfo.falseList;
+            List<Pair<BranchInstruction, Integer>> falseList = innerInfo.trueList;
+            return new BranchPatchInfo(trueList, falseList);
         } else {
-            System.out.println(ctx.exp());
-            if (ctx.exp().exp(0).unaryOp().NOT() != null) {
-                SysYParser.CondContext innerCtx = new SysYParser.CondContext(ctx, 1);
-                innerCtx.addChild(ctx.exp());
-                BranchPatchInfo innerInfo = generateBranchPatch(innerCtx);
-                return new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
-            }
-
-            Value cmp = visit(ctx.exp());
+            Value cmp = visit(ctx);
             if (cmp.getType().getRef().equals(i32.getRef())) {
                 cmp = builder.buildIntCompare(IntPredicate.NotEqual, cmp, zero, Option.of("tobool"));
             }
