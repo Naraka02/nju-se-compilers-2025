@@ -23,19 +23,13 @@ lor.lhs.false:                                    ; preds = %mainEntry
   %tmp_1 = load i32, i32* %b, align 4
   %call_check = call i32 @check(i32 %tmp_1)
   %tobool2 = icmp ne i32 %call_check, 0
-  br i1 %tobool2, label %if.then, label %lor.lhs.false3
+  %lnot = xor i1 %tobool2, true
+  br i1 %lnot, label %if.then, label %if.else
 
-lor.lhs.false3:                                   ; preds = %lor.lhs.false
-  %tmp_4 = load i32, i32* %a, align 4
-  %tmp_5 = load i32, i32* %b, align 4
-  %div = sdiv exact i32 %tmp_4, %tmp_5
-  %cmp = icmp sgt i32 %div, 0
-  br i1 %cmp, label %if.then, label %if.else
-
-if.then:                                          ; preds = %lor.lhs.false3, %lor.lhs.false, %mainEntry
+if.then:                                          ; preds = %lor.lhs.false, %mainEntry
   ret i32 1
 
-if.else:                                          ; preds = %lor.lhs.false3
+if.else:                                          ; preds = %lor.lhs.false
   br label %if.end
 
 if.end:                                           ; preds = %if.else
