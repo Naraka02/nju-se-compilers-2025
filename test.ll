@@ -23,9 +23,7 @@ lor.lhs.false:                                    ; preds = %mainEntry
   %tmp_1 = load i32, i32* %b, align 4
   %call_check = call i32 @check(i32 %tmp_1)
   %tobool2 = icmp ne i32 %call_check, 0
-  %lnot = xor i1 %tobool2, true
-  %lnot3 = xor i1 %lnot, true
-  br i1 %lnot3, label %if.then, label %if.else
+  br i1 %tobool2, label %if.then, label %if.else
 
 if.then:                                          ; preds = %lor.lhs.false, %mainEntry
   ret i32 1

@@ -271,9 +271,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
         } else if (ctx.NOT() != null) {
             BranchPatchInfo innerInfo = generateBranchPatch(ctx.cond(0));
-            List<Pair<BranchInstruction, Integer>> trueList = innerInfo.falseList;
-            List<Pair<BranchInstruction, Integer>> falseList = innerInfo.trueList;
-            return new BranchPatchInfo(trueList, falseList);
+            return new BranchPatchInfo(innerInfo.falseList, innerInfo.trueList);
         } else {
             Value cmp = visit(ctx);
             if (cmp.getType().getRef().equals(i32.getRef())) {
