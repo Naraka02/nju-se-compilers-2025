@@ -17,8 +17,7 @@ mainEntry:
   store i32 0, i32* %b, align 4
   %tmp_ = load i32, i32* %a, align 4
   %tobool = icmp ne i32 %tmp_, 0
-  %lnot = xor i1 %tobool, true
-  br i1 %lnot, label %if.then, label %lor.lhs.false
+  br i1 %tobool, label %if.then, label %lor.lhs.false
 
 lor.lhs.false:                                    ; preds = %mainEntry
   %tmp_1 = load i32, i32* %b, align 4
