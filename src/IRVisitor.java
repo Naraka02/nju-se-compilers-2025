@@ -270,13 +270,30 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
         } else if (ctx.exp() != null) {
+            // Check if the exp is a logical NOT
             SysYParser.ExpContext expCtx = ctx.exp();
             if (expCtx.unaryOp() != null && expCtx.unaryOp().NOT() != null) {
+                // Handle logical NOT: generate child's patch info and swap true/false lists
                 SysYParser.ExpContext childExp = expCtx.exp(0);
+                // Create a fake CondContext wrapping the child expression
                 SysYParser.CondContext childCond = new SysYParser.CondContext(ctx.getParent(), ctx.invokingState);
                 childCond.exp().addChild(childExp);
                 BranchPatchInfo childInfo = generateBranchPatch(childCond);
                 return new BranchPatchInfo(childInfo.falseList, childInfo.trueList);
+            } else {
+                // Original handling for exp without NOT
+                Value cmp = visit(ctx);
+                if (cmp.getType().getRef().equals(i32.getRef())) {
+                    cmp = builder.buildIntCompare(IntPredicate.NotEqual, cmp, zero, Option.of("tobool"));
+                }
+                BasicBlock trueBlock = context.newBasicBlock("cond.true");
+                BasicBlock falseBlock = context.newBasicBlock("cond.false");
+                BranchInstruction branch = builder.buildConditionalBranch(cmp, trueBlock, falseBlock);
+                List<Pair<BranchInstruction, Integer>> trueList = new ArrayList<>();
+                trueList.add(new Pair<>(branch, 0));
+                List<Pair<BranchInstruction, Integer>> falseList = new ArrayList<>();
+                falseList.add(new Pair<>(branch, 1));
+                return new BranchPatchInfo(trueList, falseList);
             }
         } else {
             Value cmp = visit(ctx);
@@ -292,8 +309,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             falseList.add(new Pair<>(branch, 1));
             return new BranchPatchInfo(trueList, falseList);
         }
-
-        throw new RuntimeException("Unsupported condition: " + ctx.getText());
     }
 
     private void handleIfStmt(SysYParser.StmtContext ctx) {
