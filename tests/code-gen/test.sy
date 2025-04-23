@@ -3,7 +3,7 @@ int check(int x) {
 }
 
 int main() {
-    int a = 5, b = 0;
+    int a = 5, b = !a;
     if (a || !!check(b)) { // 短路避免除零错误
         return 1;
     }
