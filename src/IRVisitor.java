@@ -229,7 +229,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.exp() != null) {
             return visit(ctx.exp());
         } else {
-            System.out.println("Visiting condition: " + ctx.getText());
             Value lhs = visit(ctx.cond(0));
             Value rhs = visit(ctx.cond(1));
             String op = ctx.getChild(1).getText();
@@ -297,6 +296,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
         } else {
             // Handle comparison operators
+            System.out.println("Unsupported condition type: " + ctx.getText());
             Value cmp = visit(ctx);
             if (cmp.getType().getRef().equals(i32.getRef())) {
                 cmp = builder.buildIntCompare(IntPredicate.NotEqual, cmp, zero, Option.of("tobool"));
