@@ -1,17 +1,11 @@
-int counter = 3;
-
-int change() {
-    counter = counter - 1;
-    return counter;
+int check(int x) {
+    return x > 0;
 }
 
 int main() {
-    int a = 0;
-    int b = 1;
-    int c = 1;
-
-    if (change() && a> 0 || b && c) {
-        return counter;
+    int a = 5, b = 0;
+    if (check(a) || check(b) || (a / b > 0)) { // 短路避免除零错误
+        return 1;
     }
     return 0;
-}//返回3
+}
