@@ -1,49 +1,42 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@counter = global i32 3
-
-define i32 @change() {
-changeEntry:
-  %tmp_ = load i32, i32* @counter, align 4
-  %sub = sub i32 %tmp_, 1
-  store i32 %sub, i32* @counter, align 4
-  %tmp_1 = load i32, i32* @counter, align 4
-  ret i32 %tmp_1
+define i32 @check(i32 %x) {
+checkEntry:
+  %x.addr = alloca i32, align 4
+  store i32 %x, i32* %x.addr, align 4
+  %tmp_ = load i32, i32* %x.addr, align 4
+  ret i32 %tmp_
 }
 
 define i32 @main() {
 mainEntry:
   %a = alloca i32, align 4
-  store i32 0, i32* %a, align 4
+  store i32 5, i32* %a, align 4
   %b = alloca i32, align 4
-  store i32 1, i32* %b, align 4
-  %c = alloca i32, align 4
-  store i32 1, i32* %c, align 4
-  %call_change = call i32 @change()
-  %tobool = icmp ne i32 %call_change, 0
-  br i1 %tobool, label %land.lhs.true, label %lor.lhs.false
-
-land.lhs.true:                                    ; preds = %mainEntry
+  store i32 0, i32* %b, align 4
   %tmp_ = load i32, i32* %a, align 4
-  %cmp = icmp sgt i32 %tmp_, 0
-  br i1 %cmp, label %if.then, label %lor.lhs.false
+  %call_check = call i32 @check(i32 %tmp_)
+  %tobool = icmp ne i32 %call_check, 0
+  br i1 %tobool, label %if.then, label %lor.lhs.false
 
-lor.lhs.false:                                    ; preds = %land.lhs.true, %mainEntry
+lor.lhs.false:                                    ; preds = %mainEntry
   %tmp_1 = load i32, i32* %b, align 4
-  %tobool2 = icmp ne i32 %tmp_1, 0
-  br i1 %tobool2, label %land.lhs.true3, label %if.else
+  %call_check2 = call i32 @check(i32 %tmp_1)
+  %tobool3 = icmp ne i32 %call_check2, 0
+  br i1 %tobool3, label %if.then, label %lor.lhs.false4
 
-land.lhs.true3:                                   ; preds = %lor.lhs.false
-  %tmp_4 = load i32, i32* %c, align 4
-  %tobool5 = icmp ne i32 %tmp_4, 0
-  br i1 %tobool5, label %if.then, label %if.else
+lor.lhs.false4:                                   ; preds = %lor.lhs.false
+  %tmp_5 = load i32, i32* %a, align 4
+  %tmp_6 = load i32, i32* %b, align 4
+  %div = sdiv exact i32 %tmp_5, %tmp_6
+  %cmp = icmp sgt i32 %div, 0
+  br i1 %cmp, label %if.then, label %if.else
 
-if.then:                                          ; preds = %land.lhs.true3, %land.lhs.true
-  %tmp_6 = load i32, i32* @counter, align 4
-  ret i32 %tmp_6
+if.then:                                          ; preds = %lor.lhs.false4, %lor.lhs.false, %mainEntry
+  ret i32 1
 
-if.else:                                          ; preds = %land.lhs.true3, %lor.lhs.false
+if.else:                                          ; preds = %lor.lhs.false4
   br label %if.end
 
 if.end:                                           ; preds = %if.else
