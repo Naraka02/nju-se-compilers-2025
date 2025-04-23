@@ -20,13 +20,13 @@ mainEntry:
   store i32 1, i32* %b, align 4
   %c = alloca i32, align 4
   store i32 1, i32* %c, align 4
-  %tmp_ = load i32, i32* %a, align 4
-  %tobool = icmp ne i32 %tmp_, 0
+  %call_change = call i32 @change()
+  %tobool = icmp ne i32 %call_change, 0
   br i1 %tobool, label %land.lhs.true, label %lor.lhs.false
 
 land.lhs.true:                                    ; preds = %mainEntry
-  %call_change = call i32 @change()
-  %cmp = icmp sgt i32 %call_change, 0
+  %tmp_ = load i32, i32* %a, align 4
+  %cmp = icmp sgt i32 %tmp_, 0
   br i1 %cmp, label %if.then, label %lor.lhs.false
 
 lor.lhs.false:                                    ; preds = %land.lhs.true, %mainEntry

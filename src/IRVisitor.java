@@ -145,6 +145,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
         Value init = visit(ctx.constInitVal());
+        if (init.getType().getRef().equals(i1.getRef())) {
+            init = builder.buildZeroExt(init, i32, Option.of("zext"));
+        }
 
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
@@ -152,9 +155,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             addSymbol(name, gvar);
         } else {
             Value alloc = builder.buildAlloca(i32, Option.of(name));
-            if (init.getType().getRef().equals(i1.getRef())) {
-                init = builder.buildZeroExt(init, i32, Option.of("zext"));
-            }
             builder.buildStore(alloc, init);
             addSymbol(name, alloc);
         }
