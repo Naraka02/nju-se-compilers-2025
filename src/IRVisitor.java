@@ -226,10 +226,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitCond(SysYParser.CondContext ctx) {
-        System.out.println("Visiting condition: " + ctx.getText());
         if (ctx.exp() != null) {
             return visit(ctx.exp());
         } else {
+            System.out.println("Visiting condition: " + ctx.getText());
             Value lhs = visit(ctx.cond(0));
             Value rhs = visit(ctx.cond(1));
             String op = ctx.getChild(1).getText();
