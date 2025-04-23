@@ -270,7 +270,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             BranchPatchInfo rightInfo = generateBranchPatch(ctx.cond(1));
             return new BranchPatchInfo(merge(leftInfo.trueList, rightInfo.trueList), rightInfo.falseList);
         } else {
-            if (ctx.exp().unaryOp().NOT() != null) {
+            if (ctx.exp().exp(0).unaryOp().NOT() != null) {
                 SysYParser.CondContext innerCtx = new SysYParser.CondContext(ctx, 1);
                 innerCtx.addChild(ctx.exp());
                 BranchPatchInfo innerInfo = generateBranchPatch(innerCtx);
