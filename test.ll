@@ -18,7 +18,8 @@ mainEntry:
   %tmp_ = load i32, i32* %a, align 4
   %call_check = call i32 @check(i32 %tmp_)
   %tobool = icmp ne i32 %call_check, 0
-  br i1 %tobool, label %if.then, label %lor.lhs.false
+  %lnot = xor i1 %tobool, true
+  br i1 %lnot, label %if.then, label %lor.lhs.false
 
 lor.lhs.false:                                    ; preds = %mainEntry
   %tmp_1 = load i32, i32* %b, align 4

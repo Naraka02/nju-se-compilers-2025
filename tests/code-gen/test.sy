@@ -4,7 +4,7 @@ int check(int x) {
 
 int main() {
     int a = 5, b = 0;
-    if (!check(a) || check(b) || (a / b > 0)) { // 短路避免除零错误
+    if (!a || check(b) || (a / b > 0)) { // 短路避免除零错误
         return 1;
     }
     return 0;
