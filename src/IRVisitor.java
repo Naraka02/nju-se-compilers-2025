@@ -173,7 +173,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
             blockTerminatorMap.put(currentBlockStack.peek(), true);
             if (currentReturnType.isIntegerType()) {
-                builder.buildReturn(Option.of(retVal));
+                builder.buildReturn(Option.of(i32.getConstant(0, false)));
             } else {
                 builder.buildReturn(Option.empty());
             }

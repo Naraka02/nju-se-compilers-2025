@@ -11,7 +11,7 @@ checkEntry:
 
 define void @change() {
 changeEntry:
-  ret i32 0
+  ret void
 }
 
 define i32 @main() {
