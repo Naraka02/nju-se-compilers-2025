@@ -120,7 +120,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
                 if (init.getType().getRef().equals(i1.getRef())) {
-                    //init = builder.buildZeroExt(init, i32, Option.of("zext"));
+                    init = builder.buildZeroExt(init, i32, Option.of("zext"));
                 }
                 gvar.setInitializer((Constant) init);
             } else {
@@ -132,7 +132,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (ctx.initVal() != null) {
                 Value init = visit(ctx.initVal());
                 if (init.getType().getRef().equals(i1.getRef())) {
-                   // init = builder.buildZeroExt(init, i32, Option.of("zext"));
+                    init = builder.buildZeroExt(init, i32, Option.of("zext"));
                 }
                 builder.buildStore(alloc, init);
             }
@@ -146,7 +146,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         String name = ctx.IDENT().getText();
         Value init = visit(ctx.constInitVal());
         if (init.getType().getRef().equals(i1.getRef())) {
-           // init = builder.buildZeroExt(init, i32, Option.of("zext"));
+            init = builder.buildZeroExt(init, i32, Option.of("zext"));
         }
 
         if (currentFunction == null) {
@@ -166,10 +166,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
-              //  retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
+                retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             blockTerminatorMap.put(currentBlockStack.peek(), true);
-            builder.buildReturn(Option.of(retVal));
+            builder.buildReturn(Option.of(i32.getConstant(0, false)));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
         } else if (ctx.WHILE() != null) {
@@ -178,7 +178,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             Value lhs = visit(ctx.lVal());
             Value rhs = visit(ctx.exp());
             if (rhs.getType().getRef().equals(i1.getRef())) {
-                //rhs = builder.buildZeroExt(rhs, i32, Option.of("zext"));
+                rhs = builder.buildZeroExt(rhs, i32, Option.of("zext"));
             }
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
