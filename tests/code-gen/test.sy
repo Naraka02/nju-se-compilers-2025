@@ -1,9 +1,10 @@
-int foo(int x) {
-    return bar(x); // Short-circuit bar(x) if x == 0
-}
 
 int bar(int x) {
     return x; // Crash if x == 0
+}
+
+int foo(int x) {
+    return bar(x); // Short-circuit bar(x) if x == 0
 }
 
 int main() {
