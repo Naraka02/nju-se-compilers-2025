@@ -4,5 +4,6 @@ int bar(int x) {
 }
 
 int main() {
+    !!bar(0);
     return bar(0); // Should return 0 (bar() skipped)
 }
