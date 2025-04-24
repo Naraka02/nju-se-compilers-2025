@@ -403,9 +403,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
             FunctionType functionType = functionTypes.get(funcName);
-
+            if (functionType.getReturnType().isVoidType()) {
+                return builder.buildCall(function, args.toArray(new Value[0]), Option.empty());
+            } else {
                 return builder.buildCall(function, args.toArray(new Value[0]), Option.of("call_" + funcName));
-
+            }
         } else if (ctx.L_PAREN() != null) {
             return visit(ctx.exp(0));
         } else if (ctx.exp(1) != null) {
