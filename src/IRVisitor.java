@@ -104,7 +104,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             if (returnType.isVoidType()) {
                 builder.buildReturn(Option.empty());
             } else {
-                builder.buildReturn(Option.of(i32.getConstant(1, false)));
+                builder.buildReturn(Option.of(i32.getConstant(0, false)));
             }
         }
 
