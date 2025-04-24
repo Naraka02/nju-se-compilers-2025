@@ -100,13 +100,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         leaveScope();
         currentFunction = null;
 
-//        if (!blockTerminatorMap.get(entry)) {
-//            if (returnType.isVoidType()) {
-//                builder.buildReturn(Option.empty());
-//            } else {
-//                builder.buildReturn(Option.of(i32.getConstant(0, false)));
-//            }
-//        }
+        if (!blockTerminatorMap.get(entry)) {
+            if (returnType.isVoidType()) {
+                builder.buildReturn(Option.empty());
+            } else {
+                builder.buildReturn(Option.of(i32.getConstant(1, false)));
+            }
+        }
 
         return func;
     }
