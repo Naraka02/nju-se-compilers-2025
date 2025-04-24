@@ -6,7 +6,8 @@ barEntry:
   %x.addr = alloca i32, align 4
   store i32 %x, i32* %x.addr, align 4
   %tmp_ = load i32, i32* %x.addr, align 4
-  ret i32 %tmp_
+  %mul = mul nsw i32 %tmp_, 2
+  ret i32 %mul
 }
 
 define i32 @foo(i32 %x) {

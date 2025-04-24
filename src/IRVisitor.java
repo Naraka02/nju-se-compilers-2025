@@ -418,8 +418,8 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.NoSigned, Option.of("mul"));
                 case "/": return builder.buildSignedDiv(lhs, rhs, false, Option.of("div"));
                 case "%": return builder.buildSignedRem(lhs, rhs, Option.of("rem"));
-                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.Unspecified, Option.of("add"));
-                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.Unspecified,Option.of("sub"));
+                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.NoSigned, Option.of("add"));
+                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.NoSigned, Option.of("sub"));
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
