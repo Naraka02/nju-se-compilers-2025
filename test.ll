@@ -3,12 +3,12 @@ source_filename = "module"
 
 @counter = global i32 0
 
-define void @increment() {
+define i32 @increment() {
 incrementEntry:
   %tmp_ = load i32, i32* @counter, align 4
   %add = add i32 %tmp_, 1
   store i32 %add, i32* @counter, align 4
-  ret void
+  ret i32 0
 }
 
 define i32 @main() {
@@ -20,8 +20,8 @@ mainEntry:
   br i1 %cmp, label %land.lhs.true, label %if.else
 
 land.lhs.true:                                    ; preds = %mainEntry
-  call void @increment()
-  %cmp1 = icmp ne void <badref>, i32 0
+  %call_increment = call i32 @increment()
+  %cmp1 = icmp ne i32 %call_increment, 0
   br i1 %cmp1, label %if.then, label %if.else
 
 if.then:                                          ; preds = %land.lhs.true
