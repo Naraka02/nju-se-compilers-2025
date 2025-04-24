@@ -1,12 +1,8 @@
 
 int bar(int x) {
-    return x * 2; // Crash if x == 0
-}
-
-int foo(int x) {
-    return bar(x); // Short-circuit bar(x) if x == 0
+    return !!x; // Crash if x == 0
 }
 
 int main() {
-    return foo(0); // Should return 0 (bar() skipped)
+    return bar(0); // Should return 0 (bar() skipped)
 }
