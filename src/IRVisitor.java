@@ -26,7 +26,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Map<BasicBlock, Boolean> blockTerminatorMap = new HashMap<>();
 
     private Function currentFunction;
-    private Type currentReturnType;
     private final Deque<BasicBlock> currentBlockStack = new ArrayDeque<>();
 
     public IRVisitor() {
@@ -79,7 +78,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         functionTypes.put(ctx.IDENT().getText(), funcType);
 
         currentFunction = func;
-        currentReturnType = returnType;
 
         BasicBlock entry = context.newBasicBlock(func.getName() + "Entry");
         currentBlockStack.push(entry);
@@ -101,7 +99,6 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
-        currentReturnType = null;
 
         if (!blockTerminatorMap.get(entry)) {
             if (returnType.isVoidType()) {
@@ -172,11 +169,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             blockTerminatorMap.put(currentBlockStack.peek(), true);
-            if (currentReturnType.isIntegerType()) {
-                builder.buildReturn(Option.of(retVal));
-            } else {
-                builder.buildReturn(Option.empty());
-            }
+            builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
         } else if (ctx.WHILE() != null) {
@@ -410,12 +403,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 }
             }
             FunctionType functionType = functionTypes.get(funcName);
-            if (functionType.getReturnType().isVoidType()) {
-                builder.buildCall(function, args.toArray(new Value[0]), Option.empty());
-                return null;
-            } else {
+
                 return builder.buildCall(function, args.toArray(new Value[0]), Option.of("call_" + funcName));
-            }
+
         } else if (ctx.L_PAREN() != null) {
             return visit(ctx.exp(0));
         } else if (ctx.exp(1) != null) {
