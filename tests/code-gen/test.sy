@@ -4,11 +4,12 @@ int check(int x) {
 void change() {
     return;
 }
+int a = 3;
 
 int main() {
     int a = 5, b = !a;
     if (a || !!check(b)) { // 短路避免除零错误
-        return 1;
+        return a;
     }
     return 0;
 }
