@@ -6,7 +6,7 @@ checkEntry:
   %x.addr = alloca i32, align 4
   store i32 %x, i32* %x.addr, align 4
   %tmp_ = load i32, i32* %x.addr, align 4
-  ret i32 %tmp_
+  ret i32 0
 }
 
 define i32 @main() {
@@ -30,7 +30,7 @@ lor.lhs.false:                                    ; preds = %mainEntry
   br i1 %tobool4, label %if.then, label %if.else
 
 if.then:                                          ; preds = %lor.lhs.false, %mainEntry
-  ret i32 1
+  ret i32 0
 
 if.else:                                          ; preds = %lor.lhs.false
   br label %if.end

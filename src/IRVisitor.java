@@ -100,13 +100,13 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         leaveScope();
         currentFunction = null;
 
-        if (!blockTerminatorMap.get(entry)) {
-            if (returnType.isVoidType()) {
-                builder.buildReturn(Option.empty());
-            } else {
-                builder.buildReturn(Option.of(i32.getConstant(0, false)));
-            }
-        }
+//        if (!blockTerminatorMap.get(entry)) {
+//            if (returnType.isVoidType()) {
+//                builder.buildReturn(Option.empty());
+//            } else {
+//                builder.buildReturn(Option.of(i32.getConstant(0, false)));
+//            }
+//        }
 
         return func;
     }
@@ -169,7 +169,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             blockTerminatorMap.put(currentBlockStack.peek(), true);
-            builder.buildReturn(Option.of(i32.getConstant(0, false)));
+            builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
         } else if (ctx.WHILE() != null) {
