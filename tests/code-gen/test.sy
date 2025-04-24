@@ -1,6 +1,6 @@
 
 int bar(int x) {
-    return x; // Crash if x == 0
+    return x * 2; // Crash if x == 0
 }
 
 int foo(int x) {
