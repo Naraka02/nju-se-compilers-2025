@@ -14,7 +14,7 @@ while.cond:                                       ; preds = %while.body, %mainEn
 
 land.lhs.true:                                    ; preds = %while.cond
   %tmp_1 = load i32, i32* %i, align 4
-  %div = sdiv i32 %tmp_1, 0
+  %div = sdiv i32 %tmp_1, 1
   %cmp2 = icmp slt i32 %div, 5
   br i1 %cmp2, label %while.body, label %while.end
 

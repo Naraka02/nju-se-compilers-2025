@@ -1,7 +1,14 @@
+int side_effect = 0;
+
+int risky() {
+    side_effect = 1; // Should never execute if short-circuited
+    return 1 / 0;    // Crash if evaluated
+}
+
 int main() {
-    int i = 0;
-    while (i < 10 && i / 1 < 5) { // Short-circuit when `i >= 10`
-        i = i + 1;
+    int a = 0, b = 1;
+    if (a != 0 && risky() || b != 0 && a == 0) {
+        return side_effect; // Should return 0 (risky() skipped)
     }
-    return i; // Returns 10 (loop never executes due to short-circuit)
+    return -1;
 }
