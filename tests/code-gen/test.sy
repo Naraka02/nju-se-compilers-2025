@@ -8,7 +8,7 @@ int a = 5;
 
 int main() {
     int b = !a;
-    if (a || !!check(b)) { // 短路避免除零错误
+    if (!a || !!check(b)) { // 短路避免除零错误
         return a;
     }
     return 0;

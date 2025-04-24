@@ -18,15 +18,13 @@ changeEntry:
 
 define i32 @main() {
 mainEntry:
-  %a = alloca i32, align 4
-  store i32 3, i32* %a, align 4
   %b = alloca i32, align 4
-  %tmp_ = load i32, i32* %a, align 4
+  %tmp_ = load i32, i32* @a, align 4
   %tobool = icmp ne i32 %tmp_, 0
   %lnot = xor i1 %tobool, true
   %zext = zext i1 %lnot to i32
   store i32 %zext, i32* %b, align 4
-  %tmp_1 = load i32, i32* %a, align 4
+  %tmp_1 = load i32, i32* @a, align 4
   %tobool2 = icmp ne i32 %tmp_1, 0
   br i1 %tobool2, label %if.then, label %lor.lhs.false
 
@@ -37,7 +35,7 @@ lor.lhs.false:                                    ; preds = %mainEntry
   br i1 %tobool4, label %if.then, label %if.else
 
 if.then:                                          ; preds = %lor.lhs.false, %mainEntry
-  %tmp_5 = load i32, i32* %a, align 4
+  %tmp_5 = load i32, i32* @a, align 4
   ret i32 %tmp_5
 
 if.else:                                          ; preds = %lor.lhs.false
