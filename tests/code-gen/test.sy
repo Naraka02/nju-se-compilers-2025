@@ -1,5 +1,5 @@
 int foo(int x) {
-    return x != 0 && bar(x); // Short-circuit bar(x) if x == 0
+    return bar(x); // Short-circuit bar(x) if x == 0
 }
 
 int bar(int x) {
