@@ -20,7 +20,7 @@ land.lhs.true:                                    ; preds = %mainEntry
 
 lor.lhs.false:                                    ; preds = %land.lhs.true, %mainEntry
   %tmp_3 = load i32, i32* %c, align 4
-  %div = sdiv exact i32 %tmp_3, 0
+  %div = sdiv i32 %tmp_3, 0
   %cmp4 = icmp eq i32 %div, 1
   br i1 %cmp4, label %if.then, label %if.else
 
