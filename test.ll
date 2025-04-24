@@ -1,30 +1,25 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@flag = global i32 0
+define i32 @bar(i32 %x) {
+barEntry:
+  %x.addr = alloca i32, align 4
+  store i32 %x, i32* %x.addr, align 4
+  %tmp_ = load i32, i32* %x.addr, align 4
+  ret i32 %tmp_
+}
 
-define i32 @set_flag() {
-set_flagEntry:
-  store i32 1, i32* @flag, align 4
-  ret i32 0
+define i32 @foo(i32 %x) {
+fooEntry:
+  %x.addr = alloca i32, align 4
+  store i32 %x, i32* %x.addr, align 4
+  %tmp_ = load i32, i32* %x.addr, align 4
+  %call_bar = call i32 @bar(i32 %tmp_)
+  ret i32 %call_bar
 }
 
 define i32 @main() {
 mainEntry:
-  br i1 true, label %if.then, label %lor.lhs.false
-
-lor.lhs.false:                                    ; preds = %mainEntry
-  %call_set_flag = call i32 @set_flag()
-  %tobool = icmp ne i32 %call_set_flag, 0
-  br i1 %tobool, label %if.then, label %if.else
-
-if.then:                                          ; preds = %lor.lhs.false, %mainEntry
-  %tmp_ = load i32, i32* @flag, align 4
-  ret i32 %tmp_
-
-if.else:                                          ; preds = %lor.lhs.false
-  br label %if.end
-
-if.end:                                           ; preds = %if.else
-  ret i32 -1
+  %call_foo = call i32 @foo(i32 0)
+  ret i32 %call_foo
 }
