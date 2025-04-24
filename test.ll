@@ -16,5 +16,9 @@ barEntry:
 define i32 @main() {
 mainEntry:
   %call_bar = call i32 @bar(i32 0)
-  ret i32 %call_bar
+  %tobool = icmp ne i32 %call_bar, 0
+  %lnot = xor i1 %tobool, true
+  %lnot1 = xor i1 %lnot, true
+  %call_bar2 = call i32 @bar(i32 0)
+  ret i32 %call_bar2
 }
