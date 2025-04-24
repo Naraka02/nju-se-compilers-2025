@@ -6,7 +6,7 @@ source_filename = "module"
 define i32 @risky() {
 riskyEntry:
   store i32 1, i32* @side_effect, align 4
-  ret i32 poison
+  ret i32 1
 }
 
 define i32 @main() {
