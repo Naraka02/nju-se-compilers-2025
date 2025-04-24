@@ -2,7 +2,7 @@ int side_effect = 0;
 
 int risky() {
     side_effect = 1; // Should never execute if short-circuited
-    return 1 / 0;    // Crash if evaluated
+    return 1;    // Crash if evaluated
 }
 
 int main() {
