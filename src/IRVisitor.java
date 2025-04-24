@@ -382,7 +382,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 case "-": return builder.buildIntSub(
                         i32.getConstant(0, false),
                         operand,
-                        WrapSemantics.Unspecified,
+                        WrapSemantics.NoSigned,
                         Option.of("neg"));
                 case "!":
                     if (operand.getType().getRef().equals(i32.getRef())) {
