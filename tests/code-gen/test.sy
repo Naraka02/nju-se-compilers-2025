@@ -7,7 +7,7 @@ void change() {
 int a = 5;
 
 int main() {
-    int a = 3, b = !a;
+    int b = !a;
     if (a || !!check(b)) { // 短路避免除零错误
         return a;
     }

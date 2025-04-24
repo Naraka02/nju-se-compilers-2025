@@ -1,7 +1,7 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@a = global i32 3
+@a = global i32 5
 
 define i32 @check(i32 %x) {
 checkEntry:
@@ -19,7 +19,7 @@ changeEntry:
 define i32 @main() {
 mainEntry:
   %a = alloca i32, align 4
-  store i32 5, i32* %a, align 4
+  store i32 3, i32* %a, align 4
   %b = alloca i32, align 4
   %tmp_ = load i32, i32* %a, align 4
   %tobool = icmp ne i32 %tmp_, 0
