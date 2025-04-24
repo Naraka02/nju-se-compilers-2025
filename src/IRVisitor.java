@@ -394,6 +394,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
             }
         } else if (ctx.IDENT() != null && ctx.L_PAREN() != null) {
             String funcName = ctx.IDENT().getText();
+            System.out.println("Function call: " + funcName);
             Function function = module.getFunction(funcName).unwrap();
 
             List<Value> args = new ArrayList<>();
