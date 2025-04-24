@@ -3,33 +3,28 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  %a = alloca i32, align 4
-  store i32 1, i32* %a, align 4
-  %b = alloca i32, align 4
-  store i32 0, i32* %b, align 4
-  %c = alloca i32, align 4
-  store i32 1, i32* %c, align 4
-  %tmp_ = load i32, i32* %a, align 4
-  %cmp = icmp eq i32 %tmp_, 1
-  br i1 %cmp, label %land.lhs.true, label %lor.lhs.false
+  %i = alloca i32, align 4
+  store i32 0, i32* %i, align 4
+  br label %while.cond
 
-land.lhs.true:                                    ; preds = %mainEntry
-  %tmp_1 = load i32, i32* %b, align 4
-  %cmp2 = icmp eq i32 %tmp_1, 1
-  br i1 %cmp2, label %if.then, label %lor.lhs.false
+while.cond:                                       ; preds = %while.body, %mainEntry
+  %tmp_ = load i32, i32* %i, align 4
+  %cmp = icmp slt i32 %tmp_, 10
+  br i1 %cmp, label %land.lhs.true, label %while.end
 
-lor.lhs.false:                                    ; preds = %land.lhs.true, %mainEntry
-  %tmp_3 = load i32, i32* %c, align 4
-  %div = sdiv i32 %tmp_3, 2
-  %cmp4 = icmp eq i32 %div, 1
-  br i1 %cmp4, label %if.then, label %if.else
+land.lhs.true:                                    ; preds = %while.cond
+  %tmp_1 = load i32, i32* %i, align 4
+  %div = sdiv i32 %tmp_1, 0
+  %cmp2 = icmp slt i32 %div, 5
+  br i1 %cmp2, label %while.body, label %while.end
 
-if.then:                                          ; preds = %lor.lhs.false, %land.lhs.true
-  ret i32 1
+while.body:                                       ; preds = %land.lhs.true
+  %tmp_3 = load i32, i32* %i, align 4
+  %add = add i32 %tmp_3, 1
+  store i32 %add, i32* %i, align 4
+  br label %while.cond
 
-if.else:                                          ; preds = %lor.lhs.false
-  br label %if.end
-
-if.end:                                           ; preds = %if.else
-  ret i32 0
+while.end:                                        ; preds = %land.lhs.true, %while.cond
+  %tmp_4 = load i32, i32* %i, align 4
+  ret i32 %tmp_4
 }
