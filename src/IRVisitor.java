@@ -45,12 +45,10 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     }
 
     private Value findSymbol(String name) {
-        for (Map<String, Value> scope : symbolTable) {
-            if (scope.containsKey(name)) {
-                return scope.get(name);
-            }
+        if (symbolTable.peek().containsKey(name)) {
+            return symbolTable.peek().get(name);
         }
-        throw new RuntimeException("Undefined symbol: " + name);
+        return module.getGlobalVariable(name).unwrap();
     }
 
     @Override
