@@ -2,7 +2,7 @@ int check(int x) {
     return x > 0;
 }
 void change() {
-    return 0;
+    return;
 }
 
 int main() {

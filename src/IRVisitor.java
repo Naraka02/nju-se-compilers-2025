@@ -26,6 +26,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private final Map<BasicBlock, Boolean> blockTerminatorMap = new HashMap<>();
 
     private Function currentFunction;
+    private Type currentReturnType;
     private final Deque<BasicBlock> currentBlockStack = new ArrayDeque<>();
 
     public IRVisitor() {
@@ -78,6 +79,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
         functionTypes.put(ctx.IDENT().getText(), funcType);
 
         currentFunction = func;
+        currentReturnType = returnType;
 
         BasicBlock entry = context.newBasicBlock(func.getName() + "Entry");
         currentBlockStack.push(entry);
@@ -99,6 +101,7 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
+        currentReturnType = null;
 
         if (!blockTerminatorMap.get(entry)) {
             if (returnType.isVoidType()) {
@@ -169,6 +172,9 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             blockTerminatorMap.put(currentBlockStack.peek(), true);
+            if (currentReturnType.isVoidType()) {
+                retVal = null;
+            }
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
