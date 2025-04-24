@@ -1,35 +1,36 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
+@counter = global i32 0
+
+define void @increment() {
+incrementEntry:
+  %tmp_ = load i32, i32* @counter, align 4
+  %add = add i32 %tmp_, 1
+  store i32 %add, i32* @counter, align 4
+  ret void
+}
+
 define i32 @main() {
 mainEntry:
-  %flag = alloca i32, align 4
-  store i32 0, i32* %flag, align 4
-  %x = alloca i32, align 4
-  store i32 0, i32* %x, align 4
-  %y = alloca i32, align 4
-  store i32 1, i32* %y, align 4
-  %z = alloca i32, align 4
-  store i32 0, i32* %z, align 4
-  %tmp_ = load i32, i32* %x, align 4
+  %a = alloca i32, align 4
+  store i32 0, i32* %a, align 4
+  %tmp_ = load i32, i32* %a, align 4
   %cmp = icmp ne i32 %tmp_, 0
-  br i1 %cmp, label %if.then, label %lor.lhs.false
+  br i1 %cmp, label %land.lhs.true, label %if.else
 
-lor.lhs.false:                                    ; preds = %mainEntry
-  %tmp_1 = load i32, i32* %y, align 4
-  %cmp2 = icmp ne i32 %tmp_1, 1
-  br i1 %cmp2, label %if.then, label %if.else
+land.lhs.true:                                    ; preds = %mainEntry
+  call void @increment()
+  %cmp1 = icmp ne void <badref>, i32 0
+  br i1 %cmp1, label %if.then, label %if.else
 
-if.then:                                          ; preds = %lor.lhs.false, %mainEntry
-  %tmp_3 = load i32, i32* %z, align 4
-  br label %if.end
-
-if.else:                                          ; preds = %lor.lhs.false
-  br label %if.end
-
-if.end:                                           ; preds = %if.else, %if.then
-  %tmp_4 = load i32, i32* %flag, align 4
-  %div = sdiv exact i32 %tmp_4, 0
+if.then:                                          ; preds = %land.lhs.true
   ret i32 1
-  ret i32 0
+
+if.else:                                          ; preds = %land.lhs.true, %mainEntry
+  br label %if.end
+
+if.end:                                           ; preds = %if.else
+  %tmp_2 = load i32, i32* @counter, align 4
+  ret i32 %tmp_2
 }
