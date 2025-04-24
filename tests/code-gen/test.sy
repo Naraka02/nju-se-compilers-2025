@@ -1,15 +1,8 @@
-int check(int x) {
-    return x > 0;
-}
-void change() {
-    return;
-}
-int a = 5;
-
 int main() {
-    int b = !a;
-    if (!a || !!check(b)) { // 短路避免除零错误
-        return a;
+    int a = 0;
+    int b = 1;
+    if (a != 0 && b / 0 == 1) { // Should short-circuit (no division by zero)
+        return 1;
     }
     return 0;
 }
