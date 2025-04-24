@@ -172,10 +172,11 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
             blockTerminatorMap.put(currentBlockStack.peek(), true);
-            if (currentReturnType.isVoidType()) {
-                retVal = null;
+            if (currentReturnType.isIntegerType()) {
+                builder.buildReturn(Option.of(i32.getConstant(0, false)));
+            } else {
+                builder.buildReturn(Option.empty());
             }
-            builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
         } else if (ctx.WHILE() != null) {
