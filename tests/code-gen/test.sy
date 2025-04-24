@@ -1,9 +1,13 @@
+int counter = 0;
+
+void increment() {
+    counter = counter + 1;
+}
+
 int main() {
-    int flag = 0;
-    int x = 0, y = 1, z = 0;
-    if ((x != 0 || y != 1) && (z != 0 || flag / 0 == 1)) {
-        // Evaluates to (false || true) && (...), skips `flag / 0`
+    int a = 0;
+    if (a != 0 && increment() != 0) { // Should skip `increment()`
         return 1;
     }
-    return 0;
+    return counter; // Returns 0 (increment() not called)
 }
