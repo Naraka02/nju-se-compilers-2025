@@ -49,7 +49,7 @@ public class AsmGenerator {
     }
 
     public void visitBB(LLVMBasicBlockRef bb) {
-        buffer.append(String.format("%s:\n", LLVMGetBasicBlockName(bb)));
+        buffer.append(String.format("%s:\n", LLVMGetBasicBlockName(bb).getString()));
         for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
             int opcode = LLVMGetInstructionOpcode(inst);
             int operandNum = LLVMGetNumOperands(inst);
