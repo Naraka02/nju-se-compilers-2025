@@ -53,8 +53,16 @@ public class AsmGenerator {
         for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
             int opcode = LLVMGetInstructionOpcode(inst);
             int operandNum = LLVMGetNumOperands(inst);
-            System.out.println("opcode: " + opcode);
-            System.out.println("operandNum: " + operandNum);
+            LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+            LLVMValueRef op2 = operandNum > 1 ? LLVMGetOperand(inst, 1) : null;
+
+            switch (opcode) {
+                case LLVMRet:
+                    buffer.append(String.format("\tli a0, %s\n", op1.toString()));
+                    break;
+                default:
+                    buffer.append(String.format("\t; Unknown opcode %d\n", opcode));
+            }
         }
     }
 }
