@@ -1,7 +1,6 @@
 import org.bytedeco.llvm.LLVM.*;
 import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.Module;
-import org.bytedeco.llvm.LLVM.*;
 import static org.bytedeco.llvm.global.LLVM.*;
 
 import java.io.File;
@@ -39,8 +38,9 @@ public class AsmGenerator {
     }
 
     public void visitFunc(LLVMValueRef func) {
-        buffer.append(String.format("\t.globl %s\n", LLVMGetValueName(func)));
-        buffer.append(String.format("%s:\n", LLVMGetValueName(func)));
+        String funcName = String.valueOf(LLVMGetValueName(func));
+        buffer.append(String.format("\t.globl %s\n", funcName));
+        buffer.append(String.format("%s:\n", funcName));
 
         buffer.append("\taddi sp, sp, 0\n");
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
