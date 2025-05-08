@@ -15,7 +15,9 @@ public class RegisterAllocator {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
-
+                if (opcode == LLVMAlloca || opcode == LLVMLoad || opcode == LLVMAdd) {
+                    variableNum++;
+                }
             }
         }
         stackSize = variableNum * 4;

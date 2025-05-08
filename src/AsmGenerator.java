@@ -8,6 +8,7 @@ import java.io.FileWriter;
 
 public class AsmGenerator {
     private final StringBuffer buffer = new StringBuffer();
+    private RegisterAllocator registerAllocator = new RegisterAllocator();
 
     public void generateAsm(File outputFile) {
         try {
@@ -42,7 +43,9 @@ public class AsmGenerator {
         buffer.append(String.format("\t.globl %s\n", funcName));
         buffer.append(String.format("%s:\n", funcName));
 
-        buffer.append("\taddi sp, sp, 0\n");
+        int stackSize = registerAllocator.getStackSize(func);
+        buffer.append(String.format("\taddi sp, sp, -%d\n", stackSize));
+
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             visitBB(bb);
         }
