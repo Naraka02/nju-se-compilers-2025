@@ -46,6 +46,9 @@ public class AsmGenerator {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             visitBB(bb);
         }
+
+        buffer.append("\taddi sp, sp, 0\n");
+        buffer.append("\tecall\n");
     }
 
     public void visitBB(LLVMBasicBlockRef bb) {
