@@ -48,6 +48,7 @@ public class AsmGenerator {
         }
 
         buffer.append("\taddi sp, sp, 0\n");
+        buffer.append("\tli a7, 93\n");
         buffer.append("\tecall\n");
     }
 
