@@ -38,7 +38,7 @@ public class AsmGenerator {
     }
 
     public void visitFunc(LLVMValueRef func) {
-        String funcName = String.valueOf(LLVMGetValueName(func));
+        String funcName = LLVMGetValueName(func).getString();
         buffer.append(String.format("\t.globl %s\n", funcName));
         buffer.append(String.format("%s:\n", funcName));
 
