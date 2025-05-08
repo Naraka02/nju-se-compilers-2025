@@ -21,14 +21,14 @@ compile: antlr
 	$(JAVAC) -classpath $(CLASSPATH) $(JAVAFILE) -d classes
 
 run: compile
-	java -classpath ./classes:$(CLASSPATH) Main $(FILEPATH) $(IRPATH)
+	java -classpath ./classes:$(CLASSPATH) Main $(FILEPATH) $(ASMPATH)
 
 
 antlr: $(LFILE) $(PFILE)
 	$(ANTLR) $(PFILE) $(LFILE)
 
 # test configuration
-COMPILE_COMMAND := java -classpath ./classes:$(CLASSPATH) Main $(FILEPATH) $(IRPATH)
+COMPILE_COMMAND := java -classpath ./classes:$(CLASSPATH) Main $(FILEPATH) $(ASMPATH)
 
 TEST_DIR := tests/code-gen
 EXPECT_DIR := $(TEST_DIR)/expect

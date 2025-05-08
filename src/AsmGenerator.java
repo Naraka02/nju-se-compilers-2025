@@ -1,0 +1,60 @@
+import org.bytedeco.llvm.LLVM.*;
+import org.llvm4j.llvm4j.*;
+import org.llvm4j.llvm4j.Module;
+import org.bytedeco.llvm.LLVM.*;
+import static org.bytedeco.llvm.global.LLVM.*;
+
+import java.io.File;
+import java.io.FileWriter;
+
+public class AsmGenerator {
+    private final StringBuffer buffer = new StringBuffer();
+
+    public void generateAsm(File outputFile) {
+        try {
+            FileWriter writer = new FileWriter(outputFile);
+            writer.write(buffer.toString());
+            writer.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void op2(String op, String dest, String lhs, String rhs) {
+        buffer.append(String.format("  %s %s, %s, %s\n", op, dest, lhs, rhs));
+    }
+
+    public void visitModule(Module module) {
+        for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
+            buffer.append("\t.data\n");
+            buffer.append(String.format("%s:\n", LLVMGetValueName(value)));
+            buffer.append(String.format("\t.word %d\n", LLVMConstIntGetZExtValue(value)));
+            buffer.append("\n");
+        }
+
+        buffer.append("\t.text\n");
+        for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
+            visitFunc(func);
+        }
+    }
+
+    public void visitFunc(LLVMValueRef func) {
+        buffer.append(String.format("\t.globl %s\n", LLVMGetValueName(func)));
+        buffer.append(String.format("%s:\n", LLVMGetValueName(func)));
+
+        buffer.append("\taddi sp, sp, 0\n");
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            visitBB(bb);
+        }
+    }
+
+    public void visitBB(LLVMBasicBlockRef bb) {
+        buffer.append(String.format("%s:\n", LLVMGetBasicBlockName(bb)));
+        for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+            int opcode = LLVMGetInstructionOpcode(inst);
+            int operandNum = LLVMGetNumOperands(inst);
+            System.out.println("opcode: " + opcode);
+            System.out.println("operandNum: " + operandNum);
+        }
+    }
+}

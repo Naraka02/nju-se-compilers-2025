@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class IRVisitor extends SysYParserBaseVisitor<Value> {
+public class IRGenerator extends SysYParserBaseVisitor<Value> {
     private final Context context = new Context();
     private final IRBuilder builder = context.newIRBuilder();
     private final Module module = context.newModule("module");
@@ -28,8 +28,12 @@ public class IRVisitor extends SysYParserBaseVisitor<Value> {
     private Function currentFunction;
     private final Deque<BasicBlock> currentBlockStack = new ArrayDeque<>();
 
-    public IRVisitor() {
+    public IRGenerator() {
         enterScope();
+    }
+
+    public Module getModule() {
+        return module;
     }
 
     private void enterScope() {

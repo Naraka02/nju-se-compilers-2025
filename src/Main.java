@@ -5,13 +5,6 @@ import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.tree.ParseTree;
 
 public class Main {
-    private final static String[] tokenNames = {
-            "CONST", "INT", "VOID", "IF", "ELSE", "WHILE", "BREAK", "CONTINUE", "RETURN",
-            "PLUS", "MINUS", "MUL", "DIV", "MOD", "ASSIGN", "EQ", "NEQ", "LT",
-            "GT", "LE", "GE", "NOT", "AND", "OR", "L_PAREN", "R_PAREN", "L_BRACE",
-            "R_BRACE", "L_BRACKT", "R_BRACKT", "COMMA", "SEMICOLON", "IDENT",
-            "INTEGER_CONST", "WS", "LINE_COMMENT", "MULTILINE_COMMENT"
-    };
 
     public static class LexerErrorListener extends BaseErrorListener {
         private final int[] lines = new int[1005];
@@ -59,10 +52,9 @@ public class Main {
             return;
         }
         String source = args[0];
-        String IRFile = args[1];
+        String ASMFile = args[1];
 
-        CharStream input = CharStreams.fromFileName(source);
-        SysYLexer sysYLexer = new SysYLexer(input);
+        SysYLexer sysYLexer = new SysYLexer(CharStreams.fromFileName(source));
         LexerErrorListener lexerErrorListener = new LexerErrorListener();
         sysYLexer.removeErrorListeners();
         sysYLexer.addErrorListener(lexerErrorListener);
@@ -73,8 +65,11 @@ public class Main {
         sysYParser.addErrorListener(parserErrorListener);
 
         ParseTree tree = sysYParser.program();
-        IRVisitor irVisitor = new IRVisitor();
-        irVisitor.visit(tree);
-        irVisitor.generateIR(new File(IRFile));
+        IRGenerator irGenerator = new IRGenerator();
+        irGenerator.visit(tree);
+
+        AsmGenerator asmGenerator = new AsmGenerator();
+        asmGenerator.visitModule(irGenerator.getModule());
+        asmGenerator.generateAsm(new File(ASMFile));
     }
 }
