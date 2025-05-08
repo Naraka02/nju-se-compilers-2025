@@ -21,6 +21,7 @@ public class RegisterAllocator {
             }
         }
         stackSize = variableNum * 4;
+        stackSize = ((stackSize + 15) / 16) * 16;
         return stackSize;
     }
 }
