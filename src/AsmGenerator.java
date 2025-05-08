@@ -62,7 +62,7 @@ public class AsmGenerator {
 
             switch (opcode) {
                 case LLVMRet:
-                    buffer.append(String.format("\tli a0, %s\n", LLVMConstIntGetZExtValue(op1)));
+                    buffer.append(String.format("\tli a0, %d\n", LLVMConstIntGetZExtValue(op1)));
                     break;
                 default:
                     buffer.append(String.format("\t; Unknown opcode %d\n", opcode));
