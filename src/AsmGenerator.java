@@ -65,7 +65,7 @@ public class AsmGenerator {
                     buffer.append(String.format("\tli a0, %d\n", LLVMConstIntGetZExtValue(op1)));
                     break;
                 default:
-                    buffer.append(String.format("\t; Unknown opcode %d\n", opcode));
+                    buffer.append(String.format("\t; Unknown opcode %d, operand %d\n", opcode, operandNum));
             }
         }
     }
