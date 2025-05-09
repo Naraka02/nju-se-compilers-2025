@@ -76,7 +76,7 @@ public class AsmGenerator {
                 case LLVMAdd:
                     op1 = LLVMGetOperand(inst, 0);
                     op2 = LLVMGetOperand(inst, 1);
-                    emit(String.format("\tadd %s, %s, %s\n", LLVMGetValueName(inst), LLVMGetValueName(op1), LLVMGetValueName(op2)));
+                    emit(String.format("\tadd %s, %s, %s\n", LLVMGetValueName(inst).getString(), LLVMGetValueName(op1).getString(), LLVMGetValueName(op2).getString()));
                     break;
                 default:
                     emit(String.format("\t; Unknown opcode %d, operand %d\n", opcode, operandNum));
