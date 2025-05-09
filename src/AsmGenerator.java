@@ -29,7 +29,7 @@ public class AsmGenerator {
     public void visitModule(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
             emit("\t.data\n");
-            emit(String.format("%s:\n", LLVMGetValueName(value)));
+            emit(String.format("%s:\n", LLVMGetValueName(value).getString()));
             emit(String.format("\t.word %d\n", LLVMConstIntGetZExtValue(value)));
             emit("\n");
         }
