@@ -88,6 +88,9 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMAdd:
+                        if (op2Str ==null) {
+                            System.out.println(op2);
+                        }
                         op2("add", destReg, op1Str, op2Str);
                         break;
                     default:
