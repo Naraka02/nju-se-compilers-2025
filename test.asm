@@ -1,10 +1,10 @@
   .data
 a:
-  .word 
+  .word org.bytedeco.llvm.LLVM.LLVMValueRef[address=0x720988470970,position=0,limit=0,capacity=0,deallocator=null]
 
   .data
 b:
-  .word 
+  .word org.bytedeco.llvm.LLVM.LLVMValueRef[address=0x7209884708b0,position=0,limit=0,capacity=0,deallocator=null]
 
   .text
   .globl main
