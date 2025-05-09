@@ -5,4 +5,5 @@ int main(){
     b = c + a + 1;
     const int d = 10;
     return a + b + c + d;
+    return;
 }

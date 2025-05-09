@@ -102,4 +102,12 @@ public class RegisterAllocator {
         }
     }
 
+    public String getRegister(String name) {
+        for (LiveInterval interval : intervals) {
+            if (interval.variable.equals(name)) {
+                return interval.register;
+            }
+        }
+        return null;
+    }
 }
