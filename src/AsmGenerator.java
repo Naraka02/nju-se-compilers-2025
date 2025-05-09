@@ -71,10 +71,13 @@ public class AsmGenerator {
 
             switch (opcode) {
                 case LLVMRet:
-
                     emit(String.format("\tli a0, %d\n", 0));
                     break;
                 case LLVMAdd:
+                    op1 = LLVMGetOperand(inst, 0);
+                    op2 = LLVMGetOperand(inst, 1);
+                    emit(String.format("\tadd %s, %s, %s\n", LLVMGetValueName(inst), LLVMGetValueName(op1), LLVMGetValueName(op2)));
+                    break;
                 default:
                     emit(String.format("\t; Unknown opcode %d, operand %d\n", opcode, operandNum));
             }
