@@ -1,27 +1,105 @@
-import org.bytedeco.llvm.LLVM.*;
-import org.llvm4j.llvm4j.*;
+import kotlin.Pair;
 import org.llvm4j.llvm4j.Module;
+import org.bytedeco.llvm.LLVM.*;
+
+import java.util.*;
+
 import static org.bytedeco.llvm.global.LLVM.*;
 
 public class RegisterAllocator {
-    private int stackSize = 0;
+    private class LiveInterval {
+        int start;
+        int end;
+        String register;
+        String variable;
 
-    public void allocate() {
-
+        public LiveInterval(int start, int end, String register, String variable) {
+            this.start = start;
+            this.end = end;
+            this.register = register;
+            this.variable = variable;
+        }
     }
 
-    public int getStackSize(LLVMValueRef func) {
-        int variableNum = 0;
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                int opcode = LLVMGetInstructionOpcode(inst);
-                if (opcode == LLVMAlloca || opcode == LLVMLoad || opcode == LLVMAdd) {
-                    variableNum++;
+    private static String[] registerPool = {
+            "t0", "t1", "t2",
+            "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5",
+            "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
+            "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
+    };
+
+    private int stackOffset = 0;
+    private static final int NUM_REGISTERS = registerPool.length;
+    private List<LiveInterval> active = new ArrayList<>();
+    private List<LiveInterval> intervals = new ArrayList<>();
+    private Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
+
+    public void scanLifetime(LLVMValueRef func) {
+        int index = 1;
+            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    int operandNum = LLVMGetNumOperands(inst);
+                    for (int i = 0; i < operandNum; i++) {
+                        LLVMValueRef operand = LLVMGetOperand(inst, i);
+                        String name = LLVMGetValueName(operand).getString();
+                        if (LLVMIsAInstruction(operand) != null) {
+                            boolean isPresent = false;
+                            for (LiveInterval interval : intervals) {
+                                if (interval.variable.equals(name)) {
+                                    interval.end = index;
+                                    isPresent = true;
+                                    break;
+                                }
+                            }
+                            if (!isPresent) {
+                                intervals.add(new LiveInterval(index, index, null, name));
+                            }
+
+                        }
+                    }
                 }
             }
-        }
-        stackSize = variableNum * 4;
-        stackSize = ((stackSize + 15) / 16) * 16;
-        return stackSize;
     }
+
+    public int allocate() {
+        intervals.sort(Comparator.comparingInt(i -> i.start));
+        for (LiveInterval interval : intervals) {
+            expireOldIntervals(interval);
+            if (active.size() == NUM_REGISTERS) {
+                spillAtInterval(interval);
+            } else {
+                interval.register = freeRegisters.poll();
+                active.add(interval);
+                active.sort(Comparator.comparingInt(i -> i.end));
+            }
+        }
+        return (stackOffset + 15) / 16;
+    }
+
+    private void expireOldIntervals(LiveInterval interval) {
+        for (int i = active.size() - 1; i >= 0; i--) {
+            LiveInterval oldInterval = active.get(i);
+            if (oldInterval.end < interval.start) {
+                freeRegisters.push(oldInterval.register);
+                active.remove(i);
+            } else {
+                break;
+            }
+        }
+    }
+
+    private void spillAtInterval(LiveInterval interval) {
+        LiveInterval spilled = active.get(active.size() - 1);
+        if (spilled.end > interval.end) {
+            interval.register = spilled.register;
+            spilled.register = String.format("%d(sp)", stackOffset);
+            stackOffset += 4;
+            intervals.add(spilled);
+            active.add(interval);
+        } else {
+            interval.register = String.format("%d(sp)", stackOffset);
+            stackOffset += 4;
+        }
+    }
+
 }
