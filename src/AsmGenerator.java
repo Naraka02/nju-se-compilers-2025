@@ -23,7 +23,7 @@ public class AsmGenerator {
     }
 
     public void op2(String op, String dest, String lhs, String rhs) {
-        emit(String.format("  %s %s, %s, %s\n", op, dest, lhs, rhs));
+        emit(String.format("\t%s %s, %s, %s\n", op, dest, lhs, rhs));
     }
 
     public void visitModule(Module module) {
