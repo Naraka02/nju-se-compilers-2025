@@ -23,18 +23,18 @@ public class AsmGenerator {
     }
 
     public void op2(String op, String dest, String lhs, String rhs) {
-        emit(String.format("\t%s %s, %s, %s\n", op, dest, lhs, rhs));
+        emit(String.format("  %s %s, %s, %s\n", op, dest, lhs, rhs));
     }
 
     public void visitModule(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
-            emit("\t.data\n");
+            emit("  .data\n");
             emit(String.format("%s:\n", LLVMGetValueName(value).getString()));
-            emit(String.format("\t.word %d\n", LLVMConstIntGetZExtValue(value)));
+            emit(String.format("  .word %s\n", LLVMGetValueName(LLVMGetInitializer(value)).getString()));
             emit("\n");
         }
 
-        emit("\t.text\n");
+        emit("  .text\n");
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
             visitFunc(func);
         }
@@ -45,7 +45,7 @@ public class AsmGenerator {
 
         String funcName = LLVMGetValueName(func).getString();
 
-        emit(String.format("\t.globl %s\n", funcName));
+        emit(String.format("  .globl %s\n", funcName));
         emit(String.format("%s:\n", funcName));
 
         registerAllocator.scanLifetime(func);
@@ -91,7 +91,7 @@ public class AsmGenerator {
                         op2("add", destReg, op1Str, op2Str);
                         break;
                     default:
-                        emit(String.format("\t; Unknown opcode %d, operand %d\n", opcode, operandNum));
+                        emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
             }
         }

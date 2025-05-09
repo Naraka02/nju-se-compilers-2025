@@ -1,10 +1,10 @@
 	.data
-org.bytedeco.javacpp.BytePointer[address=0x70625c48b600,position=0,limit=0,capacity=0,deallocator=null]:
-	.word 123567757236040
+a:
+	.word 139050376206280
 
 	.data
-org.bytedeco.javacpp.BytePointer[address=0x70625c48d490,position=0,limit=0,capacity=0,deallocator=null]:
-	.word 123567757236040
+b:
+	.word 139050376206280
 
 	.text
 	.globl main
