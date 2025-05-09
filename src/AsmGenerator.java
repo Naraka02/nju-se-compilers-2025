@@ -1,5 +1,4 @@
 import org.bytedeco.llvm.LLVM.*;
-import org.llvm4j.llvm4j.*;
 import org.llvm4j.llvm4j.Module;
 import static org.bytedeco.llvm.global.LLVM.*;
 
@@ -54,7 +53,31 @@ public class AsmGenerator {
         emit(String.format("\taddi sp, sp, %d\n", stackSize > 0 ? -stackSize : stackSize));
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            visitBB(bb);
+            emit(String.format("%s:\n", LLVMGetBasicBlockName(bb).getString()));
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                int opcode = LLVMGetInstructionOpcode(inst);
+                int operandNum = LLVMGetNumOperands(inst);
+                LLVMValueRef op1, op2;
+                op1 = operandNum > 0 ? LLVMGetOperand(inst, 0) : null;
+                op2 = operandNum > 1 ? LLVMGetOperand(inst, 1) : null;
+                String op1Name = op1 != null ? LLVMGetValueName(op1).getString() : null;
+                String op2Name = op2 != null ? LLVMGetValueName(op2).getString() : null;
+                String destName = LLVMGetValueName(inst).getString();
+                String op1Reg = registerAllocator.getRegister(op1Name);
+                String op2Reg = registerAllocator.getRegister(op2Name);
+                String destReg = registerAllocator.getRegister(destName);
+
+                switch (opcode) {
+                    case LLVMRet:
+                        emit(String.format("\tli a0, %s\n", op1Reg));
+                        break;
+                    case LLVMAdd:
+                        op2("add", destReg, op1Reg, op2Reg);
+                        break;
+                    default:
+                        emit(String.format("\t; Unknown opcode %d, operand %d\n", opcode, operandNum));
+                }
+            }
         }
 
         emit("\taddi sp, sp, 0\n");
@@ -62,25 +85,4 @@ public class AsmGenerator {
         emit("\tecall\n");
     }
 
-    public void visitBB(LLVMBasicBlockRef bb) {
-        emit(String.format("%s:\n", LLVMGetBasicBlockName(bb).getString()));
-        for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-            int opcode = LLVMGetInstructionOpcode(inst);
-            int operandNum = LLVMGetNumOperands(inst);
-            LLVMValueRef op1, op2;
-
-            switch (opcode) {
-                case LLVMRet:
-                    emit(String.format("\tli a0, %d\n", 0));
-                    break;
-                case LLVMAdd:
-                    op1 = LLVMGetOperand(inst, 0);
-                    op2 = LLVMGetOperand(inst, 1);
-                    emit(String.format("\tadd %s, %s, %s\n", LLVMGetValueName(inst).getString(), LLVMGetValueName(op1).getString(), LLVMGetValueName(op2).getString()));
-                    break;
-                default:
-                    emit(String.format("\t; Unknown opcode %d, operand %d\n", opcode, operandNum));
-            }
-        }
-    }
 }
