@@ -60,25 +60,8 @@ public class AsmGenerator {
                 LLVMValueRef op1, op2;
                 op1 = operandNum > 0 ? LLVMGetOperand(inst, 0) : null;
                 op2 = operandNum > 1 ? LLVMGetOperand(inst, 1) : null;
-                String op1Str, op2Str;
-                if (op1 != null) {
-                    if (LLVMIsAGlobalVariable(op1) != null) {
-                        op1Str = LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)) + "";
-                    } else {
-                        op1Str = registerAllocator.getRegister(LLVMGetValueName(op1).getString());
-                    }
-                } else {
-                    op1Str = null;
-                }
-                if (op2 != null) {
-                    if (LLVMIsAGlobalVariable(op2) != null) {
-                        op2Str = LLVMConstIntGetZExtValue(LLVMGetInitializer(op2)) + "";
-                    } else {
-                        op2Str = registerAllocator.getRegister(LLVMGetValueName(op2).getString());
-                    }
-                } else {
-                    op2Str = null;
-                }
+                String op1Str = getString(registerAllocator, op1);
+                String op2Str = getString(registerAllocator, op2);
                 String destReg = registerAllocator.getRegister(LLVMGetValueName(inst).getString());
 
                 switch (opcode) {
@@ -88,9 +71,6 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMAdd:
-                        if (op2Str == null) {
-                            System.out.println(LLVMConstIntGetZExtValue(op2));
-                        }
                         op2("add", destReg, op1Str, op2Str);
                         break;
                     default:
@@ -102,6 +82,22 @@ public class AsmGenerator {
         emit("  addi sp, sp, 0\n");
         emit("  li a7, 93\n");
         emit("  ecall\n");
+    }
+
+    private String getString(RegisterAllocator registerAllocator, LLVMValueRef op1) {
+        String op1Str;
+        if (op1 != null) {
+            if (LLVMIsAGlobalVariable(op1) != null) {
+                op1Str = LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)) + "";
+            } else if(LLVMIsAConstantInt(op1) != null) {
+                op1Str = LLVMConstIntGetZExtValue(op1) + "";
+            } else {
+                op1Str = registerAllocator.getRegister(LLVMGetValueName(op1).getString());
+            }
+        } else {
+            op1Str = null;
+        }
+        return op1Str;
     }
 
 }
