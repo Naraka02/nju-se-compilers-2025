@@ -1,10 +1,10 @@
 	.data
-org.bytedeco.javacpp.BytePointer[address=0x73b55848b6f0,position=0,limit=0,capacity=0,deallocator=null]:
-	.word 127222707296152
+org.bytedeco.javacpp.BytePointer[address=0x7ac818493520,position=0,limit=0,capacity=0,deallocator=null]:
+	.word 134999819359848
 
 	.data
-org.bytedeco.javacpp.BytePointer[address=0x73b55848d580,position=0,limit=0,capacity=0,deallocator=null]:
-	.word 127222707296152
+org.bytedeco.javacpp.BytePointer[address=0x7ac8184953d0,position=0,limit=0,capacity=0,deallocator=null]:
+	.word 134999819359848
 
 	.text
 	.globl main
@@ -15,19 +15,19 @@ mainEntry:
 	; Unknown opcode 28, operand 2
 	; Unknown opcode 27, operand 1
 	; Unknown opcode 27, operand 1
-	add add, tmp_, tmp_1
-	add add2, add, 
+  add s0, t1, t2
+  add s1, s0, null
 	; Unknown opcode 28, operand 2
 	; Unknown opcode 26, operand 1
 	; Unknown opcode 28, operand 2
 	; Unknown opcode 27, operand 1
 	; Unknown opcode 27, operand 1
-	add add5, tmp_3, tmp_4
+  add a3, a1, a2
 	; Unknown opcode 27, operand 1
-	add add7, add5, tmp_6
+  add a5, a3, a4
 	; Unknown opcode 27, operand 1
-	add add9, add7, tmp_8
-	li a0, 0
+  add a7, a5, a6
+	li a0, a7
 	addi sp, sp, 0
 	li a7, 93
 	ecall
