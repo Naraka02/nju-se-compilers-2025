@@ -9,7 +9,7 @@ b:
   .text
   .globl main
 main:
-	addi sp, sp, 0
+  addi sp, sp, 0
 mainEntry:
   ; Unknown opcode 26, operand 1
   ; Unknown opcode 28, operand 2
@@ -27,7 +27,7 @@ mainEntry:
   add a5, a3, a4
   ; Unknown opcode 27, operand 1
   add a7, a5, a6
-	li a0, a7
-	addi sp, sp, 0
-	li a7, 93
-	ecall
+  li a0, a7
+  addi sp, sp, 0
+  li a7, 93
+  ecall
