@@ -60,19 +60,35 @@ public class AsmGenerator {
                 LLVMValueRef op1, op2;
                 op1 = operandNum > 0 ? LLVMGetOperand(inst, 0) : null;
                 op2 = operandNum > 1 ? LLVMGetOperand(inst, 1) : null;
-                String op1Name = op1 != null ? LLVMGetValueName(op1).getString() : null;
-                String op2Name = op2 != null ? LLVMGetValueName(op2).getString() : null;
-                String destName = LLVMGetValueName(inst).getString();
-                String op1Reg = registerAllocator.getRegister(op1Name);
-                String op2Reg = registerAllocator.getRegister(op2Name);
-                String destReg = registerAllocator.getRegister(destName);
+                String op1Str, op2Str;
+                if (op1 != null) {
+                    if (LLVMIsAGlobalVariable(op1) != null) {
+                        op1Str = LLVMGetValueName(LLVMGetInitializer(op1)).getString();
+                    } else {
+                        op1Str = registerAllocator.getRegister(LLVMGetValueName(op1).getString());
+                    }
+                } else {
+                    op1Str = null;
+                }
+                if (op2 != null) {
+                    if (LLVMIsAGlobalVariable(op2) != null) {
+                        op2Str = LLVMGetValueName(LLVMGetInitializer(op2)).getString();
+                    } else {
+                        op2Str = registerAllocator.getRegister(LLVMGetValueName(op2).getString());
+                    }
+                } else {
+                    op2Str = null;
+                }
+                String destReg = registerAllocator.getRegister(LLVMGetValueName(inst).getString());
 
                 switch (opcode) {
                     case LLVMRet:
-                        emit(String.format("\tli a0, %s\n", op1Reg));
+                        if (operandNum > 0) {
+                            emit(String.format("\tli a0, %s\n", op1Str));
+                        }
                         break;
                     case LLVMAdd:
-                        op2("add", destReg, op1Reg, op2Reg);
+                        op2("add", destReg, op1Str, op2Str);
                         break;
                     default:
                         emit(String.format("\t; Unknown opcode %d, operand %d\n", opcode, operandNum));

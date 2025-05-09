@@ -108,7 +108,6 @@ public class RegisterAllocator {
                 return interval.register;
             }
         }
-        System.out.println("Error: Register not found for variable " + name);
         return null;
     }
 }
