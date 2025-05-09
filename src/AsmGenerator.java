@@ -63,7 +63,7 @@ public class AsmGenerator {
                 String op1Str, op2Str;
                 if (op1 != null) {
                     if (LLVMIsAGlobalVariable(op1) != null) {
-                        op1Str = LLVMGetValueName(LLVMGetInitializer(op1)).getString();
+                        op1Str = LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)) + "";
                     } else {
                         op1Str = registerAllocator.getRegister(LLVMGetValueName(op1).getString());
                     }
@@ -72,7 +72,7 @@ public class AsmGenerator {
                 }
                 if (op2 != null) {
                     if (LLVMIsAGlobalVariable(op2) != null) {
-                        op2Str = LLVMGetValueName(LLVMGetInitializer(op2)).getString();
+                        op2Str = LLVMConstIntGetZExtValue(LLVMGetInitializer(op2)) + "";
                     } else {
                         op2Str = registerAllocator.getRegister(LLVMGetValueName(op2).getString());
                     }
