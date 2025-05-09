@@ -50,7 +50,7 @@ public class AsmGenerator {
 
         registerAllocator.scanLifetime(func);
         int stackSize = registerAllocator.allocate();
-        emit(String.format("\taddi sp, sp, %d\n", stackSize > 0 ? -stackSize : stackSize));
+        emit(String.format("  addi sp, sp, %d\n", stackSize > 0 ? -stackSize : stackSize));
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             emit(String.format("%s:\n", LLVMGetBasicBlockName(bb).getString()));
@@ -84,12 +84,12 @@ public class AsmGenerator {
                 switch (opcode) {
                     case LLVMRet:
                         if (operandNum > 0) {
-                            emit(String.format("\tli a0, %s\n", op1Str));
+                            emit(String.format("  li a0, %s\n", op1Str));
                         }
                         break;
                     case LLVMAdd:
                         if (op2Str ==null) {
-                            System.out.println(op2);
+                            System.out.println(LLVMIsAConstantInt(op2));
                         }
                         op2("add", destReg, op1Str, op2Str);
                         break;
@@ -99,9 +99,9 @@ public class AsmGenerator {
             }
         }
 
-        emit("\taddi sp, sp, 0\n");
-        emit("\tli a7, 93\n");
-        emit("\tecall\n");
+        emit("  addi sp, sp, 0\n");
+        emit("  li a7, 93\n");
+        emit("  ecall\n");
     }
 
 }
