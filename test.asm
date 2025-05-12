@@ -14,7 +14,8 @@ mainEntry:
   li t0, 3
   mv t1, t0
   add s1, t2, s0
-  add a0, s1, 1
+  addi t0, s1, 1
+  mv a0, t0
   sw b, a0
   li t0, 10
   mv a1, t0
