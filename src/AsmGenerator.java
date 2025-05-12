@@ -30,10 +30,8 @@ public class AsmGenerator {
         emit(String.format("  %s %s, %s\n", op, dest, src));
     }
 
-    public void opStore(LLVMValueRef dest, LLVMValueRef src) {
-        String destReg = LLVMGetValueName(dest).getString();
-        String srcReg = LLVMGetValueName(src).getString();
-        emit(String.format("  sw %s, %s\n", srcReg, destReg));
+    public void opStore(String dest, String src) {
+        System.out.println(dest + " " + src);
     }
 
     public void visitModule(Module module) {
@@ -93,7 +91,7 @@ public class AsmGenerator {
                         op2("div", destReg, op1Str, op2Str);
                         break;
                     case LLVMStore:
-                        opStore(op1, op2);
+                        opStore(op1Str, op2Str);
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
@@ -108,9 +106,7 @@ public class AsmGenerator {
     private String getString(RegisterAllocator registerAllocator, LLVMValueRef op1) {
         String op1Str;
         if (op1 != null) {
-            if (LLVMIsAGlobalVariable(op1) != null) {
-                op1Str = LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)) + "";
-            } else if(LLVMIsAConstantInt(op1) != null) {
+            if(LLVMIsAConstantInt(op1) != null) {
                 op1Str = LLVMConstIntGetZExtValue(op1) + "";
             } else {
                 op1Str = registerAllocator.getRegister(LLVMGetValueName(op1).getString());
