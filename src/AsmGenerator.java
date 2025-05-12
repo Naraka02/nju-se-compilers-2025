@@ -70,7 +70,7 @@ public class AsmGenerator {
                 op2 = operandNum > 1 ? LLVMGetOperand(inst, 1) : null;
                 String op1Str = getString(registerAllocator, op1);
                 String op2Str = getString(registerAllocator, op2);
-                String destReg = registerAllocator.getRegister(LLVMGetValueName(inst).getString());
+                String destReg = getString(registerAllocator, inst);
 
                 switch (opcode) {
                     case LLVMRet:
