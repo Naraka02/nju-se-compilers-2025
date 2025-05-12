@@ -91,6 +91,7 @@ public class AsmGenerator {
                         op2("div", destReg, op1Str, op2Str);
                         break;
                     case LLVMStore:
+                        System.out.println(op1Str + " " + op2Str);
                         opStore(op1Str, op2Str);
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
