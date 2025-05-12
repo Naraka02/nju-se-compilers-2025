@@ -28,8 +28,8 @@ public class AsmGenerator {
 
     public void opStore(String dest, String src) {
         if (isInteger(dest)) {
-            emit(String.format("  li %s, %s\n", dest, "t0"));
-            emit(String.format("  mv %s, %s\n", "t0", src));
+            emit(String.format("  li %s, %s\n", "t0", dest));
+            emit(String.format("  mv %s, %s\n", src, "t0"));
         } else {
             emit(String.format("  sw %s, %s\n", src, dest));
         }
