@@ -30,8 +30,10 @@ public class AsmGenerator {
         emit(String.format("  %s %s, %s\n", op, dest, src));
     }
 
-    public void opStore(String dest, String src) {
-        System.out.println(dest + " " + src);
+    public void opStore(LLVMValueRef dest, LLVMValueRef src) {
+        String destReg = LLVMGetValueName(dest).getString();
+        String srcReg = LLVMGetValueName(src).getString();
+        emit(String.format("  sw %s, %s\n", srcReg, destReg));
     }
 
     public void visitModule(Module module) {
@@ -91,8 +93,7 @@ public class AsmGenerator {
                         op2("div", destReg, op1Str, op2Str);
                         break;
                     case LLVMStore:
-                        System.out.println(LLVMGetValueName(op1).getString()+ " " + LLVMGetValueName(op2).getString());
-                        opStore(op1Str, op2Str);
+                        opStore(op1, op2);
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
