@@ -16,7 +16,7 @@ mainEntry:
   ; Unknown opcode 27, operand 1
   ; Unknown opcode 27, operand 1
   add s0, t1, t2
-  add s1, s0, null
+  add s1, s0, 1
   ; Unknown opcode 28, operand 2
   ; Unknown opcode 26, operand 1
   ; Unknown opcode 28, operand 2

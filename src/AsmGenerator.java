@@ -26,6 +26,14 @@ public class AsmGenerator {
         emit(String.format("  %s %s, %s, %s\n", op, dest, lhs, rhs));
     }
 
+    public void op1(String op, String dest, String src) {
+        emit(String.format("  %s %s, %s\n", op, dest, src));
+    }
+
+    public void opStore(String dest, String src) {
+        System.out.println(dest + " " + src);
+    }
+
     public void visitModule(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
             emit("  .data\n");
@@ -73,6 +81,17 @@ public class AsmGenerator {
                     case LLVMAdd:
                         op2("add", destReg, op1Str, op2Str);
                         break;
+                    case LLVMSub:
+                        op2("sub", destReg, op1Str, op2Str);
+                        break;
+                    case LLVMMul:
+                        op2("mul", destReg, op1Str, op2Str);
+                        break;
+                    case LLVMUDiv:
+                        op2("div", destReg, op1Str, op2Str);
+                        break;
+                    case LLVMStore:
+                        opStore(destReg, op1Str);
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
