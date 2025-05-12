@@ -12,16 +12,13 @@ main:
   addi sp, sp, 0
 mainEntry:
   ; Unknown opcode 26, operand 1
-  sw c, 
   ; Unknown opcode 28, operand 2
   ; Unknown opcode 27, operand 1
   ; Unknown opcode 27, operand 1
   add s0, t1, t2
   add s1, s0, 1
-  sw b, add2
   ; Unknown opcode 28, operand 2
   ; Unknown opcode 26, operand 1
-  sw d, 
   ; Unknown opcode 28, operand 2
   ; Unknown opcode 27, operand 1
   ; Unknown opcode 27, operand 1

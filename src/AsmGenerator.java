@@ -103,18 +103,20 @@ public class AsmGenerator {
         emit("  ecall\n");
     }
 
-    private String getString(RegisterAllocator registerAllocator, LLVMValueRef op1) {
-        String op1Str;
-        if (op1 != null) {
-            if(LLVMIsAConstantInt(op1) != null) {
-                op1Str = LLVMConstIntGetZExtValue(op1) + "";
+    private String getString(RegisterAllocator registerAllocator, LLVMValueRef op) {
+        String opStr;
+        if (op != null) {
+            if (LLVMIsAGlobalVariable(op) != null) {
+                opStr = LLVMGetValueName(op).getString();
+            } else if(LLVMIsAConstantInt(op) != null) {
+                opStr = LLVMConstIntGetZExtValue(op) + "";
             } else {
-                op1Str = registerAllocator.getRegister(LLVMGetValueName(op1).getString());
+                opStr = registerAllocator.getRegister(LLVMGetValueName(op).getString());
             }
         } else {
-            op1Str = null;
+            opStr = null;
         }
-        return op1Str;
+        return opStr;
     }
 
 }
