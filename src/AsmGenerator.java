@@ -33,7 +33,15 @@ public class AsmGenerator {
         } else {
             emit(String.format("  sw %s, %s\n", src, dest));
         }
+    }
 
+    public void opAdd(String dest, String src1, String src2) {
+        if (isInteger(src1) || isInteger(src2)) {
+            emit(String.format("  addi %s, %s, %s\n", "t0", src1, src2));
+            emit(String.format("  mv %s, %s\n", dest, "t0"));
+        } else {
+            emit(String.format("  add %s, %s, %s\n", dest, src1, src2));
+        }
     }
 
     private boolean isInteger(String str) {
@@ -90,7 +98,7 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMAdd:
-                        emit(String.format("  %s %s, %s, %s\n", "add", destReg, op1Str, op2Str));
+                        opAdd(destReg, op1Str, op2Str);
                         break;
                     case LLVMSub:
                         emit(String.format("  %s %s, %s, %s\n", "sub", destReg, op1Str, op2Str));
