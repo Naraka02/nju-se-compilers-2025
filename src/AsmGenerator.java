@@ -22,16 +22,27 @@ public class AsmGenerator {
         buffer.append(str);
     }
 
-    public void op2(String op, String dest, String lhs, String rhs) {
-        emit(String.format("  %s %s, %s, %s\n", op, dest, lhs, rhs));
-    }
-
     public void op1(String op, String dest, String src) {
         emit(String.format("  %s %s, %s\n", op, dest, src));
     }
 
     public void opStore(String dest, String src) {
-        System.out.println(dest + " " + src);
+        if (isInteger(dest)) {
+            emit(String.format("  li %s, %s\n", dest, "t0"));
+            emit(String.format("  mv %s, %s\n", "t0", src));
+        } else {
+            emit(String.format("  sw %s, %s\n", src, dest));
+        }
+
+    }
+
+    private boolean isInteger(String str) {
+        try {
+            Integer.parseInt(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     public void visitModule(Module module) {
@@ -79,16 +90,16 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMAdd:
-                        op2("add", destReg, op1Str, op2Str);
+                        emit(String.format("  %s %s, %s, %s\n", "add", destReg, op1Str, op2Str));
                         break;
                     case LLVMSub:
-                        op2("sub", destReg, op1Str, op2Str);
+                        emit(String.format("  %s %s, %s, %s\n", "sub", destReg, op1Str, op2Str));
                         break;
                     case LLVMMul:
-                        op2("mul", destReg, op1Str, op2Str);
+                        emit(String.format("  %s %s, %s, %s\n", "mul", destReg, op1Str, op2Str));
                         break;
                     case LLVMUDiv:
-                        op2("div", destReg, op1Str, op2Str);
+                        emit(String.format("  %s %s, %s, %s\n", "div", destReg, op1Str, op2Str));
                         break;
                     case LLVMStore:
                         opStore(op1Str, op2Str);
