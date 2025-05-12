@@ -106,6 +106,8 @@ public class AsmGenerator {
                         break;
                     case LLVMAlloca:
                         break;
+                    case LLVMLoad:
+                        break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
