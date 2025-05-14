@@ -190,6 +190,7 @@ public class AsmGenerator {
                         opLoad(destReg, op1Str);
                         break;
                     case LLVMBr:
+                        System.out.println(op1Str + " " + op2Str + " " + destReg);
                         emit(String.format("  j %s\n", op1Str));
                         break;
                     default:
