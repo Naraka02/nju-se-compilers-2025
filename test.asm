@@ -11,16 +11,17 @@ b:
 main:
   addi sp, sp, 0
 mainEntry:
-  sw t1, 3
+  li t0, 3
+  mv t1, t0
   mv s0, t1
   la t0, a
   mv s1, t0
   add a0, s0, s1
   addi t0, a0, 1
   mv a1, t0
-  la t2, b
-  sw a1, 0(t2)
-  sw a2, 10
+  sw a1, b
+  li t0, 10
+  mv a2, t0
   la t0, a
   mv a3, t0
   la t0, b
