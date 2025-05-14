@@ -151,7 +151,6 @@ public class AsmGenerator {
                 op = "unknown";
         }
 
-        System.out.println("Branching: " + op1 + " " + op2 + " -> " + trueTarget + ", " + falseTarget);
         String reg1 = prepareOperand(op1, "t0");
         String reg2 = prepareOperand(op2, "t1");
 
