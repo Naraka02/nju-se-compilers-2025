@@ -113,7 +113,6 @@ public class RegisterAllocator {
             stackOffset += 4;
             active.remove(spilled);
             active.add(interval);
-            active.sort(Comparator.comparingInt(i -> i.end));
         } else {
             interval.register = String.format("%d(sp)", stackOffset);
             stackOffset += 4;
