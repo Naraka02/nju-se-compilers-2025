@@ -148,11 +148,6 @@ public class RegisterAllocator {
             intervals.add(new LiveInterval(start, end, null, var));
         }
 
-        for (String var : varEnds.keySet()) {
-            if (!varStarts.containsKey(var)) {
-                intervals.add(new LiveInterval(0, varEnds.get(var), null, var));
-            }
-        }
     }
 
     private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> buildCFG(LLVMValueRef func) {
