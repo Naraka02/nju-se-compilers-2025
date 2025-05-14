@@ -48,9 +48,12 @@ public class AsmGenerator {
     }
 
     public void opAdd(String dest, String src1, String src2) {
-        if (isInteger(src1) || isInteger(src2)) {
-            emit(String.format("  addi %s, %s, %s\n", "t0", src1, src2));
-            emit(String.format("  mv %s, %s\n", dest, "t0"));
+        if (isInteger(src1)) {
+            emit(String.format("  li %s, %s", "t1", src2));
+            emit(String.format("  add %s, %s, %s\n", dest, src1, "t1"));
+        } else if (isInteger(src2)) {
+            emit(String.format("  li %s, %s", "t1", src1));
+            emit(String.format("  add %s, %s, %s\n", dest, src2, "t1"));
         } else {
             emit(String.format("  add %s, %s, %s\n", dest, src1, src2));
         }
@@ -84,7 +87,6 @@ public class AsmGenerator {
 
     private boolean isRegister(String str) {
         String[] registerPool = {
-                "t1",
                 "s0", "s1", "a1", "a2", "a3", "a4", "a5",
                 "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
                 "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
