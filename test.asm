@@ -20,7 +20,9 @@ mainEntry:
   addi t0, a0, 1
   mv a1, t0
   la t2, b
-  lw t0, 0(t2)  mv a1, t0  li t0, 10
+  lw t0, 0(t2)
+  mv a1, t0
+  li t0, 10
   mv a2, t0
   la t0, a
   mv a3, t0
