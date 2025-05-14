@@ -22,7 +22,7 @@ mainEntry:
   li t1, 2
   mul a1, s1, t1
 
-  mv a1, s0
+  mv s0, a1
 
   mv a1, s0
 
@@ -34,7 +34,7 @@ mainEntry:
 
   add a2, a1, a3
 
-  mv a2, s0
+  mv s0, a2
 
   mv a2, s0
 
@@ -46,7 +46,7 @@ mainEntry:
 
   mul a3, a2, a1
 
-  mv a3, s0
+  mv s0, a3
 
   mv a3, s0
 
@@ -59,7 +59,7 @@ mainEntry:
   add a2, a1, a3
 
 
-  mv a2, a1
+  mv a1, a2
 
 
   mv a2, a1
@@ -67,7 +67,7 @@ mainEntry:
   li t1, 4
   mul a4, a2, t1
 
-  mv a4, a3
+  mv a3, a4
 
   mv a2, a3
 
@@ -79,7 +79,7 @@ mainEntry:
 
   sub a4, a2, a5
 
-  mv a4, a3
+  mv a3, a4
 
 
   la t2, g2
@@ -95,7 +95,7 @@ mainEntry:
 
   mul a5, a2, a6
 
-  mv a5, a4
+  mv a4, a5
 
   mv a5, a4
 
@@ -114,7 +114,7 @@ mainEntry:
 
   add a7, a5, a6
 
-  mv a7, a4
+  mv a4, a7
 
   mv a6, a4
 
@@ -126,7 +126,7 @@ mainEntry:
 
   div a5, a6, a7
 
-  mv a5, a4
+  mv a4, a5
 
   mv a5, s0
 
