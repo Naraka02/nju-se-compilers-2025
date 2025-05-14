@@ -79,37 +79,14 @@ public class AsmGenerator {
     }
 
     public void opLoad(String dest, String src) {
-        if (isRegister(src)) {
-            if (isRegister(dest)) {
-                emit(String.format("  mv %s, %s\n", dest, src));
-            } else if (isOnStack(dest)) {
-                emit(String.format("  sw %s, %s\n", src, dest));
-            } else {
-                emit(String.format("  la %s, %s\n", "t2", dest));
-                emit(String.format("  sw %s, %s\n", src, "0(t2)"));
-            }
-        } else if (isOnStack(src)) {
-            if (isRegister(dest)) {
-                emit(String.format("  lw %s, %s\n", dest, src));
-            } else if (isOnStack(dest)) {
-                emit(String.format("  lw %s, %s\n", "t0", src));
-                emit(String.format("  sw %s, %s\n", "t0", dest));
-            } else {
-                emit(String.format("  lw %s, %s\n", "t0", src));
-                emit(String.format("  la %s, %s\n", "t2", dest));
-                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
-            }
+        String srcReg = prepareOperand(src, "t0");
+        if (isRegister(dest)) {
+            emit(String.format("  mv %s, %s\n", dest, srcReg));
+        } else if (isOnStack(dest)) {
+            emit(String.format("  sw %s, %s\n", srcReg, dest));
         } else {
-            emit(String.format("  la %s, %s\n", "t2", src));
-            emit(String.format("  lw %s, %s\n", "t0", "0(t2)"));
-            if (isRegister(dest)) {
-                emit(String.format("  mv %s, %s\n", dest, "t0"));
-            } else if (isOnStack(dest)) {
-                emit(String.format("  sw %s, %s\n", "t0", dest));
-            } else {
-                emit(String.format("  la %s, %s\n", "t2", dest));
-                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
-            }
+            emit(String.format("  la %s, %s\n", "t2", dest));
+            emit(String.format("  sw %s, %s\n", srcReg, "0(t2)"));
         }
     }
 
@@ -138,15 +115,25 @@ public class AsmGenerator {
                 op = "unknown";
         }
 
-        String reg1 = prepareOperand(src1, "t0");
-        String reg2 = prepareOperand(src2, "t1");
+        String reg1 = src1, reg2 = src2;
 
-        if (isOnStack(dest)) {
-            emit(String.format("  %s %s, %s, %s\n", op, "t0", reg1, reg2));
-            emit(String.format("  sw %s, %s\n", "t0", dest));
-        } else {
-            emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
+        if (isOnStack(src1)) {
+            emit(String.format("  lw %s, %s\n", "t0", src1));
+            reg1 = "t0";
+        } else if (isInteger(src1)) {
+            emit(String.format("  li %s, %s\n", "t0", src1));
+            reg1 = "t0";
         }
+
+        if (isOnStack(src2)) {
+            emit(String.format("  lw %s, %s\n", "t1", src2));
+            reg2 = "t1";
+        } else if (isInteger(src2)) {
+            emit(String.format("  li %s, %s\n", "t1", src2));
+            reg2 = "t1";
+        }
+
+        emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
     }
 
     public void opBranch(int predicate, String op1, String op2, String trueTarget, String falseTarget) {
