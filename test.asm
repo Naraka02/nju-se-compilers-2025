@@ -15,7 +15,7 @@ mainEntry:
   mv t1, t0
   sw t1, s0
   la t2, a
-  lw dest, 0(t2)
+  lw s1, 0(t2)
   add a0, s0, s1
   addi t0, a0, 1
   mv a1, t0
@@ -25,9 +25,9 @@ mainEntry:
   li t0, 10
   mv a2, t0
   la t2, a
-  lw dest, 0(t2)
+  lw a3, 0(t2)
   la t2, b
-  lw dest, 0(t2)
+  lw a4, 0(t2)
   add a5, a3, a4
   sw t1, a6
   add a7, a5, a6

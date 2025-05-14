@@ -27,7 +27,7 @@ public class AsmGenerator {
             emit(String.format("  li %s, %s\n", "t0", src));
             emit(String.format("  mv %s, %s\n", dest, "t0"));
         } else if(isRegister(src) && isRegister(dest)){
-            emit(String.format("  sw %s, %s\n", src, dest));
+            emit(String.format("  mv %s, %s\n", src, dest));
         } else if(isInteger(src) && !isRegister(dest)) {
             emit(String.format("  la %s, %s\n", "t2", dest));
             emit(String.format("  li %s, %s\n", "t0", src));
@@ -58,7 +58,7 @@ public class AsmGenerator {
 
     public void opLoad(String dest, String src) {
         if(isRegister(src) && isRegister(dest)){
-            emit(String.format("  sw %s, %s\n", src, dest));
+            emit(String.format("  mv %s, %s\n", dest, src));
         } else if(isRegister(src) && !isRegister(dest)){
             emit(String.format("  la %s, %s\n", "t2", dest));
             emit(String.format("  lw %s, %s\n", src, "0(t2)"));
