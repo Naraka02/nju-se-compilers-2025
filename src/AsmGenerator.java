@@ -96,7 +96,7 @@ public class AsmGenerator {
 
     private boolean isInteger(String str) {
         try {
-            Integer.parseUnsignedInt(str);
+            Long.parseLong(str);
             return true;
         } catch (NumberFormatException e) {
             return false;
