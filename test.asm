@@ -17,6 +17,7 @@ mainEntry:
 if.then:
   mv s2, s0
   seqz s2, s0
+  mv s0, s2
   mv t3, s0
   j if.end
 
