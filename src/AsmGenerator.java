@@ -99,6 +99,7 @@ public class AsmGenerator {
             Integer.parseInt(str);
             return true;
         } catch (NumberFormatException e) {
+            e.printStackTrace();
             return false;
         }
     }
