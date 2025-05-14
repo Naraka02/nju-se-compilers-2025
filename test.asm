@@ -15,10 +15,6 @@ mainEntry:
   mv a3, t0
   li t0, 6
   mv a4, t0
-  li t0, 7
-  mv a5, t0
-  li t0, 8
-  mv a5, t0
   li t0, 9
   mv a5, t0
   li t0, 10

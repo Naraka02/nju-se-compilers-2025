@@ -15,10 +15,6 @@ mainEntry:
   store i32 5, i32* %e, align 4
   %f = alloca i32, align 4
   store i32 6, i32* %f, align 4
-  %g = alloca i32, align 4
-  store i32 7, i32* %g, align 4
-  %h = alloca i32, align 4
-  store i32 8, i32* %h, align 4
   %i = alloca i32, align 4
   store i32 9, i32* %i, align 4
   %j = alloca i32, align 4
