@@ -27,7 +27,7 @@ public class AsmGenerator {
             emit(String.format("  li %s, %s\n", "t0", src));
             emit(String.format("  mv %s, %s\n", dest, "t0"));
         } else if(isRegister(src) && isRegister(dest)){
-            emit(String.format("  mv %s, %s\n", src, dest));
+            emit(String.format("  mv %s, %s\n", dest, src));
         } else if(isInteger(src) && !isRegister(dest)) {
             emit(String.format("  la %s, %s\n", "t2", dest));
             emit(String.format("  li %s, %s\n", "t0", src));
