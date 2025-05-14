@@ -10,13 +10,17 @@ mainEntry:
   br i1 %tobool, label %if.then, label %if.else
 
 if.then:                                          ; preds = %mainEntry
-  store i32 2, i32* %a, align 4
+  %tmp_1 = load i32, i32* %a, align 4
+  %tobool2 = icmp ne i32 %tmp_1, 0
+  %lnot = xor i1 %tobool2, true
+  %zext = zext i1 %lnot to i32
+  store i32 %zext, i32* %a, align 4
   br label %if.end
 
 if.else:                                          ; preds = %mainEntry
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  %tmp_1 = load i32, i32* %a, align 4
-  ret i32 %tmp_1
+  %tmp_3 = load i32, i32* %a, align 4
+  ret i32 %tmp_3
 }

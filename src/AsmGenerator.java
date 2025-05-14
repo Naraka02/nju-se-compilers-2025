@@ -111,6 +111,9 @@ public class AsmGenerator {
             case LLVMSRem:
                 op = "rem";
                 break;
+            case LLVMXor:
+                op = "xor";
+                break;
             default:
                 op = "unknown";
         }
@@ -222,6 +225,7 @@ public class AsmGenerator {
                     case LLVMUDiv:
                     case LLVMSDiv:
                     case LLVMSRem:
+                    case LLVMXor:
                         opBinary(opcode, destReg, op1Str, op2Str);
                         break;
                     case LLVMStore:

@@ -11,16 +11,17 @@ mainEntry:
   j if.else
 
 if.then:
-  li t0, 2
-  mv t3, t0
+  mv s1, t3
+  ; Unknown opcode 25, operand 2
+  mv t3, s0
   j if.end
 
 if.else:
   j if.end
 
 if.end:
-  mv s1, t3
-  mv a0, s1
+  mv s0, t3
+  mv a0, s0
 
   addi sp, sp, 0
   li a7, 93
