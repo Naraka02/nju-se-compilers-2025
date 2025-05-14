@@ -271,7 +271,7 @@ while.end:
   lw t1, 256(sp)
   add t0, s0, t1
   sw t0, 260(sp)
-  li a0, 260(sp)
+  lw a0, 260(sp)
 
   addi sp, sp, 0
   li a7, 93
