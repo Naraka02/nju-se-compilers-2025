@@ -190,6 +190,7 @@ public class AsmGenerator {
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
+                emit("\n");
             }
         }
 
