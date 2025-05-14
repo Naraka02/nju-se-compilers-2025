@@ -192,7 +192,7 @@ public class AsmGenerator {
                     case LLVMBr:
                         System.out.println(op1Str + " " + op2Str + " " + destReg);
                         emit(String.format("  j %s\n", op1Str));
-                        break;
+                       // break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
