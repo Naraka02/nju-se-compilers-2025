@@ -13,7 +13,7 @@ main:
 mainEntry:
   li t0, 3
   mv t1, t0
-  sw t1, s0
+  mv s0, t1
   la t2, a
   lw s1, 0(t2)
   add a0, s0, s1
@@ -29,9 +29,9 @@ mainEntry:
   la t2, b
   lw a4, 0(t2)
   add a5, a3, a4
-  sw t1, a6
+  mv a6, t1
   add a7, a5, a6
-  sw a2, s2
+  mv s2, a2
   add s3, a7, s2
   mv a0, s3
   addi sp, sp, 0
