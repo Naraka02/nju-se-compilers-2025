@@ -91,9 +91,14 @@ public class RegisterAllocator {
     }
 
     private void expireOldIntervals(LiveInterval interval) {
-        while (!active.isEmpty() && active.get(active.size() - 1).end < interval.start) {
-            LiveInterval oldInterval = active.remove(active.size() - 1);
-            freeRegisters.push(oldInterval.register);
+        for (int i = 0; i < active.size(); i++) {
+            LiveInterval activeInterval = active.get(i);
+            if (activeInterval.end >= interval.start) {
+                return;
+            }
+            freeRegisters.push(activeInterval.register);
+            active.remove(i);
+            i--;
         }
     }
 
