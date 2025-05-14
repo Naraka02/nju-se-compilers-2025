@@ -31,19 +31,23 @@ g4:
 main:
   addi sp, sp, -176
 mainEntry:
-  la t0, gc1
+  la t2, gc1
+  lw t0, 0(t2)
   mv s1, t0
   li t1, 3
   mul a1, s1, t1
-  la t0, g1
+  la t2, g1
+  lw t0, 0(t2)
   mv s1, t0
   add a2, a1, s1
   mv s0, a2
-  la t0, g2
+  la t2, g2
+  lw t0, 0(t2)
   mv s1, t0
   li t1, 6
   rem a2, s1, t1
-  la t0, gc2
+  la t2, gc2
+  lw t0, 0(t2)
   mv s1, t0
   mul a3, a2, s1
   mv a2, a3
@@ -52,14 +56,16 @@ mainEntry:
   mul a4, a3, t1
   mv s1, a4
   mv a4, a2
-  la t0, g3
+  la t2, g3
+  lw t0, 0(t2)
   mv a5, t0
   add a6, a4, a5
   li t1, 4
   div a4, a6, t1
   mv a3, a4
   mv a4, s1
-  la t0, g4
+  la t2, g4
+  lw t0, 0(t2)
   mv a6, t0
   sub a5, a4, a6
   mv a4, a5
@@ -69,7 +75,8 @@ mainEntry:
   mv a5, s0
   add s2, a7, a5
   mv a6, s2
-  la t0, gc2
+  la t2, gc2
+  lw t0, 0(t2)
   mv a5, t0
   li t1, 3
   mul a7, a5, t1
@@ -81,15 +88,18 @@ mainEntry:
   mv s3, s2
   li t0, 0
   sub a7, t0, s3
-  la t0, g1
+  la t2, g1
+  lw t0, 0(t2)
   mv s3, t0
-  la t0, gc1
+  la t2, gc1
+  lw t0, 0(t2)
   mv s4, t0
   add s5, s3, s4
   mul s3, a7, s5
   mv a5, s3
   mv a7, a5
-  la t0, g2
+  la t2, g2
+  lw t0, 0(t2)
   mv s3, t0
   li t1, 2
   mul s4, s3, t1
@@ -107,7 +117,8 @@ mainEntry:
   li t1, 3
   add a7, s6, t1
   mv s3, a7
-  la t0, g3
+  la t2, g3
+  lw t0, 0(t2)
   mv a7, t0
   li t1, 5
   mul s7, a7, t1
@@ -123,7 +134,8 @@ mainEntry:
   add s8, a7, s7
   mv s6, s8
   mv s8, s6
-  la t0, gc1
+  la t2, gc1
+  lw t0, 0(t2)
   mv s7, t0
   mul a7, s8, s7
   mv s8, a7
@@ -136,7 +148,8 @@ mainEntry:
   mv a7, s7
   li t1, 50
   rem s10, a7, t1
-  la t0, gc3
+  la t2, gc3
+  lw t0, 0(t2)
   mv a7, t0
   add s11, s10, a7
   li t1, 32
@@ -165,10 +178,12 @@ mainEntry:
   rem s10, t4, t1
   mv t4, s10
   mv t3, t4
-  la t0, gc3
+  la t2, gc3
+  lw t0, 0(t2)
   mv t5, t0
   mul t6, t3, t5
-  la t0, g4
+  la t2, g4
+  lw t0, 0(t2)
   mv t3, t0
   li t1, 6
   rem t5, t3, t1
@@ -196,7 +211,8 @@ mainEntry:
   rem t6, a1, t1
   li t1, 3
   mul a1, t6, t1
-  la t0, g1
+  la t2, g1
+  lw t0, 0(t2)
   mv t6, t0
   li t1, 16
   mul t5, t6, t1
@@ -230,7 +246,8 @@ mainEntry:
   sw a1, 20(sp)
   lw t0, 20(sp)
   mv t5, t0
-  la t0, g2
+  la t2, g2
+  lw t0, 0(t2)
   mv a1, t0
   li t1, 2
   mul t6, a1, t1
@@ -238,7 +255,8 @@ mainEntry:
   sw a1, 44(sp)
   lw t0, 44(sp)
   mv a1, t0
-  la t0, gc2
+  la t2, gc2
+  lw t0, 0(t2)
   mv t6, t0
   li t1, 3
   rem t0, t6, t1
@@ -319,39 +337,46 @@ mainEntry:
   sw t0, 100(sp)
   lw t0, 100(sp)
   sw t0, 104(sp)
-  la t0, gc1
+  la t2, gc1
+  lw t0, 0(t2)
   sw t0, 108(sp)
-  la t0, gc2
+  la t2, gc2
+  lw t0, 0(t2)
   sw t0, 112(sp)
   lw t0, 108(sp)
   lw t1, 112(sp)
   add t0, t0, t1
   sw t0, 116(sp)
-  la t0, gc3
+  la t2, gc3
+  lw t0, 0(t2)
   sw t0, 120(sp)
   lw t0, 116(sp)
   lw t1, 120(sp)
   add t0, t0, t1
   sw t0, 124(sp)
-  la t0, g1
+  la t2, g1
+  lw t0, 0(t2)
   sw t0, 128(sp)
   lw t0, 124(sp)
   lw t1, 128(sp)
   add t0, t0, t1
   sw t0, 132(sp)
-  la t0, g2
+  la t2, g2
+  lw t0, 0(t2)
   sw t0, 136(sp)
   lw t0, 132(sp)
   lw t1, 136(sp)
   add t0, t0, t1
   sw t0, 140(sp)
-  la t0, g3
+  la t2, g3
+  lw t0, 0(t2)
   sw t0, 144(sp)
   lw t0, 140(sp)
   lw t1, 144(sp)
   add t0, t0, t1
   sw t0, 148(sp)
-  la t0, g4
+  la t2, g4
+  lw t0, 0(t2)
   sw t0, 152(sp)
   lw t0, 148(sp)
   lw t1, 152(sp)
