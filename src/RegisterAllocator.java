@@ -48,6 +48,7 @@ public class RegisterAllocator {
                 }
                 for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
                     String useVar = LLVMGetValueName(LLVMGetOperand(inst, i)).getString();
+                    System.out.println("useVar: " + useVar);
                     if (!useVar.isEmpty() && !def.get(block).contains(useVar)) {
                         use.get(block).add(useVar);
                     }
