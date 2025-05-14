@@ -31,7 +31,7 @@ mainEntry:
   add a6, a4, a5
   mv a7, a1
   add s2, a6, a7
-  li a0, s2
+  mv a0, s2
   addi sp, sp, 0
   li a7, 93
   ecall
