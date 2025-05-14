@@ -49,7 +49,9 @@ public class RegisterAllocator {
                 for (int i = 0; i < operandNum; i++) {
                     LLVMValueRef operand = LLVMGetOperand(inst, i);
                     String name = LLVMGetValueName(operand).getString();
-                    System.out.println("Operand: " + name + " " + opcode);
+                    if (name.isEmpty()) {
+                        continue;
+                    }
                     addInterval(index, name);
                 }
                 index++;
