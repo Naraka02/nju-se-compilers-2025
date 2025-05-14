@@ -95,8 +95,8 @@ public class RegisterAllocator {
             if (oldInterval.end >= interval.start) {
                 return;
             }
-            freeRegisters.push(oldInterval.register);
             active.remove(oldInterval);
+            freeRegisters.push(oldInterval.register);
         }
     }
 
