@@ -32,136 +32,44 @@ public class RegisterAllocator {
     private final List<LiveInterval> active = new ArrayList<>();
     private final List<LiveInterval> intervals = new ArrayList<>();
     private final Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
-    Map<LLVMBasicBlockRef, Set<String>> liveIn = new HashMap<>();
-    Map<LLVMBasicBlockRef, Set<String>> liveOut = new HashMap<>();
-    Map<LLVMBasicBlockRef, Set<String>> use = new HashMap<>();
-    Map<LLVMBasicBlockRef, Set<String>> def = new HashMap<>();
-
-    public void performLiveVariableAnalysis(List<LLVMBasicBlockRef> blocks) {
-        for (LLVMBasicBlockRef block : blocks) {
-            use.put(block, new HashSet<>());
-            def.put(block, new HashSet<>());
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                String defVar = LLVMGetValueName(inst).getString();
-                if (!defVar.isEmpty()) {
-                    def.get(block).add(defVar);
-                }
-                for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
-                    String useVar = LLVMGetValueName(LLVMGetOperand(inst, i)).getString();
-                    if (!useVar.isEmpty()) {
-                        use.get(block).add(useVar);
-                    }
-                }
-            }
-        }
-
-        for (LLVMBasicBlockRef block : blocks) {
-            liveIn.put(block, new HashSet<>());
-            liveOut.put(block, new HashSet<>());
-        }
-
-        boolean changed;
-        do {
-            changed = false;
-            for (LLVMBasicBlockRef block : blocks) {
-                Set<String> oldLiveIn = new HashSet<>(liveIn.get(block));
-                Set<String> oldLiveOut = new HashSet<>(liveOut.get(block));
-
-                Set<LLVMBasicBlockRef> successors = getSuccessors(block);
-                for (LLVMBasicBlockRef succ : successors) {
-                    liveOut.get(block).addAll(liveIn.get(succ));
-                }
-
-                Set<String> newLiveIn = new HashSet<>(use.get(block));
-                Set<String> liveOutMinusDef = new HashSet<>(liveOut.get(block));
-                liveOutMinusDef.removeAll(def.get(block));
-                newLiveIn.addAll(liveOutMinusDef);
-                liveIn.put(block, newLiveIn);
-
-                if (!liveIn.get(block).equals(oldLiveIn) || !liveOut.get(block).equals(oldLiveOut)) {
-                    changed = true;
-                }
-            }
-        } while (changed);
-
-        int idx = 0;
-        for (LLVMBasicBlockRef block : blocks) {
-            for (String var : liveIn.get(block)) {
-                if (!isBB(var, blocks)) {
-                    addInterval(idx, var);
-                }
-            }
-            idx++;
-        }
-    }
-
-    private boolean isBB(String var, List<LLVMBasicBlockRef> blocks) {
-        for (LLVMBasicBlockRef block : blocks) {
-            if (LLVMGetBasicBlockName(block).getString().equals(var)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private Set<LLVMBasicBlockRef> getSuccessors(LLVMBasicBlockRef block) {
-        Set<LLVMBasicBlockRef> successors = new HashSet<>();
-        for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
-            if (LLVMGetInstructionOpcode(inst) == LLVMBr) {
-                for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
-                    LLVMValueRef target = LLVMGetOperand(inst, i);
-                    if (LLVMIsABasicBlock(target) != null) {
-                        successors.add(LLVMValueAsBasicBlock(target));
-                    }
-                }
-            }
-        }
-        return successors;
-    }
 
     public void scanLifetime(LLVMValueRef func) {
-        List<LLVMBasicBlockRef> blocks = new ArrayList<>();
+        int index = 1;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            blocks.add(bb);
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                int operandNum = LLVMGetNumOperands(inst);
+                int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMBr) {
+                    continue;
+                }
+                if (!LLVMGetValueName(inst).getString().isEmpty() && opcode != LLVMICmp) {
+                    String name = LLVMGetValueName(inst).getString();
+                    addInterval(index, name);
+                }
+                for (int i = 0; i < operandNum; i++) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, i);
+                    String name = LLVMGetValueName(operand).getString();
+                    if (name.isEmpty()) {
+                        continue;
+                    }
+                    addInterval(index, name);
+                }
+                index++;
+            }
         }
-        performLiveVariableAnalysis(blocks);
-
-//        int index = 1;
-//        for (LLVMBasicBlockRef bb : blocks) {
-//            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-//                int operandNum = LLVMGetNumOperands(inst);
-//                int opcode = LLVMGetInstructionOpcode(inst);
-//                if (opcode == LLVMBr) {
-//                    continue;
-//                }
-//                if (!LLVMGetValueName(inst).getString().isEmpty() && opcode != LLVMICmp) {
-//                    String name = LLVMGetValueName(inst).getString();
-//                    addInterval(index, name);
-//                }
-//                for (int i = 0; i < operandNum; i++) {
-//                    LLVMValueRef operand = LLVMGetOperand(inst, i);
-//                    String name = LLVMGetValueName(operand).getString();
-//                    if (name.isEmpty()) {
-//                        continue;
-//                    }
-//                    addInterval(index, name);
-//                }
-//                index++;
-//            }
-//        }
     }
 
-    private void addInterval(int idx, String varName) {
-        boolean found = false;
+    private void addInterval(int index, String name) {
+        boolean isPresent = false;
         for (LiveInterval interval : intervals) {
-            if (interval.variable.equals(varName)) {
-                interval.end = idx;
-                found = true;
+            if (interval.variable.equals(name)) {
+                interval.end = index;
+                isPresent = true;
                 break;
             }
         }
-        if (!found) {
-            intervals.add(new LiveInterval(idx, idx, null, varName));
+        if (!isPresent) {
+            intervals.add(new LiveInterval(index, index, null, name));
         }
     }
 
