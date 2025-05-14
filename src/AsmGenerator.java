@@ -67,7 +67,6 @@ public class AsmGenerator {
     }
 
     public void opStore(String src, String dest) {
-        System.out.println("opStore: " + src + " -> " + dest);
         String srcReg = prepareOperand(src, "t0");
         if (isRegister(dest)) {
             emit(String.format("  mv %s, %s\n", dest, srcReg));
@@ -80,14 +79,37 @@ public class AsmGenerator {
     }
 
     public void opLoad(String dest, String src) {
-        String srcReg = prepareOperand(src, "t0");
-        if (isRegister(dest)) {
-            emit(String.format("  mv %s, %s\n", dest, srcReg));
-        } else if (isOnStack(dest)) {
-            emit(String.format("  sw %s, %s\n", srcReg, dest));
+        if (isRegister(src)) {
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, src));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", src, dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", src, "0(t2)"));
+            }
+        } else if (isOnStack(src)) {
+            if (isRegister(dest)) {
+                emit(String.format("  lw %s, %s\n", dest, src));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  lw %s, %s\n", "t0", src));
+                emit(String.format("  sw %s, %s\n", "t0", dest));
+            } else {
+                emit(String.format("  lw %s, %s\n", "t0", src));
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            }
         } else {
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  sw %s, %s\n", srcReg, "0(t2)"));
+            emit(String.format("  la %s, %s\n", "t2", src));
+            emit(String.format("  lw %s, %s\n", "t0", "0(t2)"));
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, "t0"));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", "t0", dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            }
         }
     }
 
