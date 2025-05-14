@@ -20,35 +20,42 @@ mainEntry:
   mv a1, t0
   mv s1, a1
   j while.cond
+
 while.cond:
   mv a1, s1
   li t1, 0
   bne a1, t1, while.end
   j while.body
+
 while.body:
   mv a1, s0
   mv a2, s1
   bgt a1, a2, if.else
   j if.then
+
 if.then:
   mv a3, s0
   mv a2, s1
   sub a1, a3, a2
   mv s0, a1
   j if.end
+
 if.else:
   mv a1, s1
   mv a2, s0
   sub a3, a1, a2
   mv s1, a3
   j if.end
+
 if.end:
   j while.cond
+
 while.end:
   mv a2, s0
   mv s1, a2
   mv a2, s1
   mv a0, a2
+
   addi sp, sp, 0
   li a7, 93
   ecall
