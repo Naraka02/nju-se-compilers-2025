@@ -230,7 +230,7 @@ public class AsmGenerator {
                         if (operandNum == 1) {
                             emit(String.format("  j %s\n", op1Str));
                         } else if (operandNum == 3) {
-                            opBranch(icmpPredicate, icmpOp1, icmpOp2, op2Str, op3Str);
+                            opBranch(icmpPredicate, icmpOp1, icmpOp2, op3Str, op2Str);
                         }
                         break;
                     case LLVMICmp:
