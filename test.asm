@@ -204,6 +204,6 @@ while.end:
   add a1, a6, a2
   mv a0, a1
 
-  addi sp, sp, 0
+  addi sp, sp, 48
   li a7, 93
   ecall
