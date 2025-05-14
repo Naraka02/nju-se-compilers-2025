@@ -27,6 +27,7 @@ public class AsmGenerator {
     }
 
     public void opStore(String dest, String src) {
+        System.out.println(dest + " " + src);
         if (isInteger(src)) {
             emit(String.format("  li %s, %s\n", "t0", src));
             emit(String.format("  mv %s, %s\n", dest, "t0"));
@@ -61,7 +62,6 @@ public class AsmGenerator {
             Integer.parseInt(str);
             return true;
         } catch (NumberFormatException e) {
-            System.out.println(str);
             return false;
         }
     }
