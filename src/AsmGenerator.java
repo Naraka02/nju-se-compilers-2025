@@ -254,6 +254,7 @@ public class AsmGenerator {
         emit("  addi sp, sp, 0\n");
         emit("  li a7, 93\n");
         emit("  ecall\n");
+        registerAllocator.printStats();
     }
 
     private String getString(RegisterAllocator registerAllocator, LLVMValueRef op) {
