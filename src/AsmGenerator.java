@@ -118,7 +118,11 @@ public class AsmGenerator {
                 switch (opcode) {
                     case LLVMRet:
                         if (operandNum > 0) {
-                            emit(String.format("  li a0, %s\n", op1Str));
+                            if (isRegister(op1Str)) {
+                                emit(String.format("  mv a0, %s\n", op1Str));
+                            } else {
+                                emit(String.format("  li a0, %s\n", op1Str));
+                            }
                         }
                         break;
                     case LLVMAdd:
