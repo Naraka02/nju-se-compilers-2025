@@ -69,7 +69,7 @@ public class RegisterAllocator {
 
                 Set<LLVMBasicBlockRef> successors = getSuccessors(block);
                 for (LLVMBasicBlockRef succ : successors) {
-                    //liveOut.get(block).addAll(liveIn.get(succ));
+                    liveOut.get(block).addAll(liveIn.get(succ));
                 }
 
                 Set<String> newLiveIn = new HashSet<>(use.get(block));
@@ -84,11 +84,24 @@ public class RegisterAllocator {
             }
         } while (changed);
 
+        int idx = 0;
         for (LLVMBasicBlockRef block : blocks) {
-            System.out.println("Block: " + LLVMGetBasicBlockName(block).getString());
-            System.out.println("LiveIn: " + liveIn.get(block));
-            System.out.println("LiveOut: " + liveOut.get(block));
+            for (String var : liveIn.get(block)) {
+                if (!isBB(var, blocks)) {
+                    addInterval(idx, var);
+                }
+            }
+            idx++;
         }
+    }
+
+    private boolean isBB(String var, List<LLVMBasicBlockRef> blocks) {
+        for (LLVMBasicBlockRef block : blocks) {
+            if (LLVMGetBasicBlockName(block).getString().equals(var)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Set<LLVMBasicBlockRef> getSuccessors(LLVMBasicBlockRef block) {
