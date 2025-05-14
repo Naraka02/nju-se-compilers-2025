@@ -60,7 +60,8 @@ mainEntry:
   j while.cond
 
 while.cond:
-  lw a5, 32(sp)
+  lw t0, 32(sp)
+  mv a5, t0
   li t1, 8
   blt a5, t1, while.body
   j while.end
@@ -79,13 +80,15 @@ while.body:
   div s4, s2, s3
   sub s3, s1, s4
   sw s3, 28(sp)
-  lw s3, 28(sp)
+  lw t0, 28(sp)
+  mv s3, t0
   li t1, 50
   bgt s3, t1, if.then
   j if.else38
 
 if.then:
-  lw s3, 28(sp)
+  lw t0, 28(sp)
+  mv s3, t0
   mv s4, s5
   mv s5, s6
   add s6, s4, s5
@@ -93,7 +96,8 @@ if.then:
   mv s6, s7
   div s7, s5, s6
   sw s7, 28(sp)
-  lw s7, 28(sp)
+  lw t0, 28(sp)
+  mv s7, t0
   li t1, 100
   blt s7, t1, if.then18
   j if.else
@@ -136,15 +140,19 @@ if.end37:
   j if.end51
 
 if.else38:
-  lw a2, 0(sp)
+  lw t0, 0(sp)
+  mv a2, t0
   mv a1, a6
-  lw a6, 36(sp)
+  lw t0, 36(sp)
+  mv a6, t0
   sub a4, a1, a6
-  lw a6, 4(sp)
+  lw t0, 4(sp)
+  mv a6, t0
   mul a1, a4, a6
   add a6, a2, a1
   sw a6, 0(sp)
-  lw a6, 0(sp)
+  lw t0, 0(sp)
+  mv a6, t0
   li t1, 200
   bgt a6, t1, if.then48
   j if.else49
@@ -159,31 +167,40 @@ if.end50:
   j if.end51
 
 if.end51:
-  lw a6, 12(sp)
-  lw a1, 16(sp)
+  lw t0, 12(sp)
+  mv a6, t0
+  lw t0, 16(sp)
+  mv a1, t0
   mul a2, a6, a1
-  lw a1, 20(sp)
+  lw t0, 20(sp)
+  mv a1, t0
   rem a6, a2, a1
-  lw a1, 24(sp)
+  lw t0, 24(sp)
+  mv a1, t0
   add a2, a6, a1
   sw a2, 8(sp)
-  lw a2, 8(sp)
+  lw t0, 8(sp)
+  mv a2, t0
   li t1, 2
   div a1, a2, t1
-  lw a2, 32(sp)
+  lw t0, 32(sp)
+  mv a2, t0
   li t1, 3
   rem a6, a2, t1
   mul a2, a1, a6
   sw a2, 24(sp)
-  lw a2, 32(sp)
+  lw t0, 32(sp)
+  mv a2, t0
   li t1, 1
   add a6, a2, t1
   sw a6, 32(sp)
   j while.cond
 
 while.end:
-  lw a6, 28(sp)
-  lw a2, 24(sp)
+  lw t0, 28(sp)
+  mv a6, t0
+  lw t0, 24(sp)
+  mv a2, t0
   add a1, a6, a2
   mv a0, a1
 

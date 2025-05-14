@@ -115,25 +115,15 @@ public class AsmGenerator {
                 op = "unknown";
         }
 
-        String reg1 = src1, reg2 = src2;
+        String reg1 = prepareOperand(src1, "t0");
+        String reg2 = prepareOperand(src2, "t1");
 
-        if (isOnStack(src1)) {
-            emit(String.format("  lw %s, %s\n", "t0", src1));
-            reg1 = "t0";
-        } else if (isInteger(src1)) {
-            emit(String.format("  li %s, %s\n", "t0", src1));
-            reg1 = "t0";
+        if (isOnStack(dest)) {
+            emit(String.format("  %s %s, %s, %s\n", op, "t0", reg1, reg2));
+            emit(String.format("  sw %s, %s\n", "t0", dest));
+        } else {
+            emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
         }
-
-        if (isOnStack(src2)) {
-            emit(String.format("  lw %s, %s\n", "t1", src2));
-            reg2 = "t1";
-        } else if (isInteger(src2)) {
-            emit(String.format("  li %s, %s\n", "t1", src2));
-            reg2 = "t1";
-        }
-
-        emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
     }
 
     public void opBranch(int predicate, String op1, String op2, String trueTarget, String falseTarget) {
@@ -161,6 +151,7 @@ public class AsmGenerator {
                 op = "unknown";
         }
 
+        System.out.println("Branching: " + op1 + " " + op2 + " -> " + trueTarget + ", " + falseTarget);
         String reg1 = prepareOperand(op1, "t0");
         String reg2 = prepareOperand(op2, "t1");
 
