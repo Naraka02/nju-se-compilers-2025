@@ -12,28 +12,51 @@ mainEntry:
   j while.cond
 
 while.cond:
-  mv s3, s0
-  mv s4, t3
-  blt s3, s4, while.body
+  la t2, tmp_
+  sw s0, 0(t2)
+  la t2, tmp_1
+  sw t3, 0(t2)
+  la t2, tmp_
+  lw t0, 0(t2)
+  la t2, tmp_1
+  lw t1, 0(t2)
+  blt t0, t1, while.body
   j while.end23
 
 while.body:
-  mv s4, s0
-  mv s2, s4
+  la t2, tmp_2
+  sw s0, 0(t2)
+  la t2, tmp_2
+  lw t0, 0(t2)
+  mv s2, t0
   j while.cond3
 
 while.cond3:
-  mv s4, s2
-  mv s3, t3
-  blt s4, s3, while.body7
+  la t2, tmp_4
+  sw s2, 0(t2)
+  la t2, tmp_5
+  sw t3, 0(t2)
+  la t2, tmp_4
+  lw t0, 0(t2)
+  la t2, tmp_5
+  lw t1, 0(t2)
+  blt t0, t1, while.body7
   j while.end
 
 while.body7:
-  mv s3, s2
-  mv s4, t3
+  la t2, tmp_8
+  sw s2, 0(t2)
+  la t2, tmp_9
+  sw t3, 0(t2)
+  la t2, tmp_9
+  lw t0, 0(t2)
   li t1, 1
-  sub t3, s4, t1
-  beq s3, t3, if.then
+  sub sub, t0, t1
+  la t2, tmp_8
+  lw t0, 0(t2)
+  la t2, sub
+  lw t1, 0(t2)
+  beq t0, t1, if.then
   j if.else
 
 if.then:
@@ -43,44 +66,71 @@ if.else:
   j if.end
 
 if.end:
-  mv t3, s2
+  la t2, tmp_11
+  sw s2, 0(t2)
+  la t2, tmp_11
+  lw t0, 0(t2)
   li t1, 2
-  rem s3, t3, t1
+  rem rem, t0, t1
+  la t2, rem
+  lw t0, 0(t2)
   li t1, 0
-  beq s3, t1, if.then13
+  beq t0, t1, if.then13
   j if.else15
 
 if.then13:
-  mv s3, s2
+  la t2, tmp_14
+  sw s2, 0(t2)
+  la t2, tmp_14
+  lw t0, 0(t2)
   li t1, 1
-  add t3, s3, t1
-  mv s2, t3
+  add add, t0, t1
+  la t2, add
+  lw t0, 0(t2)
+  mv s2, t0
   j while.cond3
 
 if.else15:
   j if.end16
 
 if.end16:
-  mv t3, s1
+  la t2, tmp_17
+  sw s1, 0(t2)
+  la t2, tmp_17
+  lw t0, 0(t2)
   li t1, 1
-  add s3, t3, t1
-  mv s1, s3
-  mv s3, s2
+  add add18, t0, t1
+  la t2, add18
+  lw t0, 0(t2)
+  mv s1, t0
+  la t2, tmp_19
+  sw s2, 0(t2)
+  la t2, tmp_19
+  lw t0, 0(t2)
   li t1, 1
-  add t3, s3, t1
-  mv s2, t3
+  add add20, t0, t1
+  la t2, add20
+  lw t0, 0(t2)
+  mv s2, t0
   j while.cond3
 
 while.end:
-  mv t3, s0
+  la t2, tmp_21
+  sw s0, 0(t2)
+  la t2, tmp_21
+  lw t0, 0(t2)
   li t1, 1
-  add s2, t3, t1
-  mv s0, s2
+  add add22, t0, t1
+  la t2, add22
+  lw t0, 0(t2)
+  mv s0, t0
   j while.cond
 
 while.end23:
-  mv s2, s1
-  mv a0, s2
+  la t2, tmp_24
+  sw s1, 0(t2)
+  la a0, tmp_24
+  lw a0, 0(a0)
 
   addi sp, sp, 0
   li a7, 93
