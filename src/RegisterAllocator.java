@@ -33,9 +33,97 @@ public class RegisterAllocator {
     private final List<LiveInterval> intervals = new ArrayList<>();
     private final Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
 
+    public void performLiveVariableAnalysis(List<LLVMBasicBlockRef> blocks) {
+        Map<LLVMBasicBlockRef, Set<String>> liveIn = new HashMap<>();
+        Map<LLVMBasicBlockRef, Set<String>> liveOut = new HashMap<>();
+        Map<LLVMBasicBlockRef, Set<String>> use = new HashMap<>();
+        Map<LLVMBasicBlockRef, Set<String>> def = new HashMap<>();
+
+        // Step 1: Initialize use and def sets
+        for (LLVMBasicBlockRef block : blocks) {
+            use.put(block, new HashSet<>());
+            def.put(block, new HashSet<>());
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                String defVar = LLVMGetValueName(inst).getString();
+                if (!defVar.isEmpty() && !def.get(block).contains(defVar)) {
+                    def.get(block).add(defVar);
+                }
+                for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
+                    String useVar = LLVMGetValueName(LLVMGetOperand(inst, i)).getString();
+                    if (!useVar.isEmpty() && !def.get(block).contains(useVar)) {
+                        use.get(block).add(useVar);
+                    }
+                }
+            }
+        }
+
+        // Step 2: Initialize liveIn and liveOut sets
+        for (LLVMBasicBlockRef block : blocks) {
+            liveIn.put(block, new HashSet<>());
+            liveOut.put(block, new HashSet<>());
+        }
+
+        // Step 3: Iterative propagation
+        boolean changed;
+        do {
+            changed = false;
+            for (LLVMBasicBlockRef block : blocks) {
+                Set<String> oldLiveIn = new HashSet<>(liveIn.get(block));
+                Set<String> oldLiveOut = new HashSet<>(liveOut.get(block));
+
+                // liveOut[B] = ∪ liveIn[S] for all successors S
+                Set<LLVMBasicBlockRef> successors = getSuccessors(block);
+                for (LLVMBasicBlockRef succ : successors) {
+                    liveOut.get(block).addAll(liveIn.get(succ));
+                }
+
+                // liveIn[B] = use[B] ∪ (liveOut[B] - def[B])
+                Set<String> newLiveIn = new HashSet<>(use.get(block));
+                Set<String> liveOutMinusDef = new HashSet<>(liveOut.get(block));
+                liveOutMinusDef.removeAll(def.get(block));
+                newLiveIn.addAll(liveOutMinusDef);
+                liveIn.put(block, newLiveIn);
+
+                // Check if anything changed
+                if (!liveIn.get(block).equals(oldLiveIn) || !liveOut.get(block).equals(oldLiveOut)) {
+                    changed = true;
+                }
+            }
+        } while (changed);
+
+        // Step 4: Use liveIn and liveOut for further processing
+        for (LLVMBasicBlockRef block : blocks) {
+            System.out.println("Block: " + LLVMGetBasicBlockName(block).getString());
+            System.out.println("LiveIn: " + liveIn.get(block));
+            System.out.println("LiveOut: " + liveOut.get(block));
+        }
+    }
+
+    // Helper to get successors of a block
+    private Set<LLVMBasicBlockRef> getSuccessors(LLVMBasicBlockRef block) {
+        Set<LLVMBasicBlockRef> successors = new HashSet<>();
+        for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
+            if (LLVMGetInstructionOpcode(inst) == LLVMBr) {
+                for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
+                    LLVMValueRef target = LLVMGetOperand(inst, i);
+                    if (LLVMIsABasicBlock(target) != null) {
+                        successors.add(LLVMValueAsBasicBlock(target));
+                    }
+                }
+            }
+        }
+        return successors;
+    }
+
     public void scanLifetime(LLVMValueRef func) {
-        int index = 1;
+        List<LLVMBasicBlockRef> blocks = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            blocks.add(bb);
+        }
+        performLiveVariableAnalysis(blocks);
+
+        int index = 1;
+        for (LLVMBasicBlockRef bb : blocks) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int operandNum = LLVMGetNumOperands(inst);
                 int opcode = LLVMGetInstructionOpcode(inst);
