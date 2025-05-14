@@ -26,8 +26,7 @@ public class AsmGenerator {
         emit(String.format("  %s %s, %s\n", op, dest, src));
     }
 
-    public void opStore(String dest, String src) {
-        System.out.println(dest + " " + src);
+    public void opStore(String src, String dest) {
         if (isInteger(src)) {
             emit(String.format("  li %s, %s\n", "t0", src));
             emit(String.format("  mv %s, %s\n", dest, "t0"));
