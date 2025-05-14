@@ -126,15 +126,25 @@ public class AsmGenerator {
                 op = "unknown";
         }
 
-        if (isInteger(src2)) {
-            emit(String.format("  li %s, %s\n", "t1", src2));
-            emit(String.format("  %s %s, %s, %s\n", op, dest, src1, "t1"));
+        String reg1 = src1, reg2 = src2;
+
+        if (isOnStack(src1)) {
+            emit(String.format("  lw %s, %s\n", "t0", src1));
+            reg1 = "t0";
         } else if (isInteger(src1)) {
-            emit(String.format("  li %s, %s\n", "t1", src1));
-            emit(String.format("  %s %s, %s, %s\n", op, dest, src2, "t1"));
-        } else {
-            emit(String.format("  %s %s, %s, %s\n", op, dest, src1, src2));
+            emit(String.format("  li %s, %s\n", "t0", src1));
+            reg1 = "t0";
         }
+
+        if (isOnStack(src2)) {
+            emit(String.format("  lw %s, %s\n", "t1", src2));
+            reg2 = "t1";
+        } else if (isInteger(src2)) {
+            emit(String.format("  li %s, %s\n", "t1", src2));
+            reg2 = "t1";
+        }
+
+        emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
     }
 
     private boolean isInteger(String str) {
