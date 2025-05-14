@@ -86,8 +86,8 @@ mainEntry:
   sub a5, a7, s3
   mv s2, a5
   mv s3, s2
-  li t1, 0
-  sub a7, s3, t1
+  li t0, 0
+  sub a7, t0, s3
   la t2, g1
   lw t0, 0(t2)
   mv s3, t0
@@ -253,9 +253,11 @@ mainEntry:
   mv t6, t0
   li t1, 3
   rem 32(sp), t6, t1
+  lw t0, 32(sp)
   li t1, 2
-  add 36(sp), 32(sp), t1
-  div 40(sp), a1, 36(sp)
+  add 36(sp), t0, t1
+  lw t1, 36(sp)
+  div 40(sp), a1, t1
   lw t0, 40(sp)
   sw t0, 28(sp)
   mv a1, s0
@@ -271,8 +273,8 @@ mainEntry:
   mul t6, t5, t1
   li t1, 13
   rem t5, t6, t1
-  li t1, 34
-  add t6, t5, t1
+  li t0, 34
+  add t6, t0, t5
   sw t6, 48(sp)
   lw t5, 28(sp)
   li t1, 50
@@ -284,29 +286,36 @@ mainEntry:
   li t1, 7
   mul 56(sp), t5, t1
   sw t6, 60(sp)
-  add 64(sp), 56(sp), 60(sp)
+  lw t0, 56(sp)
+  lw t1, 60(sp)
+  add 64(sp), t0, t1
   lw t0, 64(sp)
   sw t0, 52(sp)
   lw t0, 52(sp)
   sw t0, 68(sp)
+  lw t0, 68(sp)
   li t1, 256
-  add 72(sp), 68(sp), t1
+  add 72(sp), t0, t1
   lw t0, 72(sp)
   sw t0, 52(sp)
   lw t0, 52(sp)
   sw t0, 80(sp)
+  lw t0, 80(sp)
   li t1, 2
-  mul 84(sp), 80(sp), t1
+  mul 84(sp), t0, t1
+  lw t0, 84(sp)
   li t1, 3
-  add 88(sp), 84(sp), t1
+  add 88(sp), t0, t1
   lw t0, 88(sp)
   sw t0, 76(sp)
   lw t0, 76(sp)
   sw t0, 92(sp)
+  lw t0, 92(sp)
   li t1, 1000
-  rem 96(sp), 92(sp), t1
+  rem 96(sp), t0, t1
+  lw t0, 96(sp)
   li t1, 2
-  mul 100(sp), 96(sp), t1
+  mul 100(sp), t0, t1
   lw t0, 100(sp)
   sw t0, 104(sp)
   la t2, gc1
@@ -315,29 +324,43 @@ mainEntry:
   la t2, gc2
   lw t0, 0(t2)
   sw t0, 112(sp)
-  add 116(sp), 108(sp), 112(sp)
+  lw t0, 108(sp)
+  lw t1, 112(sp)
+  add 116(sp), t0, t1
   la t2, gc3
   lw t0, 0(t2)
   sw t0, 120(sp)
-  add 124(sp), 116(sp), 120(sp)
+  lw t0, 116(sp)
+  lw t1, 120(sp)
+  add 124(sp), t0, t1
   la t2, g1
   lw t0, 0(t2)
   sw t0, 128(sp)
-  add 132(sp), 124(sp), 128(sp)
+  lw t0, 124(sp)
+  lw t1, 128(sp)
+  add 132(sp), t0, t1
   la t2, g2
   lw t0, 0(t2)
   sw t0, 136(sp)
-  add 140(sp), 132(sp), 136(sp)
+  lw t0, 132(sp)
+  lw t1, 136(sp)
+  add 140(sp), t0, t1
   la t2, g3
   lw t0, 0(t2)
   sw t0, 144(sp)
-  add 148(sp), 140(sp), 144(sp)
+  lw t0, 140(sp)
+  lw t1, 144(sp)
+  add 148(sp), t0, t1
   la t2, g4
   lw t0, 0(t2)
   sw t0, 152(sp)
-  add 156(sp), 148(sp), 152(sp)
+  lw t0, 148(sp)
+  lw t1, 152(sp)
+  add 156(sp), t0, t1
   sw s0, 160(sp)
-  add s0, 156(sp), 160(sp)
+  lw t0, 156(sp)
+  lw t1, 160(sp)
+  add s0, t0, t1
   mv t5, a2
   add a2, s0, t5
   mv s0, s1
