@@ -40,8 +40,7 @@ if.then:
   j if.end
 
 if.else:
-  la t2, 4294967295
-  lw t0, 0(t2)
+  li t0, -1
   mv a6, t0
   j if.end
 
