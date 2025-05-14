@@ -240,7 +240,6 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMICmp:
-                        System.out.println(destReg + " " + op1Str + " " + op2Str);
                         icmpPredicate = LLVMGetICmpPredicate(inst);
                         icmpOp1 = op1Str;
                         icmpOp2 = op2Str;
