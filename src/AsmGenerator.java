@@ -245,6 +245,7 @@ public class AsmGenerator {
                         icmpOp2 = op2Str;
                         break;
                     case LLVMZExt:
+                        emit(String.format("  mv %s, %s\n", destReg, op1Str));
                         break;
                     case LLVMXor:
                         emit(String.format("  seqz %s, %s\n", destReg, op1Str));
