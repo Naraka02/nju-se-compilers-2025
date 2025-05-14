@@ -190,7 +190,7 @@ public class AsmGenerator {
                         opLoad(destReg, op1Str);
                         break;
                     case LLVMBr:
-                        emit(String.format("  j %s\n", LLVMGetBasicBlockName(LLVMGetIncomingBlock(inst, 0))));
+                        emit(String.format("  j %s\n", op1Str));
                         break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
