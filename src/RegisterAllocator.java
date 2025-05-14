@@ -32,14 +32,12 @@ public class RegisterAllocator {
     private final List<LiveInterval> active = new ArrayList<>();
     private final List<LiveInterval> intervals = new ArrayList<>();
     private final Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
+    Map<LLVMBasicBlockRef, Set<String>> liveIn = new HashMap<>();
+    Map<LLVMBasicBlockRef, Set<String>> liveOut = new HashMap<>();
+    Map<LLVMBasicBlockRef, Set<String>> use = new HashMap<>();
+    Map<LLVMBasicBlockRef, Set<String>> def = new HashMap<>();
 
     public void performLiveVariableAnalysis(List<LLVMBasicBlockRef> blocks) {
-        Map<LLVMBasicBlockRef, Set<String>> liveIn = new HashMap<>();
-        Map<LLVMBasicBlockRef, Set<String>> liveOut = new HashMap<>();
-        Map<LLVMBasicBlockRef, Set<String>> use = new HashMap<>();
-        Map<LLVMBasicBlockRef, Set<String>> def = new HashMap<>();
-
-        // Step 1: Initialize use and def sets
         for (LLVMBasicBlockRef block : blocks) {
             use.put(block, new HashSet<>());
             def.put(block, new HashSet<>());
@@ -57,13 +55,11 @@ public class RegisterAllocator {
             }
         }
 
-        // Step 2: Initialize liveIn and liveOut sets
         for (LLVMBasicBlockRef block : blocks) {
             liveIn.put(block, new HashSet<>());
             liveOut.put(block, new HashSet<>());
         }
 
-        // Step 3: Iterative propagation
         boolean changed;
         do {
             changed = false;
@@ -71,27 +67,23 @@ public class RegisterAllocator {
                 Set<String> oldLiveIn = new HashSet<>(liveIn.get(block));
                 Set<String> oldLiveOut = new HashSet<>(liveOut.get(block));
 
-                // liveOut[B] = ∪ liveIn[S] for all successors S
                 Set<LLVMBasicBlockRef> successors = getSuccessors(block);
                 for (LLVMBasicBlockRef succ : successors) {
-                    liveOut.get(block).addAll(liveIn.get(succ));
+                    //liveOut.get(block).addAll(liveIn.get(succ));
                 }
 
-                // liveIn[B] = use[B] ∪ (liveOut[B] - def[B])
                 Set<String> newLiveIn = new HashSet<>(use.get(block));
                 Set<String> liveOutMinusDef = new HashSet<>(liveOut.get(block));
                 liveOutMinusDef.removeAll(def.get(block));
                 newLiveIn.addAll(liveOutMinusDef);
                 liveIn.put(block, newLiveIn);
 
-                // Check if anything changed
                 if (!liveIn.get(block).equals(oldLiveIn) || !liveOut.get(block).equals(oldLiveOut)) {
                     changed = true;
                 }
             }
         } while (changed);
 
-        // Step 4: Use liveIn and liveOut for further processing
         for (LLVMBasicBlockRef block : blocks) {
             System.out.println("Block: " + LLVMGetBasicBlockName(block).getString());
             System.out.println("LiveIn: " + liveIn.get(block));
@@ -99,7 +91,6 @@ public class RegisterAllocator {
         }
     }
 
-    // Helper to get successors of a block
     private Set<LLVMBasicBlockRef> getSuccessors(LLVMBasicBlockRef block) {
         Set<LLVMBasicBlockRef> successors = new HashSet<>();
         for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
@@ -147,17 +138,17 @@ public class RegisterAllocator {
         }
     }
 
-    private void addInterval(int index, String name) {
-        boolean isPresent = false;
+    private void addInterval(int idx, String varName) {
+        boolean found = false;
         for (LiveInterval interval : intervals) {
-            if (interval.variable.equals(name)) {
-                interval.end = index;
-                isPresent = true;
+            if (interval.variable.equals(varName)) {
+                interval.end = idx;
+                found = true;
                 break;
             }
         }
-        if (!isPresent) {
-            intervals.add(new LiveInterval(index, index, null, name));
+        if (!found) {
+            intervals.add(new LiveInterval(idx, idx, null, varName));
         }
     }
 
