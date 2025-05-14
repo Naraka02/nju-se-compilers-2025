@@ -43,13 +43,12 @@ public class RegisterAllocator {
             def.put(block, new HashSet<>());
             for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 String defVar = LLVMGetValueName(inst).getString();
-                if (!defVar.isEmpty() && !def.get(block).contains(defVar)) {
+                if (!defVar.isEmpty()) {
                     def.get(block).add(defVar);
                 }
                 for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
                     String useVar = LLVMGetValueName(LLVMGetOperand(inst, i)).getString();
-                    System.out.println("useVar: " + useVar);
-                    if (!useVar.isEmpty() && !def.get(block).contains(useVar)) {
+                    if (!useVar.isEmpty()) {
                         use.get(block).add(useVar);
                     }
                 }
