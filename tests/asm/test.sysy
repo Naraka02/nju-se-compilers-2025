@@ -1,21 +1,30 @@
-const int g1 = 3, g2 = 7, g3 = 11;
-
 int main() {
-    // 多阶段重新赋值
-    int a = g1 * 2;               // 3 * 2=6
-    a = a + g2 % 4;               // 6+3=9
-    a = a * (g3 - 8);             // 9*(11-8)=27
+    int a=1, b=2, c=3, d=4, e=5;
+    int f=6, g=7, h=8, i=9, j=10;
+    int k=11, l=12, m=13, n=14, o=15;
+    int p=16, q=17, r=18, s=19, t=20;
+    int u=21, v=22, w=23, x=24, y=25;
+    int z=26, tmp, count=0;
 
-    // 带const的中间计算
-    const int b = (a / 3) + g2;   // 27/3=9 +7=16
-    int c = b * 4;                // 16 * 4=64
-    c = c - (g1 + 15);            // 64-18=46
+    while (count < 8) {
+        tmp = ((a * b) + (c % d)) - (e / f);
+        if (tmp > 50) {
+            tmp = tmp * (g + h) / i;
+            if (tmp < 100) {
+                j = j + (k * l) % m;
+            } else {
+                n = n - (o * p) / q;
+                if (n < 0) break;
+            }
+        } else {
+            r = r + (s - t) * u;
+            if (r > 200) continue;
+        }
 
-    // 复合赋值操作
-    int d = (g2 + 1) * (c % 6);   // 8 * 4=32
-    d = d + (b % (g3 * 2)) * 2;   // 16%22=16 →32+32=64
-    d = d / (g1 + 1);             // 64/4=16
+        v = (w * x) % y + z;
+        z = (v / 2) * (count % 3);
+        count = count + 1;
+    }
 
-    // 最终表达式
-    return (a * (d%3 * 2) * c) - (b + g2 * 5);
+    return tmp + z;
 }
