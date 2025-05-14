@@ -120,7 +120,7 @@ public class RegisterAllocator {
         for (LiveInterval interval : intervals) {
             if (interval.variable.equals(name)) {
                 if (interval.register.equals("a1")) {
-                    return name;
+                    System.out.println("name: " + name);
                 }
                 return interval.register;
             }
