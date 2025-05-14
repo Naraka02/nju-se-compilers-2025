@@ -125,6 +125,38 @@ public class AsmGenerator {
         }
     }
 
+    public void opBranch(int predicate, String op1, String op2, String trueTarget, String falseTarget) {
+        String op;
+        switch (predicate) {
+            case LLVMIntEQ:
+                op = "beq";
+                break;
+            case LLVMIntNE:
+                op = "bne";
+                break;
+            case LLVMIntSGT:
+                op = "bgt";
+                break;
+            case LLVMIntSGE:
+                op = "bge";
+                break;
+            case LLVMIntSLT:
+                op = "blt";
+                break;
+            case LLVMIntSLE:
+                op = "ble";
+                break;
+            default:
+                op = "unknown";
+        }
+
+        String reg1 = prepareOperand(op1, "t0");
+        String reg2 = prepareOperand(op2, "t1");
+
+        emit(String.format("  %s %s, %s, %s\n", op, reg1, reg2, trueTarget));
+        emit(String.format("  j %s\n", falseTarget));
+    }
+
     public void visitModule(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
             emit("  .data\n");
@@ -146,6 +178,9 @@ public class AsmGenerator {
 
         emit(String.format("  .globl %s\n", funcName));
         emit(String.format("%s:\n", funcName));
+
+        int icmpPredicate = 0;
+        String icmpOp1 = "", icmpOp2 = "";
 
         registerAllocator.scanLifetime(func);
         int stackSize = registerAllocator.allocate();
@@ -195,11 +230,13 @@ public class AsmGenerator {
                         if (operandNum == 1) {
                             emit(String.format("  j %s\n", op1Str));
                         } else if (operandNum == 3) {
-                            emit(String.format("  beq %s, %s, %s\n", op1Str, op2Str, op3Str));
+                            opBranch(icmpPredicate, op1Str, op2Str, icmpOp1, icmpOp2);
                         }
                         break;
                     case LLVMICmp:
-
+                        icmpPredicate = LLVMGetICmpPredicate(inst);
+                        icmpOp1 = op1Str;
+                        icmpOp2 = op2Str;
                         break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
