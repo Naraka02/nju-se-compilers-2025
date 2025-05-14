@@ -14,13 +14,16 @@ mainEntry:
   br i1 %cmp, label %if.then, label %if.else
 
 if.then:                                          ; preds = %mainEntry
-  store i32 0, i32* %a, align 4
+  %tmp_2 = load i32, i32* %a, align 4
+  %tmp_3 = load i32, i32* %b, align 4
+  %add4 = add nsw i32 %tmp_2, %tmp_3
+  store i32 %add4, i32* %a, align 4
   br label %if.end
 
 if.else:                                          ; preds = %mainEntry
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  %tmp_2 = load i32, i32* %a, align 4
-  ret i32 %tmp_2
+  %tmp_5 = load i32, i32* %a, align 4
+  ret i32 %tmp_5
 }
