@@ -257,7 +257,7 @@ public class AsmGenerator {
                 opStr = LLVMGetValueName(op).getString();
             } else if(LLVMIsAConstantInt(op) != null) {
                 opStr = LLVMConstIntGetZExtValue(op) + "";
-                System.out.println("opStr: " + opStr);
+                System.out.println("opStr: " + LLVMGetValueName(op).getString());
             } else {
                 opStr = registerAllocator.getRegister(LLVMGetValueName(op).getString());
             }
