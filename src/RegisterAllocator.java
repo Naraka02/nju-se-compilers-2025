@@ -72,7 +72,7 @@ public class RegisterAllocator {
                 active.sort(Comparator.comparingInt(i -> i.end));
             }
         }
-        return (stackOffset + 15) / 16;
+        return (stackOffset + 15) / 16 * 16;
     }
 
     private void expireOldIntervals(LiveInterval interval) {
