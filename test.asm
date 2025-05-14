@@ -12,28 +12,27 @@ main:
   addi sp, sp, 0
 mainEntry:
   li t0, 3
-  mv t1, t0
-  mv s0, t1
+  mv s0, t0
+  mv s1, s0
   la t2, a
-  lw s1, 0(t2)
-  add a1, s0, s1
-  addi t0, a1, 1
-  mv a2, t0
+  lw a1, 0(t2)
+  add a2, s1, a1
+  li t1, a2  add a3, 1, t1
   la t2, b
   lw t0, 0(t2)
-  mv a2, t0
-  li t0, 10
   mv a3, t0
+  li t0, 10
+  mv a4, t0
   la t2, a
-  lw a4, 0(t2)
-  la t2, b
   lw a5, 0(t2)
-  add a6, a4, a5
-  mv a7, t1
-  add s2, a6, a7
-  mv s3, a3
-  add s4, s2, s3
-  mv a0, s4
+  la t2, b
+  lw a6, 0(t2)
+  add a7, a5, a6
+  mv s2, s0
+  add s3, a7, s2
+  mv s4, a4
+  add s5, s3, s4
+  mv a0, s5
   addi sp, sp, 0
   li a7, 93
   ecall
