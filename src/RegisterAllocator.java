@@ -126,29 +126,29 @@ public class RegisterAllocator {
         }
         performLiveVariableAnalysis(blocks);
 
-        int index = 1;
-        for (LLVMBasicBlockRef bb : blocks) {
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                int operandNum = LLVMGetNumOperands(inst);
-                int opcode = LLVMGetInstructionOpcode(inst);
-                if (opcode == LLVMBr) {
-                    continue;
-                }
-                if (!LLVMGetValueName(inst).getString().isEmpty() && opcode != LLVMICmp) {
-                    String name = LLVMGetValueName(inst).getString();
-                    addInterval(index, name);
-                }
-                for (int i = 0; i < operandNum; i++) {
-                    LLVMValueRef operand = LLVMGetOperand(inst, i);
-                    String name = LLVMGetValueName(operand).getString();
-                    if (name.isEmpty()) {
-                        continue;
-                    }
-                    addInterval(index, name);
-                }
-                index++;
-            }
-        }
+//        int index = 1;
+//        for (LLVMBasicBlockRef bb : blocks) {
+//            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+//                int operandNum = LLVMGetNumOperands(inst);
+//                int opcode = LLVMGetInstructionOpcode(inst);
+//                if (opcode == LLVMBr) {
+//                    continue;
+//                }
+//                if (!LLVMGetValueName(inst).getString().isEmpty() && opcode != LLVMICmp) {
+//                    String name = LLVMGetValueName(inst).getString();
+//                    addInterval(index, name);
+//                }
+//                for (int i = 0; i < operandNum; i++) {
+//                    LLVMValueRef operand = LLVMGetOperand(inst, i);
+//                    String name = LLVMGetValueName(operand).getString();
+//                    if (name.isEmpty()) {
+//                        continue;
+//                    }
+//                    addInterval(index, name);
+//                }
+//                index++;
+//            }
+//        }
     }
 
     private void addInterval(int idx, String varName) {
