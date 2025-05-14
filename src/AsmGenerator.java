@@ -192,8 +192,11 @@ public class AsmGenerator {
                         opLoad(destReg, op1Str);
                         break;
                     case LLVMBr:
-                        System.out.println(op1Str + " " + op2Str + " " + op3Str);
-                        emit(String.format("  j %s\n", op1Str));
+                        if (operandNum == 1) {
+                            emit(String.format("  j %s\n", op1Str));
+                        } else if (operandNum == 3) {
+                            emit(String.format("  beq %s, %s, %s\n", op1Str, op2Str, op3Str));
+                        }
                         break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
