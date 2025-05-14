@@ -22,21 +22,14 @@ mainEntry:
   j while.cond
 while.cond:
   mv a1, s1
-  la t2, while.end
-  lw t0, 0(t2)
-  la t2, while.body
-  lw t1, 0(t2)
-  bne t0, t1, a1
-  j 0
+  li t1, 0
+  bne a1, t1, while.end
+  j while.body
 while.body:
   mv a1, s0
   mv a2, s1
-  la t2, if.else
-  lw t0, 0(t2)
-  la t2, if.then
-  lw t1, 0(t2)
-  bgt t0, t1, a1
-  j a2
+  bgt a1, a2, if.else
+  j if.then
 if.then:
   mv a3, s0
   mv a2, s1
