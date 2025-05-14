@@ -125,4 +125,13 @@ public class RegisterAllocator {
         }
         return name;
     }
+
+    public void printStats() {
+        System.out.println("Stack offset: " + stackOffset);
+        System.out.println("Free registers: " + freeRegisters);
+        System.out.println("Active intervals: ");
+        for (LiveInterval interval : active) {
+            System.out.println("  " + interval.variable + ": " + interval.register);
+        }
+    }
 }
