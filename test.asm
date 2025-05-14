@@ -1,7 +1,7 @@
   .text
   .globl main
 main:
-  addi sp, sp, -96
+  addi sp, sp, -208
 mainEntry:
   li t0, 1
   mv t3, t0
@@ -16,31 +16,31 @@ mainEntry:
   li t0, 6
   mv s4, t0
   li t0, 7
-  sw t0, 84(sp)
+  mv s5, t0
   li t0, 8
-  sw t0, 80(sp)
+  mv s6, t0
   li t0, 9
-  sw t0, 76(sp)
+  mv s7, t0
   li t0, 10
-  sw t0, 60(sp)
+  mv s8, t0
   li t0, 11
-  sw t0, 72(sp)
+  mv s9, t0
   li t0, 12
-  sw t0, 68(sp)
+  mv s10, t0
   li t0, 13
-  sw t0, 64(sp)
+  mv s11, t0
   li t0, 14
-  sw t0, 44(sp)
+  mv a1, t0
   li t0, 15
-  sw t0, 56(sp)
+  mv a2, t0
   li t0, 16
-  sw t0, 52(sp)
+  mv a3, t0
   li t0, 17
-  sw t0, 48(sp)
+  mv a4, t0
   li t0, 18
   sw t0, 0(sp)
   li t0, 19
-  sw t0, 40(sp)
+  mv a6, t0
   li t0, 20
   sw t0, 36(sp)
   li t0, 21
@@ -67,75 +67,112 @@ while.cond:
   j while.end
 
 while.body:
-  mv a1, t3
-  mv a4, s0
-  mul a3, a1, a4
-  mv a2, s1
-  mv s8, s2
-  rem s11, a2, s8
-  add s10, a3, s11
-  mv s9, s3
-  mv s7, s4
-  div s6, s9, s7
-  sub s5, s10, s6
-  sw s5, 28(sp)
+  sw t3, 44(sp)
+  sw s0, 48(sp)
+  lw t0, 44(sp)
+  lw t1, 48(sp)
+  mul t0, t0, t1
+  sw t0, 52(sp)
+  sw s1, 56(sp)
+  sw s2, 60(sp)
+  lw t0, 56(sp)
+  lw t1, 60(sp)
+  rem t0, t0, t1
+  sw t0, 64(sp)
+  lw t0, 52(sp)
+  lw t1, 64(sp)
+  add t0, t0, t1
+  sw t0, 68(sp)
+  sw s3, 72(sp)
+  sw s4, 76(sp)
+  lw t0, 72(sp)
+  lw t1, 76(sp)
+  div t0, t0, t1
+  sw t0, 80(sp)
+  lw t0, 68(sp)
+  lw t1, 80(sp)
+  sub t0, t0, t1
+  sw t0, 84(sp)
+  lw t0, 84(sp)
+  sw t0, 28(sp)
   lw t0, 28(sp)
-  mv s5, t0
+  sw t0, 88(sp)
+  lw t0, 88(sp)
   li t1, 50
-  bgt s5, t1, if.then
+  bgt t0, t1, if.then
   j if.else38
 
 if.then:
   lw t0, 28(sp)
-  mv s6, t0
-  lw t0, 84(sp)
-  mv s5, t0
-  lw t0, 80(sp)
-  mv s10, t0
-  add s7, s5, s10
-  mul s10, s6, s7
-  lw t0, 76(sp)
-  mv s7, t0
-  div s7, s10, s7
-  sw s7, 28(sp)
+  sw t0, 96(sp)
+  sw s5, 100(sp)
+  sw s6, 104(sp)
+  lw t0, 100(sp)
+  lw t1, 104(sp)
+  add t0, t0, t1
+  sw t0, 108(sp)
+  lw t0, 96(sp)
+  lw t1, 108(sp)
+  mul t0, t0, t1
+  sw t0, 112(sp)
+  sw s7, 116(sp)
+  lw t0, 112(sp)
+  lw t1, 116(sp)
+  div t0, t0, t1
+  sw t0, 120(sp)
+  lw t0, 120(sp)
+  sw t0, 28(sp)
   lw t0, 28(sp)
-  mv s7, t0
+  sw t0, 124(sp)
+  lw t0, 124(sp)
   li t1, 100
-  blt s7, t1, if.then18
+  blt t0, t1, if.then18
   j if.else
 
 if.then18:
-  lw t0, 60(sp)
-  mv s7, t0
-  lw t0, 72(sp)
-  mv s7, t0
-  lw t0, 68(sp)
-  mv s10, t0
-  mul s7, s7, s10
-  lw t0, 64(sp)
-  mv s10, t0
-  rem s10, s7, s10
-  add s10, s7, s10
-  sw s10, 60(sp)
+  sw s8, 132(sp)
+  sw s9, 136(sp)
+  sw s10, 140(sp)
+  lw t0, 136(sp)
+  lw t1, 140(sp)
+  mul t0, t0, t1
+  sw t0, 144(sp)
+  sw s11, 148(sp)
+  lw t0, 144(sp)
+  lw t1, 148(sp)
+  rem t0, t0, t1
+  sw t0, 152(sp)
+  lw t0, 132(sp)
+  lw t1, 152(sp)
+  add t0, t0, t1
+  sw t0, 156(sp)
+  lw t0, 156(sp)
+  mv s8, t0
   j if.end37
 
 if.else:
-  lw t0, 44(sp)
-  mv s10, t0
-  lw t0, 56(sp)
-  mv s10, t0
-  lw t0, 52(sp)
-  mv s7, t0
-  mul s10, s10, s7
-  lw t0, 48(sp)
-  mv s7, t0
-  div s7, s10, s7
-  sub s7, s10, s7
-  sw s7, 44(sp)
-  lw t0, 44(sp)
-  mv s7, t0
+  sw a1, 160(sp)
+  sw a2, 164(sp)
+  sw a3, 168(sp)
+  lw t0, 164(sp)
+  lw t1, 168(sp)
+  mul t0, t0, t1
+  sw t0, 172(sp)
+  sw a4, 176(sp)
+  lw t0, 172(sp)
+  lw t1, 176(sp)
+  div t0, t0, t1
+  sw t0, 180(sp)
+  lw t0, 160(sp)
+  lw t1, 180(sp)
+  sub t0, t0, t1
+  sw t0, 184(sp)
+  lw t0, 184(sp)
+  mv a1, t0
+  sw a1, 188(sp)
+  lw t0, 188(sp)
   li t1, 0
-  blt s7, t1, if.then35
+  blt t0, t1, if.then35
   j if.else36
 
 if.then35:
@@ -152,21 +189,22 @@ if.end37:
 
 if.else38:
   lw t0, 0(sp)
-  mv s7, t0
-  lw t0, 40(sp)
-  mv s7, t0
+  sw t0, 196(sp)
+  sw a6, 200(sp)
   lw t0, 36(sp)
-  mv s10, t0
-  sub s7, s7, s10
+  mv a5, t0
+  lw t0, 200(sp)
+  sub a6, t0, a5
   lw t0, 4(sp)
-  mv s10, t0
-  mul s10, s7, s10
-  add s10, s7, s10
-  sw s10, 0(sp)
+  mv a5, t0
+  mul a5, a6, a5
+  lw t0, 196(sp)
+  add a5, t0, a5
+  sw a5, 0(sp)
   lw t0, 0(sp)
-  mv s10, t0
+  mv a5, t0
   li t1, 200
-  bgt s10, t1, if.then48
+  bgt a5, t1, if.then48
   j if.else49
 
 if.then48:
@@ -180,41 +218,41 @@ if.end50:
 
 if.end51:
   lw t0, 12(sp)
-  mv s10, t0
+  mv a5, t0
   lw t0, 16(sp)
-  mv s10, t0
-  mul s7, s10, s10
+  mv a5, t0
+  mul a5, a5, a5
   lw t0, 20(sp)
-  mv s10, t0
-  rem s10, s7, s10
+  mv a5, t0
+  rem a5, a5, a5
   lw t0, 24(sp)
-  mv s10, t0
-  add s10, s10, s10
-  sw s10, 8(sp)
+  mv a5, t0
+  add a5, a5, a5
+  sw a5, 8(sp)
   lw t0, 8(sp)
-  mv s10, t0
+  mv a5, t0
   li t1, 2
-  div s10, s10, t1
+  div a5, a5, t1
   lw t0, 32(sp)
-  mv s10, t0
+  mv a5, t0
   li t1, 3
-  rem s10, s10, t1
-  mul s10, s10, s10
-  sw s10, 24(sp)
+  rem a5, a5, t1
+  mul a5, a5, a5
+  sw a5, 24(sp)
   lw t0, 32(sp)
-  mv s10, t0
+  mv a5, t0
   li t1, 1
-  add s10, s10, t1
-  sw s10, 32(sp)
+  add a5, a5, t1
+  sw a5, 32(sp)
   j while.cond
 
 while.end:
   lw t0, 28(sp)
-  mv s10, t0
+  mv a5, t0
   lw t0, 24(sp)
-  mv s10, t0
-  add s10, s10, s10
-  mv a0, s10
+  mv a5, t0
+  add a5, a5, a5
+  mv a0, a5
 
   addi sp, sp, 0
   li a7, 93
