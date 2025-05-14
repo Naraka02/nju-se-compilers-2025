@@ -22,7 +22,7 @@ public class RegisterAllocator {
     }
 
     private static String[] registerPool = {
-
+            "s0"
     };
 
     private int stackOffset = 0;
