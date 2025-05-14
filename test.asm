@@ -17,7 +17,8 @@ mainEntry:
   la t2, a
   lw a1, 0(t2)
   add a2, s1, a1
-  li t1, 1  add a3, a2, t1
+  li t1, 1
+  add a3, a2, t1
   la t2, b
   lw t0, 0(t2)
   mv a3, t0
