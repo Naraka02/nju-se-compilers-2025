@@ -119,8 +119,8 @@ public class AsmGenerator {
         String reg2 = prepareOperand(src2, "t1");
 
         if (isOnStack(dest)) {
-            emit(String.format("  %s %s, %s, %s\n", op, "t4", reg1, reg2));
-            emit(String.format("  sw %s, %s\n", "t4", dest));
+            emit(String.format("  %s %s, %s, %s\n", op, "t0", reg1, reg2));
+            emit(String.format("  sw %s, %s\n", "t0", dest));
         } else {
             emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
         }
