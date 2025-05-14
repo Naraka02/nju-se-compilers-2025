@@ -15,7 +15,7 @@ mainEntry:
 
 while.cond:                                       ; preds = %while.body, %mainEntry
   %tmp_ = load i32, i32* %d, align 4
-  %cmp = icmp slt i32 %tmp_, 10
+  %cmp = icmp slt i32 %tmp_, 20
   br i1 %cmp, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond

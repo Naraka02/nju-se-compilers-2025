@@ -15,7 +15,7 @@ mainEntry:
 
 while.cond:
   mv a3, a2
-  li t1, 10
+  li t1, 20
   blt a3, t1, while.body
   j while.end
 

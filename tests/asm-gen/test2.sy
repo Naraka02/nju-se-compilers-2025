@@ -3,5 +3,5 @@ int main() {
     while (d < 20) {
         d = d * (a + b) / c;
     }
-    return d;
+    return a + b + c + d;
 }
