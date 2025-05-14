@@ -44,6 +44,10 @@ public class AsmGenerator {
         }
     }
 
+    public void opLoad(String dest, String src) {
+        System.out.println("opLoad: " + dest + " " + src);
+    }
+
     private boolean isInteger(String str) {
         try {
             Integer.parseInt(str);
@@ -115,6 +119,7 @@ public class AsmGenerator {
                     case LLVMAlloca:
                         break;
                     case LLVMLoad:
+                        opLoad(destReg, op1Str);
                         break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
