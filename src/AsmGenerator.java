@@ -242,6 +242,7 @@ public class AsmGenerator {
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
             }
+            emit("\n");
         }
 
         emit("  addi sp, sp, 0\n");
