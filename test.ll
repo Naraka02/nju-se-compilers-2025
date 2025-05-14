@@ -5,14 +5,18 @@ define i32 @main() {
 mainEntry:
   %a = alloca i32, align 4
   store i32 1, i32* %a, align 4
+  %b = alloca i32, align 4
+  store i32 3, i32* %b, align 4
   %tmp_ = load i32, i32* %a, align 4
-  %tobool = icmp ne i32 %tmp_, 0
-  br i1 %tobool, label %if.then, label %if.else
+  %tmp_1 = load i32, i32* %b, align 4
+  %add = add nsw i32 %tmp_, %tmp_1
+  %cmp = icmp sgt i32 %add, 3
+  br i1 %cmp, label %if.then, label %if.else
 
 if.then:                                          ; preds = %mainEntry
-  %tmp_1 = load i32, i32* %a, align 4
-  %tobool2 = icmp ne i32 %tmp_1, 0
-  %lnot = xor i1 %tobool2, true
+  %tmp_2 = load i32, i32* %a, align 4
+  %tobool = icmp ne i32 %tmp_2, 0
+  %lnot = xor i1 %tobool, true
   %zext = zext i1 %lnot to i32
   store i32 %zext, i32* %a, align 4
   br label %if.end
