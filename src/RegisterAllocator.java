@@ -39,8 +39,7 @@ public class RegisterAllocator {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int operandNum = LLVMGetNumOperands(inst);
                 int opcode = LLVMGetInstructionOpcode(inst);
-
-                if (!LLVMGetValueName(inst).getString().isEmpty() || opcode != LLVMICmp) {
+                if (!LLVMGetValueName(inst).getString().isEmpty() && opcode != LLVMICmp) {
                     String name = LLVMGetValueName(inst).getString();
                     boolean isPresent = false;
                     for (LiveInterval interval : intervals) {
