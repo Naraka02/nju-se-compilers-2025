@@ -1,267 +1,305 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@x = global i32 1
-@y = global i32 2
-@z = global i32 3
-@a = global i32 4
-@b = global i32 5
-@c = global i32 6
-@d = global i32 7
-@e = global i32 8
-@f = global i32 9
-@g = global i32 10
-@h = global i32 11
-@i = global i32 12
-@j = global i32 13
-@k = global i32 14
-@l = global i32 15
-@m = global i32 16
-@n = global i32 17
-@o = global i32 18
-@p = global i32 19
-@q = global i32 20
+@gc1 = global i32 2
+@gc2 = global i32 5
+@gc3 = global i32 7
+@g1 = global i32 3
+@g2 = global i32 11
+@g3 = global i32 13
+@g4 = global i32 17
 
 define i32 @main() {
 mainEntry:
-  %x1 = alloca i32, align 4
-  store i32 1, i32* %x1, align 4
-  %x2 = alloca i32, align 4
-  store i32 2, i32* %x2, align 4
-  %x3 = alloca i32, align 4
-  store i32 3, i32* %x3, align 4
-  %x4 = alloca i32, align 4
-  store i32 4, i32* %x4, align 4
-  %x5 = alloca i32, align 4
-  store i32 5, i32* %x5, align 4
-  %x6 = alloca i32, align 4
-  store i32 6, i32* %x6, align 4
-  %x7 = alloca i32, align 4
-  store i32 7, i32* %x7, align 4
-  %x8 = alloca i32, align 4
-  store i32 8, i32* %x8, align 4
-  %x9 = alloca i32, align 4
-  store i32 9, i32* %x9, align 4
-  %x10 = alloca i32, align 4
-  store i32 10, i32* %x10, align 4
-  %x11 = alloca i32, align 4
-  store i32 11, i32* %x11, align 4
-  %x12 = alloca i32, align 4
-  store i32 12, i32* %x12, align 4
-  %x13 = alloca i32, align 4
-  store i32 13, i32* %x13, align 4
-  %x14 = alloca i32, align 4
-  store i32 14, i32* %x14, align 4
-  %x15 = alloca i32, align 4
-  store i32 15, i32* %x15, align 4
-  %x16 = alloca i32, align 4
-  store i32 16, i32* %x16, align 4
-  %x17 = alloca i32, align 4
-  store i32 17, i32* %x17, align 4
-  %x18 = alloca i32, align 4
-  store i32 18, i32* %x18, align 4
-  %x19 = alloca i32, align 4
-  store i32 19, i32* %x19, align 4
-  %x20 = alloca i32, align 4
-  store i32 20, i32* %x20, align 4
-  %tmp_ = load i32, i32* @x, align 4
-  %add = add nsw i32 %tmp_, 1
-  store i32 %add, i32* @x, align 4
-  %tmp_1 = load i32, i32* @y, align 4
-  %add2 = add nsw i32 %tmp_1, 2
-  store i32 %add2, i32* @y, align 4
-  %tmp_3 = load i32, i32* @z, align 4
-  %add4 = add nsw i32 %tmp_3, 3
-  store i32 %add4, i32* @z, align 4
-  %tmp_5 = load i32, i32* @a, align 4
-  %add6 = add nsw i32 %tmp_5, 4
-  store i32 %add6, i32* @a, align 4
-  %tmp_7 = load i32, i32* @b, align 4
-  %add8 = add nsw i32 %tmp_7, 5
-  store i32 %add8, i32* @b, align 4
-  %tmp_9 = load i32, i32* @c, align 4
-  %add10 = add nsw i32 %tmp_9, 6
-  store i32 %add10, i32* @c, align 4
-  %tmp_11 = load i32, i32* @d, align 4
-  %add12 = add nsw i32 %tmp_11, 7
-  store i32 %add12, i32* @d, align 4
-  %tmp_13 = load i32, i32* @e, align 4
-  %add14 = add nsw i32 %tmp_13, 8
-  store i32 %add14, i32* @e, align 4
-  %tmp_15 = load i32, i32* @f, align 4
-  %add16 = add nsw i32 %tmp_15, 9
-  store i32 %add16, i32* @f, align 4
-  %tmp_17 = load i32, i32* @g, align 4
-  %add18 = add nsw i32 %tmp_17, 10
-  store i32 %add18, i32* @g, align 4
-  %tmp_19 = load i32, i32* @h, align 4
-  %add20 = add nsw i32 %tmp_19, 11
-  store i32 %add20, i32* @h, align 4
-  %tmp_21 = load i32, i32* @i, align 4
-  %add22 = add nsw i32 %tmp_21, 12
-  store i32 %add22, i32* @i, align 4
-  %tmp_23 = load i32, i32* @j, align 4
-  %add24 = add nsw i32 %tmp_23, 13
-  store i32 %add24, i32* @j, align 4
-  %tmp_25 = load i32, i32* @k, align 4
-  %add26 = add nsw i32 %tmp_25, 14
-  store i32 %add26, i32* @k, align 4
-  %tmp_27 = load i32, i32* @l, align 4
-  %add28 = add nsw i32 %tmp_27, 15
-  store i32 %add28, i32* @l, align 4
-  %tmp_29 = load i32, i32* @m, align 4
-  %add30 = add nsw i32 %tmp_29, 16
-  store i32 %add30, i32* @m, align 4
-  %tmp_31 = load i32, i32* @n, align 4
-  %add32 = add nsw i32 %tmp_31, 17
-  store i32 %add32, i32* @n, align 4
-  %tmp_33 = load i32, i32* @o, align 4
-  %add34 = add nsw i32 %tmp_33, 18
-  store i32 %add34, i32* @o, align 4
-  %tmp_35 = load i32, i32* @p, align 4
-  %add36 = add nsw i32 %tmp_35, 19
-  store i32 %add36, i32* @p, align 4
-  %tmp_37 = load i32, i32* @q, align 4
-  %add38 = add nsw i32 %tmp_37, 20
-  store i32 %add38, i32* @q, align 4
-  %tmp_39 = load i32, i32* %x1, align 4
-  %mul = mul nsw i32 %tmp_39, 2
-  store i32 %mul, i32* %x1, align 4
-  %tmp_40 = load i32, i32* %x2, align 4
-  %mul41 = mul nsw i32 %tmp_40, 2
-  store i32 %mul41, i32* %x2, align 4
-  %tmp_42 = load i32, i32* %x3, align 4
-  %mul43 = mul nsw i32 %tmp_42, 2
-  store i32 %mul43, i32* %x3, align 4
-  %tmp_44 = load i32, i32* %x4, align 4
-  %mul45 = mul nsw i32 %tmp_44, 2
-  store i32 %mul45, i32* %x4, align 4
-  %tmp_46 = load i32, i32* %x5, align 4
-  %mul47 = mul nsw i32 %tmp_46, 2
-  store i32 %mul47, i32* %x5, align 4
-  %tmp_48 = load i32, i32* %x6, align 4
+  %a1 = alloca i32, align 4
+  %tmp_ = load i32, i32* @gc1, align 4
+  %mul = mul nsw i32 %tmp_, 3
+  %tmp_1 = load i32, i32* @g1, align 4
+  %add = add nsw i32 %mul, %tmp_1
+  store i32 %add, i32* %a1, align 4
+  %tmp_2 = load i32, i32* @g2, align 4
+  %rem = srem i32 %tmp_2, 6
+  %tmp_3 = load i32, i32* @gc2, align 4
+  %mul4 = mul nsw i32 %rem, %tmp_3
+  %a2 = alloca i32, align 4
+  store i32 %mul4, i32* %a2, align 4
+  %a3 = alloca i32, align 4
+  %tmp_5 = load i32, i32* %a1, align 4
+  %mul6 = mul nsw i32 %tmp_5, 8
+  store i32 %mul6, i32* %a3, align 4
+  %a4 = alloca i32, align 4
+  %tmp_7 = load i32, i32* %a2, align 4
+  %tmp_8 = load i32, i32* @g3, align 4
+  %add9 = add nsw i32 %tmp_7, %tmp_8
+  %div = sdiv i32 %add9, 4
+  store i32 %div, i32* %a4, align 4
+  %tmp_10 = load i32, i32* %a3, align 4
+  %tmp_11 = load i32, i32* @g4, align 4
+  %sub = sub nsw i32 %tmp_10, %tmp_11
+  %a5 = alloca i32, align 4
+  store i32 %sub, i32* %a5, align 4
+  %a6 = alloca i32, align 4
+  %tmp_12 = load i32, i32* %a5, align 4
+  %rem13 = srem i32 %tmp_12, 128
+  %tmp_14 = load i32, i32* %a1, align 4
+  %add15 = add nsw i32 %rem13, %tmp_14
+  store i32 %add15, i32* %a6, align 4
+  %a7 = alloca i32, align 4
+  %tmp_16 = load i32, i32* @gc2, align 4
+  %mul17 = mul nsw i32 %tmp_16, 3
+  %tmp_18 = load i32, i32* %a6, align 4
+  %div19 = sdiv i32 %tmp_18, 8
+  %sub20 = sub nsw i32 %mul17, %div19
+  store i32 %sub20, i32* %a7, align 4
+  %a8 = alloca i32, align 4
+  %tmp_21 = load i32, i32* %a7, align 4
+  %neg = sub nsw i32 0, %tmp_21
+  %tmp_22 = load i32, i32* @g1, align 4
+  %tmp_23 = load i32, i32* @gc1, align 4
+  %add24 = add nsw i32 %tmp_22, %tmp_23
+  %mul25 = mul nsw i32 %neg, %add24
+  store i32 %mul25, i32* %a8, align 4
+  %b1 = alloca i32, align 4
+  %tmp_26 = load i32, i32* %a8, align 4
+  %tmp_27 = load i32, i32* @g2, align 4
+  %mul28 = mul nsw i32 %tmp_27, 2
+  %add29 = add nsw i32 %tmp_26, %mul28
+  store i32 %add29, i32* %b1, align 4
+  %tmp_30 = load i32, i32* %b1, align 4
+  %rem31 = srem i32 %tmp_30, 20
+  %mul32 = mul nsw i32 %rem31, 3
+  %b2 = alloca i32, align 4
+  store i32 %mul32, i32* %b2, align 4
+  %b3 = alloca i32, align 4
+  %tmp_33 = load i32, i32* %b2, align 4
+  %mul34 = mul nsw i32 %tmp_33, 4
+  %add35 = add nsw i32 %mul34, 3
+  store i32 %add35, i32* %b3, align 4
+  %b4 = alloca i32, align 4
+  %tmp_36 = load i32, i32* @g3, align 4
+  %mul37 = mul nsw i32 %tmp_36, 5
+  %tmp_38 = load i32, i32* %b3, align 4
+  %div39 = sdiv i32 %tmp_38, 7
+  %sub40 = sub nsw i32 %mul37, %div39
+  %tmp_41 = load i32, i32* %a5, align 4
+  %rem42 = srem i32 %tmp_41, 10
+  %mul43 = mul nsw i32 %rem42, 2
+  %add44 = add nsw i32 %sub40, %mul43
+  store i32 %add44, i32* %b4, align 4
+  %tmp_45 = load i32, i32* %b4, align 4
+  %tmp_46 = load i32, i32* @gc1, align 4
+  %mul47 = mul nsw i32 %tmp_45, %tmp_46
+  %b5 = alloca i32, align 4
+  store i32 %mul47, i32* %b5, align 4
+  %b6 = alloca i32, align 4
+  %tmp_48 = load i32, i32* %b5, align 4
   %mul49 = mul nsw i32 %tmp_48, 2
-  store i32 %mul49, i32* %x6, align 4
-  %tmp_50 = load i32, i32* %x7, align 4
-  %mul51 = mul nsw i32 %tmp_50, 2
-  store i32 %mul51, i32* %x7, align 4
-  %tmp_52 = load i32, i32* %x8, align 4
-  %mul53 = mul nsw i32 %tmp_52, 2
-  store i32 %mul53, i32* %x8, align 4
-  %tmp_54 = load i32, i32* %x9, align 4
-  %mul55 = mul nsw i32 %tmp_54, 2
-  store i32 %mul55, i32* %x9, align 4
-  %tmp_56 = load i32, i32* %x10, align 4
-  %mul57 = mul nsw i32 %tmp_56, 2
-  store i32 %mul57, i32* %x10, align 4
-  %tmp_58 = load i32, i32* %x11, align 4
-  %mul59 = mul nsw i32 %tmp_58, 2
-  store i32 %mul59, i32* %x11, align 4
-  %tmp_60 = load i32, i32* %x12, align 4
-  %mul61 = mul nsw i32 %tmp_60, 2
-  store i32 %mul61, i32* %x12, align 4
-  %tmp_62 = load i32, i32* %x13, align 4
-  %mul63 = mul nsw i32 %tmp_62, 2
-  store i32 %mul63, i32* %x13, align 4
-  %tmp_64 = load i32, i32* %x14, align 4
-  %mul65 = mul nsw i32 %tmp_64, 2
-  store i32 %mul65, i32* %x14, align 4
-  %tmp_66 = load i32, i32* %x15, align 4
-  %mul67 = mul nsw i32 %tmp_66, 2
-  store i32 %mul67, i32* %x15, align 4
-  %tmp_68 = load i32, i32* %x16, align 4
-  %mul69 = mul nsw i32 %tmp_68, 2
-  store i32 %mul69, i32* %x16, align 4
-  %tmp_70 = load i32, i32* %x17, align 4
-  %mul71 = mul nsw i32 %tmp_70, 2
-  store i32 %mul71, i32* %x17, align 4
-  %tmp_72 = load i32, i32* %x18, align 4
-  %mul73 = mul nsw i32 %tmp_72, 2
-  store i32 %mul73, i32* %x18, align 4
-  %tmp_74 = load i32, i32* %x19, align 4
-  %mul75 = mul nsw i32 %tmp_74, 2
-  store i32 %mul75, i32* %x19, align 4
-  %tmp_76 = load i32, i32* %x20, align 4
-  %mul77 = mul nsw i32 %tmp_76, 2
-  store i32 %mul77, i32* %x20, align 4
-  %tmp_78 = load i32, i32* %x1, align 4
-  %tmp_79 = load i32, i32* %x2, align 4
-  %add80 = add nsw i32 %tmp_78, %tmp_79
-  %tmp_81 = load i32, i32* %x3, align 4
-  %add82 = add nsw i32 %add80, %tmp_81
-  %tmp_83 = load i32, i32* %x4, align 4
-  %add84 = add nsw i32 %add82, %tmp_83
-  %tmp_85 = load i32, i32* %x5, align 4
-  %add86 = add nsw i32 %add84, %tmp_85
-  %tmp_87 = load i32, i32* %x6, align 4
-  %add88 = add nsw i32 %add86, %tmp_87
-  %tmp_89 = load i32, i32* %x7, align 4
-  %add90 = add nsw i32 %add88, %tmp_89
-  %tmp_91 = load i32, i32* %x8, align 4
-  %add92 = add nsw i32 %add90, %tmp_91
-  %tmp_93 = load i32, i32* %x9, align 4
-  %add94 = add nsw i32 %add92, %tmp_93
-  %tmp_95 = load i32, i32* %x10, align 4
-  %add96 = add nsw i32 %add94, %tmp_95
-  %tmp_97 = load i32, i32* %x11, align 4
-  %add98 = add nsw i32 %add96, %tmp_97
-  %tmp_99 = load i32, i32* %x12, align 4
-  %add100 = add nsw i32 %add98, %tmp_99
-  %tmp_101 = load i32, i32* %x13, align 4
-  %add102 = add nsw i32 %add100, %tmp_101
-  %tmp_103 = load i32, i32* %x14, align 4
-  %add104 = add nsw i32 %add102, %tmp_103
-  %tmp_105 = load i32, i32* %x15, align 4
-  %add106 = add nsw i32 %add104, %tmp_105
-  %tmp_107 = load i32, i32* %x16, align 4
-  %add108 = add nsw i32 %add106, %tmp_107
-  %tmp_109 = load i32, i32* %x17, align 4
-  %add110 = add nsw i32 %add108, %tmp_109
-  %tmp_111 = load i32, i32* %x18, align 4
-  %add112 = add nsw i32 %add110, %tmp_111
-  %tmp_113 = load i32, i32* %x19, align 4
-  %add114 = add nsw i32 %add112, %tmp_113
-  %tmp_115 = load i32, i32* %x20, align 4
-  %add116 = add nsw i32 %add114, %tmp_115
-  %tmp_117 = load i32, i32* @x, align 4
-  %add118 = add nsw i32 %add116, %tmp_117
-  %tmp_119 = load i32, i32* @y, align 4
-  %add120 = add nsw i32 %add118, %tmp_119
-  %tmp_121 = load i32, i32* @z, align 4
-  %add122 = add nsw i32 %add120, %tmp_121
-  %tmp_123 = load i32, i32* @a, align 4
-  %add124 = add nsw i32 %add122, %tmp_123
-  %tmp_125 = load i32, i32* @b, align 4
-  %add126 = add nsw i32 %add124, %tmp_125
-  %tmp_127 = load i32, i32* @c, align 4
-  %add128 = add nsw i32 %add126, %tmp_127
-  %tmp_129 = load i32, i32* @d, align 4
-  %add130 = add nsw i32 %add128, %tmp_129
-  %tmp_131 = load i32, i32* @e, align 4
-  %add132 = add nsw i32 %add130, %tmp_131
-  %tmp_133 = load i32, i32* @f, align 4
-  %add134 = add nsw i32 %add132, %tmp_133
-  %tmp_135 = load i32, i32* @g, align 4
-  %add136 = add nsw i32 %add134, %tmp_135
-  %tmp_137 = load i32, i32* @h, align 4
+  %add50 = add nsw i32 %mul49, 31
+  store i32 %add50, i32* %b6, align 4
+  %b7 = alloca i32, align 4
+  %tmp_51 = load i32, i32* %b6, align 4
+  %rem52 = srem i32 %tmp_51, 50
+  %tmp_53 = load i32, i32* @gc3, align 4
+  %add54 = add nsw i32 %rem52, %tmp_53
+  %rem55 = srem i32 %add54, 32
+  %mul56 = mul nsw i32 %rem55, 3
+  store i32 %mul56, i32* %b7, align 4
+  %b8 = alloca i32, align 4
+  %tmp_57 = load i32, i32* %b7, align 4
+  %mul58 = mul nsw i32 %tmp_57, 8
+  %sub59 = sub nsw i32 %mul58, 17
+  store i32 %sub59, i32* %b8, align 4
+  %b9 = alloca i32, align 4
+  %tmp_60 = load i32, i32* %b8, align 4
+  %div61 = sdiv i32 %tmp_60, 10
+  %tmp_62 = load i32, i32* %a2, align 4
+  %rem63 = srem i32 %tmp_62, 7
+  %add64 = add nsw i32 %div61, %rem63
+  store i32 %add64, i32* %b9, align 4
+  %tmp_65 = load i32, i32* %b9, align 4
+  %mul66 = mul nsw i32 %tmp_65, 4
+  %rem67 = srem i32 %mul66, 97
+  %b10 = alloca i32, align 4
+  store i32 %rem67, i32* %b10, align 4
+  %c1 = alloca i32, align 4
+  %tmp_68 = load i32, i32* %b10, align 4
+  %tmp_69 = load i32, i32* @gc3, align 4
+  %mul70 = mul nsw i32 %tmp_68, %tmp_69
+  %tmp_71 = load i32, i32* @g4, align 4
+  %rem72 = srem i32 %tmp_71, 6
+  %mul73 = mul nsw i32 %rem72, 5
+  %add74 = add nsw i32 %mul70, %mul73
+  store i32 %add74, i32* %c1, align 4
+  %tmp_75 = load i32, i32* %c1, align 4
+  %rem76 = srem i32 %tmp_75, 256
+  %add77 = add nsw i32 %rem76, 1
+  %c2 = alloca i32, align 4
+  store i32 %add77, i32* %c2, align 4
+  %c3 = alloca i32, align 4
+  %tmp_78 = load i32, i32* %c2, align 4
+  %mul79 = mul nsw i32 %tmp_78, 2
+  %add80 = add nsw i32 %mul79, 1
+  %div81 = sdiv i32 %add80, 3
+  store i32 %div81, i32* %c3, align 4
+  %c4 = alloca i32, align 4
+  %tmp_82 = load i32, i32* %c3, align 4
+  %rem83 = srem i32 %tmp_82, 50
+  %mul84 = mul nsw i32 %rem83, 3
+  %tmp_85 = load i32, i32* @g1, align 4
+  %mul86 = mul nsw i32 %tmp_85, 16
+  %add87 = add nsw i32 %mul84, %mul86
+  store i32 %add87, i32* %c4, align 4
+  %tmp_88 = load i32, i32* %c4, align 4
+  %tmp_89 = load i32, i32* %a8, align 4
+  %add90 = add nsw i32 %tmp_88, %tmp_89
+  %c5 = alloca i32, align 4
+  store i32 %add90, i32* %c5, align 4
+  %c6 = alloca i32, align 4
+  %tmp_91 = load i32, i32* %c5, align 4
+  %mul92 = mul nsw i32 %tmp_91, 8
+  %sub93 = sub nsw i32 %mul92, 255
+  store i32 %sub93, i32* %c6, align 4
+  %c7 = alloca i32, align 4
+  %tmp_94 = load i32, i32* %c6, align 4
+  %rem95 = srem i32 %tmp_94, 100
+  %mul96 = mul nsw i32 %rem95, 5
+  %add97 = add nsw i32 %mul96, 26
+  store i32 %add97, i32* %c7, align 4
+  %c8 = alloca i32, align 4
+  %tmp_98 = load i32, i32* %c7, align 4
+  %mul99 = mul nsw i32 %tmp_98, 5
+  store i32 %mul99, i32* %c8, align 4
+  %tmp_100 = load i32, i32* %c8, align 4
+  %tmp_101 = load i32, i32* @g2, align 4
+  %mul102 = mul nsw i32 %tmp_101, 2
+  %sub103 = sub nsw i32 %tmp_100, %mul102
+  %c9 = alloca i32, align 4
+  store i32 %sub103, i32* %c9, align 4
+  %c10 = alloca i32, align 4
+  %tmp_104 = load i32, i32* %c9, align 4
+  %tmp_105 = load i32, i32* @gc2, align 4
+  %rem106 = srem i32 %tmp_105, 3
+  %add107 = add nsw i32 %rem106, 2
+  %div108 = sdiv i32 %tmp_104, %add107
+  store i32 %div108, i32* %c10, align 4
+  %tmp_109 = load i32, i32* %a1, align 4
+  %tmp_110 = load i32, i32* %b1, align 4
+  %add111 = add nsw i32 %tmp_109, %tmp_110
+  %tmp_112 = load i32, i32* %c1, align 4
+  %add113 = add nsw i32 %add111, %tmp_112
+  %rem114 = srem i32 %add113, 97
+  %d1 = alloca i32, align 4
+  store i32 %rem114, i32* %d1, align 4
+  %d2 = alloca i32, align 4
+  %tmp_115 = load i32, i32* %d1, align 4
+  %mul116 = mul nsw i32 %tmp_115, 4
+  %rem117 = srem i32 %mul116, 13
+  %add118 = add nsw i32 34, %rem117
+  store i32 %add118, i32* %d2, align 4
+  %tmp_119 = load i32, i32* %c10, align 4
+  %rem120 = srem i32 %tmp_119, 50
+  %mul121 = mul nsw i32 %rem120, 3
+  %d3 = alloca i32, align 4
+  store i32 %mul121, i32* %d3, align 4
+  %d4 = alloca i32, align 4
+  %tmp_122 = load i32, i32* %d2, align 4
+  %mul123 = mul nsw i32 %tmp_122, 7
+  %tmp_124 = load i32, i32* %d3, align 4
+  %add125 = add nsw i32 %mul123, %tmp_124
+  store i32 %add125, i32* %d4, align 4
+  %tmp_126 = load i32, i32* %d4, align 4
+  %add127 = add nsw i32 %tmp_126, 256
+  store i32 %add127, i32* %d4, align 4
+  %d5 = alloca i32, align 4
+  %tmp_128 = load i32, i32* %d4, align 4
+  %mul129 = mul nsw i32 %tmp_128, 2
+  %add130 = add nsw i32 %mul129, 3
+  store i32 %add130, i32* %d5, align 4
+  %tmp_131 = load i32, i32* %d5, align 4
+  %rem132 = srem i32 %tmp_131, 1000
+  %mul133 = mul nsw i32 %rem132, 2
+  %d6 = alloca i32, align 4
+  store i32 %mul133, i32* %d6, align 4
+  %tmp_134 = load i32, i32* @gc1, align 4
+  %tmp_135 = load i32, i32* @gc2, align 4
+  %add136 = add nsw i32 %tmp_134, %tmp_135
+  %tmp_137 = load i32, i32* @gc3, align 4
   %add138 = add nsw i32 %add136, %tmp_137
-  %tmp_139 = load i32, i32* @i, align 4
+  %tmp_139 = load i32, i32* @g1, align 4
   %add140 = add nsw i32 %add138, %tmp_139
-  %tmp_141 = load i32, i32* @j, align 4
+  %tmp_141 = load i32, i32* @g2, align 4
   %add142 = add nsw i32 %add140, %tmp_141
-  %tmp_143 = load i32, i32* @k, align 4
+  %tmp_143 = load i32, i32* @g3, align 4
   %add144 = add nsw i32 %add142, %tmp_143
-  %tmp_145 = load i32, i32* @l, align 4
+  %tmp_145 = load i32, i32* @g4, align 4
   %add146 = add nsw i32 %add144, %tmp_145
-  %tmp_147 = load i32, i32* @m, align 4
+  %tmp_147 = load i32, i32* %a1, align 4
   %add148 = add nsw i32 %add146, %tmp_147
-  %tmp_149 = load i32, i32* @n, align 4
+  %tmp_149 = load i32, i32* %a2, align 4
   %add150 = add nsw i32 %add148, %tmp_149
-  %tmp_151 = load i32, i32* @o, align 4
+  %tmp_151 = load i32, i32* %a3, align 4
   %add152 = add nsw i32 %add150, %tmp_151
-  %tmp_153 = load i32, i32* @p, align 4
+  %tmp_153 = load i32, i32* %a4, align 4
   %add154 = add nsw i32 %add152, %tmp_153
-  %tmp_155 = load i32, i32* @q, align 4
+  %tmp_155 = load i32, i32* %a5, align 4
   %add156 = add nsw i32 %add154, %tmp_155
-  ret i32 %add156
+  %tmp_157 = load i32, i32* %a6, align 4
+  %add158 = add nsw i32 %add156, %tmp_157
+  %tmp_159 = load i32, i32* %a7, align 4
+  %add160 = add nsw i32 %add158, %tmp_159
+  %tmp_161 = load i32, i32* %a8, align 4
+  %add162 = add nsw i32 %add160, %tmp_161
+  %tmp_163 = load i32, i32* %b1, align 4
+  %add164 = add nsw i32 %add162, %tmp_163
+  %tmp_165 = load i32, i32* %b2, align 4
+  %add166 = add nsw i32 %add164, %tmp_165
+  %tmp_167 = load i32, i32* %b3, align 4
+  %add168 = add nsw i32 %add166, %tmp_167
+  %tmp_169 = load i32, i32* %b4, align 4
+  %add170 = add nsw i32 %add168, %tmp_169
+  %tmp_171 = load i32, i32* %b5, align 4
+  %add172 = add nsw i32 %add170, %tmp_171
+  %tmp_173 = load i32, i32* %b6, align 4
+  %add174 = add nsw i32 %add172, %tmp_173
+  %tmp_175 = load i32, i32* %b7, align 4
+  %add176 = add nsw i32 %add174, %tmp_175
+  %tmp_177 = load i32, i32* %b8, align 4
+  %add178 = add nsw i32 %add176, %tmp_177
+  %tmp_179 = load i32, i32* %b9, align 4
+  %add180 = add nsw i32 %add178, %tmp_179
+  %tmp_181 = load i32, i32* %b10, align 4
+  %add182 = add nsw i32 %add180, %tmp_181
+  %tmp_183 = load i32, i32* %c1, align 4
+  %add184 = add nsw i32 %add182, %tmp_183
+  %tmp_185 = load i32, i32* %c2, align 4
+  %add186 = add nsw i32 %add184, %tmp_185
+  %tmp_187 = load i32, i32* %c3, align 4
+  %add188 = add nsw i32 %add186, %tmp_187
+  %tmp_189 = load i32, i32* %c4, align 4
+  %add190 = add nsw i32 %add188, %tmp_189
+  %tmp_191 = load i32, i32* %c5, align 4
+  %add192 = add nsw i32 %add190, %tmp_191
+  %tmp_193 = load i32, i32* %c6, align 4
+  %add194 = add nsw i32 %add192, %tmp_193
+  %tmp_195 = load i32, i32* %c7, align 4
+  %add196 = add nsw i32 %add194, %tmp_195
+  %tmp_197 = load i32, i32* %c8, align 4
+  %add198 = add nsw i32 %add196, %tmp_197
+  %tmp_199 = load i32, i32* %c9, align 4
+  %add200 = add nsw i32 %add198, %tmp_199
+  %tmp_201 = load i32, i32* %c10, align 4
+  %add202 = add nsw i32 %add200, %tmp_201
+  %tmp_203 = load i32, i32* %d1, align 4
+  %add204 = add nsw i32 %add202, %tmp_203
+  %tmp_205 = load i32, i32* %d2, align 4
+  %add206 = add nsw i32 %add204, %tmp_205
+  %tmp_207 = load i32, i32* %d3, align 4
+  %add208 = add nsw i32 %add206, %tmp_207
+  %tmp_209 = load i32, i32* %d4, align 4
+  %add210 = add nsw i32 %add208, %tmp_209
+  %tmp_211 = load i32, i32* %d5, align 4
+  %add212 = add nsw i32 %add210, %tmp_211
+  %tmp_213 = load i32, i32* %d6, align 4
+  %add214 = add nsw i32 %add212, %tmp_213
+  ret i32 %add214
 }

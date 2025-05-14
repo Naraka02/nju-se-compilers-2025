@@ -23,27 +23,81 @@ public class AsmGenerator {
     }
 
     public void opStore(String src, String dest) {
-        if (isInteger(src) && isRegister(dest)) {
+        if (isInteger(src)) {
             emit(String.format("  li %s, %s\n", "t0", src));
-            emit(String.format("  mv %s, %s\n", dest, "t0"));
-        } else if(isRegister(src) && isRegister(dest)){
-            emit(String.format("  mv %s, %s\n", dest, src));
-        } else if(isInteger(src) && !isRegister(dest)) {
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  li %s, %s\n", "t0", src));
-            emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
-        } else if(isRegister(src) && !isRegister(dest)){
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  sw %s, %s\n", src, "0(t2)"));
-        } else if(isRegister(dest)) {
-            emit(String.format("  la %s, %s\n", "t2", src));
-            emit(String.format("  lw %s, %s\n", "t0", "0(t2)"));
-            emit(String.format("  mv %s, %s\n", dest, "t0"));
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, "t0"));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", "t0", dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            }
+        } else if (isRegister(src)) {
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, src));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", src, dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", src, "0(t2)"));
+            }
+        } else if (isOnStack(src)) {
+            emit(String.format("  lw %s, %s\n", "t0", src));
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, "t0"));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", "t0", dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            }
         } else {
             emit(String.format("  la %s, %s\n", "t2", src));
             emit(String.format("  lw %s, %s\n", "t0", "0(t2)"));
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, "t0"));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", "t0", dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            }
+        }
+    }
+
+    public void opLoad(String dest, String src) {
+        if (isRegister(src)) {
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, src));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", src, dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", src, "0(t2)"));
+            }
+        } else if (isOnStack(src)) {
+            if (isRegister(dest)) {
+                emit(String.format("  lw %s, %s\n", dest, src));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  lw %s, %s\n", "t0", src));
+                emit(String.format("  sw %s, %s\n", "t0", dest));
+            } else {
+                emit(String.format("  lw %s, %s\n", "t0", src));
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            }
+        } else {
+            emit(String.format("  la %s, %s\n", "t2", src));
+            emit(String.format("  lw %s, %s\n", "t0", "0(t2)"));
+            if (isRegister(dest)) {
+                emit(String.format("  mv %s, %s\n", dest, "t0"));
+            } else if (isOnStack(dest)) {
+                emit(String.format("  sw %s, %s\n", "t0", dest));
+            } else {
+                emit(String.format("  la %s, %s\n", "t2", dest));
+                emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
+            }
         }
     }
 
@@ -83,23 +137,6 @@ public class AsmGenerator {
         }
     }
 
-    public void opLoad(String dest, String src) {
-        if(isRegister(src) && isRegister(dest)){
-            emit(String.format("  mv %s, %s\n", dest, src));
-        } else if(isRegister(src) && !isRegister(dest)){
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  lw %s, %s\n", src, "0(t2)"));
-        } else if(isRegister(dest)) {
-            emit(String.format("  la %s, %s\n", "t2", src));
-            emit(String.format("  lw %s, %s\n", dest, "0(t2)"));
-        } else {
-            emit(String.format("  la %s, %s\n", "t2", src));
-            emit(String.format("  lw %s, %s\n", "t0", "0(t2)"));
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  sw %s, %s\n", "t0", "0(t2)"));
-        }
-    }
-
     private boolean isInteger(String str) {
         try {
             Integer.parseInt(str);
@@ -121,6 +158,10 @@ public class AsmGenerator {
             }
         }
         return false;
+    }
+
+    private boolean isOnStack(String str) {
+        return str.endsWith("(sp)");
     }
 
     public void visitModule(Module module) {
