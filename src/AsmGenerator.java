@@ -32,8 +32,8 @@ public class AsmGenerator {
             emit(String.format("  li %s, %s\n", tempReg, operand));
             return tempReg;
         } else {
-            emit(String.format("  la %s, %s\n", "t4", operand));
-            emit(String.format("  lw %s, 0(t4)\n", tempReg));
+            emit(String.format("  la %s, %s\n", "t2", operand));
+            emit(String.format("  lw %s, 0(t2)\n", tempReg));
             return tempReg;
         }
     }
