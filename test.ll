@@ -30,6 +30,12 @@ while.body:                                       ; preds = %while.cond
   br label %while.cond
 
 while.end:                                        ; preds = %while.cond
-  %tmp_5 = load i32, i32* %d, align 4
-  ret i32 %tmp_5
+  %tmp_5 = load i32, i32* %a, align 4
+  %tmp_6 = load i32, i32* %b, align 4
+  %add7 = add nsw i32 %tmp_5, %tmp_6
+  %tmp_8 = load i32, i32* %c, align 4
+  %add9 = add nsw i32 %add7, %tmp_8
+  %tmp_10 = load i32, i32* %d, align 4
+  %add11 = add nsw i32 %add9, %tmp_10
+  ret i32 %add11
 }
