@@ -45,7 +45,12 @@ public class AsmGenerator {
     }
 
     public void opLoad(String dest, String src) {
-        System.out.println("opLoad: " + dest + " " + src);
+        if (isRegister(src)) {
+            emit(String.format("  mv %s, %s\n", dest, src));
+        } else {
+            emit(String.format("  la %s, %s\n", "t0", src));
+            emit(String.format("  mv %s, %s\n", dest, "t0"));
+        }
     }
 
     private boolean isInteger(String str) {
@@ -55,6 +60,21 @@ public class AsmGenerator {
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    private boolean isRegister(String str) {
+        String[] registerPool = {
+                "t1", "t2",
+                "s0", "s1", "a0", "a1", "a2", "a3", "a4", "a5",
+                "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
+                "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
+        };
+        for (String register : registerPool) {
+            if (str.equals(register)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void visitModule(Module module) {
