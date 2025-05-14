@@ -15,9 +15,7 @@ mainEntry:
   j if.else
 
 if.then:
-  mv s2, t3
-  mv s3, s0
-  add s0, s2, s3
+  mv s2, s0
   mv t3, s0
   j if.end
 
