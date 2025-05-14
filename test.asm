@@ -244,64 +244,84 @@ mainEntry:
   la t2, q
   sw t4, 0(t2)
   mv t4, s0
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s0
   mv t4, s1
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s1
   mv t4, a1
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, a1
   mv t4, a2
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, a2
   mv t4, a3
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, a3
   mv t4, a4
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, a4
   mv t4, a5
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, a5
   mv t4, a6
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, a6
   mv t4, a7
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, a7
   mv t4, s2
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s2
   mv t4, s3
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s3
   mv t4, s4
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s4
   mv t4, s5
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s5
   mv t4, s6
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s6
   mv t4, s7
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s7
   mv t4, s8
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s8
   mv t4, s9
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s9
   mv t4, s10
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s10
   mv t4, s11
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, s11
   mv t4, t3
-  mul t4, t4, 2
+  li t1, 2
+  mul t4, t4, t1
   mv t4, t3
   mv s1, s0
   mv s0, s1
