@@ -38,6 +38,33 @@ public class AsmGenerator {
         }
     }
 
+    private boolean isInteger(String str) {
+        try {
+            Integer.parseInt(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private boolean isRegister(String str) {
+        String[] registerPool = {
+                "s0", "s1", "a1", "a2", "a3", "a4", "a5",
+                "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
+                "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
+        };
+        for (String register : registerPool) {
+            if (str.equals(register)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isOnStack(String str) {
+        return str.endsWith("(sp)");
+    }
+
     public void opStore(String src, String dest) {
         String srcReg = prepareOperand(src, "t0");
         if (isRegister(dest)) {
@@ -98,31 +125,35 @@ public class AsmGenerator {
         }
     }
 
-    private boolean isInteger(String str) {
-        try {
-            Integer.parseInt(str);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
+    public void opIcmp(int predicate, String dest, String src1, String src2) {
+        String op;
+        switch (predicate) {
+            case LLVMIntEQ:
+                op = "beq";
+                break;
+            case LLVMIntNE:
+                op = "bne";
+                break;
+            case LLVMIntSGT:
+                op = "bgt";
+                break;
+            case LLVMIntSGE:
+                op = "bge";
+                break;
+            case LLVMIntSLT:
+                op = "blt";
+                break;
+            case LLVMIntSLE:
+                op = "ble";
+                break;
+            default:
+                op = "unknown";
         }
-    }
 
-    private boolean isRegister(String str) {
-        String[] registerPool = {
-                "s0", "s1", "a1", "a2", "a3", "a4", "a5",
-                "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7",
-                "s8", "s9", "s10", "s11", "t3", "t4", "t5", "t6"
-        };
-        for (String register : registerPool) {
-            if (str.equals(register)) {
-                return true;
-            }
-        }
-        return false;
-    }
+        String reg1 = prepareOperand(src1, "t0");
+        String reg2 = prepareOperand(src2, "t1");
 
-    private boolean isOnStack(String str) {
-        return str.endsWith("(sp)");
+        emit(String.format("  %s %s, %s, %s\n", op, reg1, reg2, dest));
     }
 
     public void visitModule(Module module) {
@@ -199,8 +230,8 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMICmp:
-                        System.out.println(LLVMGetICmpPredicate(inst));
-                        System.out.println(op1Str + " " + op2Str + " " + destReg);
+                        opIcmp(LLVMGetICmpPredicate(inst), destReg, op1Str, op2Str);
+                        break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
