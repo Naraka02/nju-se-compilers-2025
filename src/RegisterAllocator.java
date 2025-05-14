@@ -38,6 +38,20 @@ public class RegisterAllocator {
             for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
                 for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                     int operandNum = LLVMGetNumOperands(inst);
+                    if (LLVMGetValueName(inst) != null) {
+                        String name = LLVMGetValueName(inst).getString();
+                        boolean isPresent = false;
+                        for (LiveInterval interval : intervals) {
+                            if (interval.variable.equals(name)) {
+                                interval.end = index;
+                                isPresent = true;
+                                break;
+                            }
+                        }
+                        if (!isPresent) {
+                            intervals.add(new LiveInterval(index, index, null, name));
+                        }
+                    }
                     for (int i = 0; i < operandNum; i++) {
                         LLVMValueRef operand = LLVMGetOperand(inst, i);
                         String name = LLVMGetValueName(operand).getString();
