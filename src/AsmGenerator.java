@@ -156,11 +156,13 @@ public class AsmGenerator {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
                 int operandNum = LLVMGetNumOperands(inst);
-                LLVMValueRef op1, op2;
+                LLVMValueRef op1, op2, op3;
                 op1 = operandNum > 0 ? LLVMGetOperand(inst, 0) : null;
                 op2 = operandNum > 1 ? LLVMGetOperand(inst, 1) : null;
+                op3 = operandNum > 2 ? LLVMGetOperand(inst, 2) : null;
                 String op1Str = getString(registerAllocator, op1);
                 String op2Str = getString(registerAllocator, op2);
+                String op3Str = getString(registerAllocator, op3);
                 String destReg = getString(registerAllocator, inst);
 
                 switch (opcode) {
@@ -190,9 +192,9 @@ public class AsmGenerator {
                         opLoad(destReg, op1Str);
                         break;
                     case LLVMBr:
-                        System.out.println(op1Str + " " + op2Str + " " + destReg);
+                        System.out.println(op1Str + " " + op2Str + " " + op3Str);
                         emit(String.format("  j %s\n", op1Str));
-                       // break;
+                        break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }
