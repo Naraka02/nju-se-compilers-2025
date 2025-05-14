@@ -58,10 +58,10 @@ public class AsmGenerator {
 
     private boolean isInteger(String str) {
         try {
-            System.out.println(str);
             Integer.parseInt(str);
             return true;
         } catch (NumberFormatException e) {
+            System.out.println(str);
             return false;
         }
     }
