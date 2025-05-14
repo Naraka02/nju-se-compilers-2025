@@ -199,6 +199,7 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMICmp:
+                        System.out.println(LLVMGetICmpPredicate(inst));
                         System.out.println(op1Str + " " + op2Str + " " + destReg);
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
