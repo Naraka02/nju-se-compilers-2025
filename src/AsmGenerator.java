@@ -62,6 +62,12 @@ public class AsmGenerator {
             case LLVMUDiv:
                 op = "divu";
                 break;
+            case LLVMSDiv:
+                op = "div";
+                break;
+            case LLVMSRem:
+                op = "rem";
+                break;
             default:
                 op = "unknown";
         }
@@ -169,6 +175,8 @@ public class AsmGenerator {
                     case LLVMSub:
                     case LLVMMul:
                     case LLVMUDiv:
+                    case LLVMSDiv:
+                    case LLVMSRem:
                         opBinary(opcode, destReg, op1Str, op2Str);
                         break;
                     case LLVMStore:
