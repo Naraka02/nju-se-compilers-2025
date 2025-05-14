@@ -67,7 +67,7 @@ public class Main {
         ParseTree tree = sysYParser.program();
         IRGenerator irGenerator = new IRGenerator();
         irGenerator.visit(tree);
-        irGenerator.generateIR(new File(ASMFile.substring(0, ASMFile.length() - 3) + ".ll"));
+        irGenerator.generateIR(new File(ASMFile.substring(0, ASMFile.length() - 3) + "ll"));
 
         AsmGenerator asmGenerator = new AsmGenerator();
         asmGenerator.visitModule(irGenerator.getModule());
