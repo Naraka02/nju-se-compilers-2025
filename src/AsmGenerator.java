@@ -47,15 +47,33 @@ public class AsmGenerator {
         }
     }
 
-    public void opAdd(String dest, String src1, String src2) {
+    public void opBinary(int opcode, String dest, String src1, String src2) {
+        String op;
+        switch (opcode) {
+            case LLVMAdd:
+                op = "add";
+                break;
+            case LLVMMul:
+                op = "mul";
+                break;
+            case LLVMSub:
+                op = "sub";
+                break;
+            case LLVMUDiv:
+                op = "divu";
+                break;
+            default:
+                op = "unknown";
+        }
+
         if (isInteger(src2)) {
             emit(String.format("  li %s, %s\n", "t1", src2));
-            emit(String.format("  add %s, %s, %s\n", dest, src1, "t1"));
+            emit(String.format("  %s %s, %s, %s\n", op, dest, src1, "t1"));
         } else if (isInteger(src1)) {
             emit(String.format("  li %s, %s\n", "t1", src1));
-            emit(String.format("  add %s, %s, %s\n", dest, src2, "t1"));
+            emit(String.format("  %s %s, %s, %s\n", op, dest, src2, "t1"));
         } else {
-            emit(String.format("  add %s, %s, %s\n", dest, src1, src2));
+            emit(String.format("  %s %s, %s, %s\n", op, dest, src1, src2));
         }
     }
 
@@ -148,16 +166,10 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMAdd:
-                        opAdd(destReg, op1Str, op2Str);
-                        break;
                     case LLVMSub:
-                        emit(String.format("  %s %s, %s, %s\n", "sub", destReg, op1Str, op2Str));
-                        break;
                     case LLVMMul:
-                        emit(String.format("  %s %s, %s, %s\n", "mul", destReg, op1Str, op2Str));
-                        break;
                     case LLVMUDiv:
-                        emit(String.format("  %s %s, %s, %s\n", "div", destReg, op1Str, op2Str));
+                        opBinary(opcode, destReg, op1Str, op2Str);
                         break;
                     case LLVMStore:
                         opStore(op1Str, op2Str);

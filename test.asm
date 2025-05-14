@@ -81,408 +81,328 @@ q:
   .text
   .globl main
 main:
-  addi sp, sp, -80
+  addi sp, sp, 0
 mainEntry:
-  la t2, 76(sp)
   li t0, 1
-  sw t0, 0(t2)
-  la t2, 72(sp)
+  mv s0, t0
   li t0, 2
-  sw t0, 0(t2)
-  la t2, 68(sp)
+  mv s1, t0
   li t0, 3
-  sw t0, 0(t2)
-  la t2, 64(sp)
+  mv a1, t0
   li t0, 4
-  sw t0, 0(t2)
-  la t2, 60(sp)
+  mv a2, t0
   li t0, 5
-  sw t0, 0(t2)
-  la t2, 56(sp)
+  mv a3, t0
   li t0, 6
-  sw t0, 0(t2)
-  la t2, 52(sp)
+  mv a4, t0
   li t0, 7
-  sw t0, 0(t2)
-  la t2, 48(sp)
+  mv a5, t0
   li t0, 8
-  sw t0, 0(t2)
-  la t2, 44(sp)
+  mv a6, t0
   li t0, 9
-  sw t0, 0(t2)
-  la t2, 40(sp)
+  mv a7, t0
   li t0, 10
-  sw t0, 0(t2)
-  la t2, 36(sp)
+  mv s2, t0
   li t0, 11
-  sw t0, 0(t2)
-  la t2, 32(sp)
+  mv s3, t0
   li t0, 12
-  sw t0, 0(t2)
-  la t2, 28(sp)
+  mv s4, t0
   li t0, 13
-  sw t0, 0(t2)
-  la t2, 24(sp)
+  mv s5, t0
   li t0, 14
-  sw t0, 0(t2)
-  la t2, 20(sp)
+  mv s6, t0
   li t0, 15
-  sw t0, 0(t2)
-  la t2, 16(sp)
+  mv s7, t0
   li t0, 16
-  sw t0, 0(t2)
-  la t2, 12(sp)
+  mv s8, t0
   li t0, 17
-  sw t0, 0(t2)
-  la t2, 8(sp)
+  mv s9, t0
   li t0, 18
-  sw t0, 0(t2)
-  la t2, 4(sp)
+  mv s10, t0
   li t0, 19
-  sw t0, 0(t2)
-  la t2, 0(sp)
+  mv s11, t0
   li t0, 20
-  sw t0, 0(t2)
+  mv t3, t0
   la t2, x
   lw t4, 0(t2)
   li t1, 1
-  add t5, t4, t1
+  add t4, t4, t1
   la t2, x
-  sw t5, 0(t2)
+  sw t4, 0(t2)
   la t2, y
-  lw t6, 0(t2)
+  lw t4, 0(t2)
   li t1, 2
-  add t3, t6, t1
+  add t4, t4, t1
   la t2, y
-  sw t3, 0(t2)
+  sw t4, 0(t2)
   la t2, z
-  lw t3, 0(t2)
+  lw t4, 0(t2)
   li t1, 3
-  add s11, t3, t1
+  add t4, t4, t1
   la t2, z
-  sw s11, 0(t2)
+  sw t4, 0(t2)
   la t2, a
-  lw s11, 0(t2)
+  lw t4, 0(t2)
   li t1, 4
-  add s10, s11, t1
+  add t4, t4, t1
   la t2, a
-  sw s10, 0(t2)
+  sw t4, 0(t2)
   la t2, b
-  lw s10, 0(t2)
+  lw t4, 0(t2)
   li t1, 5
-  add s9, s10, t1
+  add t4, t4, t1
   la t2, b
-  sw s9, 0(t2)
+  sw t4, 0(t2)
   la t2, c
-  lw s9, 0(t2)
+  lw t4, 0(t2)
   li t1, 6
-  add s8, s9, t1
+  add t4, t4, t1
   la t2, c
-  sw s8, 0(t2)
+  sw t4, 0(t2)
   la t2, d
-  lw s8, 0(t2)
+  lw t4, 0(t2)
   li t1, 7
-  add s7, s8, t1
+  add t4, t4, t1
   la t2, d
-  sw s7, 0(t2)
+  sw t4, 0(t2)
   la t2, e
-  lw s7, 0(t2)
+  lw t4, 0(t2)
   li t1, 8
-  add s6, s7, t1
+  add t4, t4, t1
   la t2, e
-  sw s6, 0(t2)
+  sw t4, 0(t2)
   la t2, f
-  lw s6, 0(t2)
+  lw t4, 0(t2)
   li t1, 9
-  add s5, s6, t1
+  add t4, t4, t1
   la t2, f
-  sw s5, 0(t2)
+  sw t4, 0(t2)
   la t2, g
-  lw s5, 0(t2)
+  lw t4, 0(t2)
   li t1, 10
-  add s4, s5, t1
+  add t4, t4, t1
   la t2, g
-  sw s4, 0(t2)
+  sw t4, 0(t2)
   la t2, h
-  lw s4, 0(t2)
+  lw t4, 0(t2)
   li t1, 11
-  add s3, s4, t1
+  add t4, t4, t1
   la t2, h
-  sw s3, 0(t2)
+  sw t4, 0(t2)
   la t2, i
-  lw s3, 0(t2)
+  lw t4, 0(t2)
   li t1, 12
-  add s2, s3, t1
+  add t4, t4, t1
   la t2, i
-  sw s2, 0(t2)
+  sw t4, 0(t2)
   la t2, j
-  lw s2, 0(t2)
+  lw t4, 0(t2)
   li t1, 13
-  add a7, s2, t1
+  add t4, t4, t1
   la t2, j
-  sw a7, 0(t2)
+  sw t4, 0(t2)
   la t2, k
-  lw a7, 0(t2)
+  lw t4, 0(t2)
   li t1, 14
-  add a6, a7, t1
+  add t4, t4, t1
   la t2, k
-  sw a6, 0(t2)
+  sw t4, 0(t2)
   la t2, l
-  lw a6, 0(t2)
+  lw t4, 0(t2)
   li t1, 15
-  add a5, a6, t1
+  add t4, t4, t1
   la t2, l
-  sw a5, 0(t2)
+  sw t4, 0(t2)
   la t2, m
-  lw a5, 0(t2)
+  lw t4, 0(t2)
   li t1, 16
-  add a4, a5, t1
+  add t4, t4, t1
   la t2, m
-  sw a4, 0(t2)
+  sw t4, 0(t2)
   la t2, n
-  lw a4, 0(t2)
+  lw t4, 0(t2)
   li t1, 17
-  add a3, a4, t1
+  add t4, t4, t1
   la t2, n
-  sw a3, 0(t2)
+  sw t4, 0(t2)
   la t2, o
-  lw a3, 0(t2)
+  lw t4, 0(t2)
   li t1, 18
-  add a2, a3, t1
+  add t4, t4, t1
   la t2, o
-  sw a2, 0(t2)
+  sw t4, 0(t2)
   la t2, p
-  lw a2, 0(t2)
+  lw t4, 0(t2)
   li t1, 19
-  add a1, a2, t1
+  add t4, t4, t1
   la t2, p
-  sw a1, 0(t2)
+  sw t4, 0(t2)
   la t2, q
-  lw a1, 0(t2)
+  lw t4, 0(t2)
   li t1, 20
-  add s1, a1, t1
+  add t4, t4, t1
   la t2, q
-  sw s1, 0(t2)
-  la t2, 76(sp)
-  lw s1, 0(t2)
-  mul s0, s1, 2
-  la t2, 76(sp)
-  sw s0, 0(t2)
-  la t2, 72(sp)
-  lw t4, 0(t2)
-  mul t4, t4, 2
-  la t2, 72(sp)
   sw t4, 0(t2)
-  la t2, 68(sp)
-  lw t4, 0(t2)
+  mv t4, s0
   mul t4, t4, 2
-  la t2, 68(sp)
-  sw t4, 0(t2)
-  la t2, 64(sp)
-  lw t4, 0(t2)
+  mv t4, s0
+  mv t4, s1
   mul t4, t4, 2
-  la t2, 64(sp)
-  sw t4, 0(t2)
-  la t2, 60(sp)
-  lw t4, 0(t2)
+  mv t4, s1
+  mv t4, a1
   mul t4, t4, 2
-  la t2, 60(sp)
-  sw t4, 0(t2)
-  la t2, 56(sp)
-  lw t4, 0(t2)
+  mv t4, a1
+  mv t4, a2
   mul t4, t4, 2
-  la t2, 56(sp)
-  sw t4, 0(t2)
-  la t2, 52(sp)
-  lw t4, 0(t2)
+  mv t4, a2
+  mv t4, a3
   mul t4, t4, 2
-  la t2, 52(sp)
-  sw t4, 0(t2)
-  la t2, 48(sp)
-  lw t4, 0(t2)
+  mv t4, a3
+  mv t4, a4
   mul t4, t4, 2
-  la t2, 48(sp)
-  sw t4, 0(t2)
-  la t2, 44(sp)
-  lw t4, 0(t2)
+  mv t4, a4
+  mv t4, a5
   mul t4, t4, 2
-  la t2, 44(sp)
-  sw t4, 0(t2)
-  la t2, 40(sp)
-  lw t4, 0(t2)
+  mv t4, a5
+  mv t4, a6
   mul t4, t4, 2
-  la t2, 40(sp)
-  sw t4, 0(t2)
-  la t2, 36(sp)
-  lw t4, 0(t2)
+  mv t4, a6
+  mv t4, a7
   mul t4, t4, 2
-  la t2, 36(sp)
-  sw t4, 0(t2)
-  la t2, 32(sp)
-  lw t4, 0(t2)
+  mv t4, a7
+  mv t4, s2
   mul t4, t4, 2
-  la t2, 32(sp)
-  sw t4, 0(t2)
-  la t2, 28(sp)
-  lw t4, 0(t2)
+  mv t4, s2
+  mv t4, s3
   mul t4, t4, 2
-  la t2, 28(sp)
-  sw t4, 0(t2)
-  la t2, 24(sp)
-  lw t4, 0(t2)
+  mv t4, s3
+  mv t4, s4
   mul t4, t4, 2
-  la t2, 24(sp)
-  sw t4, 0(t2)
-  la t2, 20(sp)
-  lw t4, 0(t2)
+  mv t4, s4
+  mv t4, s5
   mul t4, t4, 2
-  la t2, 20(sp)
-  sw t4, 0(t2)
-  la t2, 16(sp)
-  lw t4, 0(t2)
+  mv t4, s5
+  mv t4, s6
   mul t4, t4, 2
-  la t2, 16(sp)
-  sw t4, 0(t2)
-  la t2, 12(sp)
-  lw t4, 0(t2)
+  mv t4, s6
+  mv t4, s7
   mul t4, t4, 2
-  la t2, 12(sp)
-  sw t4, 0(t2)
-  la t2, 8(sp)
-  lw t4, 0(t2)
+  mv t4, s7
+  mv t4, s8
   mul t4, t4, 2
-  la t2, 8(sp)
-  sw t4, 0(t2)
-  la t2, 4(sp)
-  lw t4, 0(t2)
+  mv t4, s8
+  mv t4, s9
   mul t4, t4, 2
-  la t2, 4(sp)
-  sw t4, 0(t2)
-  la t2, 0(sp)
-  lw t4, 0(t2)
+  mv t4, s9
+  mv t4, s10
   mul t4, t4, 2
-  la t2, 0(sp)
-  sw t4, 0(t2)
-  la t2, 76(sp)
-  lw t4, 0(t2)
-  la t2, 72(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 68(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 64(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 60(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 56(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 52(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 48(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 44(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 40(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 36(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 32(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 28(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 24(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 20(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 16(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 12(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 8(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 4(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
-  la t2, 0(sp)
-  lw t5, 0(t2)
-  add t4, t4, t5
+  mv t4, s10
+  mv t4, s11
+  mul t4, t4, 2
+  mv t4, s11
+  mv t4, t3
+  mul t4, t4, 2
+  mv t4, t3
+  mv s1, s0
+  mv s0, s1
+  add a1, s1, s0
+  mv s0, a1
+  add a2, a1, s0
+  mv s0, a2
+  add a3, a2, s0
+  mv s0, a3
+  add a4, a3, s0
+  mv s0, a4
+  add a5, a4, s0
+  mv s0, a5
+  add a6, a5, s0
+  mv s0, a6
+  add a7, a6, s0
+  mv s0, a7
+  add s2, a7, s0
+  mv s0, s2
+  add s3, s2, s0
+  mv s0, s3
+  add s4, s3, s0
+  mv s0, s4
+  add s5, s4, s0
+  mv s0, s5
+  add s6, s5, s0
+  mv s0, s6
+  add s7, s6, s0
+  mv s0, s7
+  add s8, s7, s0
+  mv s0, s8
+  add s9, s8, s0
+  mv s0, s9
+  add s10, s9, s0
+  mv s0, s10
+  add s11, s10, s0
+  mv s0, s11
+  add t3, s11, s0
+  mv s0, t3
+  add t3, t3, s0
   la t2, x
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, y
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, z
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, a
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, b
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, c
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, d
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, e
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, f
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, g
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, h
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, i
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, j
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, k
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, l
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, m
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, n
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, o
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, p
-  lw t5, 0(t2)
-  add t4, t4, t5
+  lw s0, 0(t2)
+  add t3, t3, s0
   la t2, q
-  lw t5, 0(t2)
-  add t4, t4, t5
-  mv a0, t4
+  lw s0, 0(t2)
+  add t3, t3, s0
+  mv a0, t3
   addi sp, sp, 0
   li a7, 93
   ecall
