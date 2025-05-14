@@ -23,7 +23,8 @@ mainEntry:
   mv s0, s1
   la t2, g2
   lw s0, 0(t2)
-  ; Unknown opcode 18, operand 2
+  li t1, 4
+  rem a1, s0, t1
   add s0, s0, a1
   mv s0, s1
   mv s0, s1
@@ -34,7 +35,8 @@ mainEntry:
   mul s0, s0, a1
   mv s0, s1
   mv a1, s1
-  ; Unknown opcode 15, operand 2
+  li t1, 3
+  div s0, a1, t1
   la t2, g2
   lw a1, 0(t2)
   add s0, s0, a1
@@ -55,7 +57,8 @@ mainEntry:
   li t1, 1
   add a3, a3, t1
   mv s0, a2
-  ; Unknown opcode 18, operand 2
+  li t1, 6
+  rem s0, s0, t1
   mul a3, a3, s0
   mv a3, s0
   mv a4, s0
@@ -64,7 +67,7 @@ mainEntry:
   lw a3, 0(t2)
   li t1, 2
   mul a4, a3, t1
-  ; Unknown opcode 18, operand 2
+  rem a3, a3, a4
   li t1, 2
   mul a3, a3, t1
   add a4, a4, a3
@@ -74,11 +77,12 @@ mainEntry:
   lw a3, 0(t2)
   li t1, 1
   add a3, a3, t1
-  ; Unknown opcode 15, operand 2
+  div a4, a4, a3
   mv a4, s0
   mv s0, s1
   mv s1, s0
-  ; Unknown opcode 18, operand 2
+  li t1, 3
+  rem s1, s1, t1
   li t1, 2
   mul s1, s1, t1
   mul a2, s0, s1
