@@ -24,14 +24,14 @@ mainEntry:
 while.cond:
   mv a1, s1
   li t1, 0
-  bne a1, t1, while.end
-  j while.body
+  bne a1, t1, while.body
+  j while.end
 
 while.body:
   mv a1, s0
   mv a2, s1
-  bgt a1, a2, if.else
-  j if.then
+  bgt a1, a2, if.then
+  j if.else
 
 if.then:
   mv a3, s0
