@@ -67,6 +67,7 @@ public class AsmGenerator {
     }
 
     public void opStore(String src, String dest) {
+        System.out.println("opStore: " + src + " -> " + dest);
         String srcReg = prepareOperand(src, "t0");
         if (isRegister(dest)) {
             emit(String.format("  mv %s, %s\n", dest, srcReg));
