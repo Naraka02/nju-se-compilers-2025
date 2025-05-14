@@ -81,7 +81,7 @@ q:
   .text
   .globl main
 main:
-  addi sp, sp, -39
+  addi sp, sp, -624
 mainEntry:
   li t0, 1
   mv s0, t0

@@ -93,7 +93,7 @@ public class RegisterAllocator {
             interval.register = spilled.register;
             spilled.register = String.format("%d(sp)", stackOffset);
             stackOffset += 4;
-            intervals.add(spilled);
+            active.remove(spilled);
             active.add(interval);
         } else {
             interval.register = String.format("%d(sp)", stackOffset);
