@@ -63,6 +63,7 @@ public class RegisterAllocator {
     public int allocate() {
         intervals.sort(Comparator.comparingInt(i -> i.start));
         for (LiveInterval interval : intervals) {
+            System.out.println(interval.start + " " + interval.end);
             expireOldIntervals(interval);
             if (active.size() == NUM_REGISTERS) {
                 spillAtInterval(interval);
