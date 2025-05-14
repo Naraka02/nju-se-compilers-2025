@@ -104,7 +104,6 @@ public class RegisterAllocator {
     public String getRegister(String name) {
         for (LiveInterval interval : intervals) {
             if (interval.variable.equals(name)) {
-                System.out.println(interval.register+": " + interval.variable);
                 return interval.register;
             }
         }

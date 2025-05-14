@@ -20,8 +20,7 @@ mainEntry:
   li t1, 1
   add a3, a2, t1
   la t2, b
-  lw t0, 0(t2)
-  mv a3, t0
+  sw a3, 0(t2)
   li t0, 10
   mv a4, t0
   la t2, a
