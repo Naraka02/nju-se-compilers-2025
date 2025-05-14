@@ -93,13 +93,12 @@ public class RegisterAllocator {
 
     private void expireOldIntervals(LiveInterval interval) {
         List<LiveInterval> toRemove = new ArrayList<>();
-        for (int i = 0; i < active.size(); i++) {
-            LiveInterval oldInterval = active.get(i);
+        for (LiveInterval oldInterval : active) {
             if (oldInterval.end < interval.start) {
                 freeRegisters.push(oldInterval.register);
                 toRemove.add(oldInterval);
             } else {
-                break;
+                return;
             }
         }
         for (LiveInterval oldInterval : toRemove) {
