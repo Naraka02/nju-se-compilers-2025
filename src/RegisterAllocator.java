@@ -22,7 +22,8 @@ public class RegisterAllocator {
     }
 
     private static final String[] registerPool = {
-             "s11", "a1", "a2", "a3", "a4", "a5",
+            "t3", "s0", "s1" , "s2", "s3", "s4", "s5", "s6", "s7",
+            "s8", "s9", "s10", "s11", "a1", "a2", "a3", "a4", "a5",
             "a6"
     };
 
@@ -77,6 +78,7 @@ public class RegisterAllocator {
     public int allocate() {
         intervals.sort(Comparator.comparingInt(i -> i.start));
         for (LiveInterval interval : intervals) {
+            System.out.println("Interval: " + interval.variable + " " + interval.start + " " + interval.end);
             expireOldIntervals(interval);
             if (active.size() == NUM_REGISTERS) {
                 spillAtInterval(interval);
