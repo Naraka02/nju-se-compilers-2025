@@ -205,8 +205,13 @@ public class AsmGenerator {
                         if (operandNum > 0) {
                             if (isRegister(op1Str)) {
                                 emit(String.format("  mv a0, %s\n", op1Str));
-                            } else {
+                            } else if(isInteger(op1Str)) {
                                 emit(String.format("  li a0, %s\n", op1Str));
+                            } else if(isOnStack(op1Str)) {
+                                emit(String.format("  lw a0, %s\n", op1Str));
+                            } else {
+                                emit(String.format("  la a0, %s\n", op1Str));
+                                emit("  lw a0, 0(a0)\n");
                             }
                         }
                         break;
