@@ -39,6 +39,7 @@ public class AsmGenerator {
     }
 
     private boolean isInteger(String str) {
+        System.out.println("isInteger: " + str);
         try {
             Integer.parseInt(str);
             return true;
