@@ -49,10 +49,10 @@ public class AsmGenerator {
 
     public void opAdd(String dest, String src1, String src2) {
         if (isInteger(src2)) {
-            emit(String.format("  li %s, %s", "t1", src2));
+            emit(String.format("  li %s, %s\n", "t1", src2));
             emit(String.format("  add %s, %s, %s\n", dest, src1, "t1"));
         } else if (isInteger(src1)) {
-            emit(String.format("  li %s, %s", "t1", src1));
+            emit(String.format("  li %s, %s\n", "t1", src1));
             emit(String.format("  add %s, %s, %s\n", dest, src2, "t1"));
         } else {
             emit(String.format("  add %s, %s, %s\n", dest, src1, src2));
