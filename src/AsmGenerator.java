@@ -125,37 +125,6 @@ public class AsmGenerator {
         }
     }
 
-    public void opIcmp(int predicate, String dest, String src1, String src2) {
-        String op;
-        switch (predicate) {
-            case LLVMIntEQ:
-                op = "beq";
-                break;
-            case LLVMIntNE:
-                op = "bne";
-                break;
-            case LLVMIntSGT:
-                op = "bgt";
-                break;
-            case LLVMIntSGE:
-                op = "bge";
-                break;
-            case LLVMIntSLT:
-                op = "blt";
-                break;
-            case LLVMIntSLE:
-                op = "ble";
-                break;
-            default:
-                op = "unknown";
-        }
-
-        String reg1 = prepareOperand(src1, "t0");
-        String reg2 = prepareOperand(src2, "t1");
-
-        emit(String.format("  %s %s, %s, %s\n", op, reg1, reg2, dest));
-    }
-
     public void visitModule(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
             emit("  .data\n");
@@ -230,7 +199,7 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMICmp:
-                        opIcmp(LLVMGetICmpPredicate(inst), destReg, op1Str, op2Str);
+
                         break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
