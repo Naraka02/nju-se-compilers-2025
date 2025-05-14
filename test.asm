@@ -5,7 +5,7 @@ main:
 mainEntry:
   li t0, 2147483647
   mv s0, t0
-  li t0, 2147483648
+  li t0, 2147483649
   mv s1, t0
   mv s0, s0
   mv s1, s1
