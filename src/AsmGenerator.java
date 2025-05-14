@@ -198,6 +198,8 @@ public class AsmGenerator {
                             emit(String.format("  beq %s, %s, %s\n", op1Str, op2Str, op3Str));
                         }
                         break;
+                    case LLVMICmp:
+                        System.out.println(op1Str + " " + op2Str + " " + destReg);
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
                 }

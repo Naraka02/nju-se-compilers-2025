@@ -23,12 +23,12 @@ mainEntry:
 while.cond:
   mv a1, s1
   ; Unknown opcode 42, operand 2
-  j a2
+  beq a2, while.end, while.body
 while.body:
   mv a1, s0
   mv a2, s1
   ; Unknown opcode 42, operand 2
-  j a3
+  beq a3, if.else, if.then
 if.then:
   mv a3, s0
   mv a2, s1
