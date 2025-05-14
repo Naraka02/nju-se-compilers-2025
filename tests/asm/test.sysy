@@ -1,6 +1,6 @@
 int main() {
-    int a=1;
-    if (a) {
+    int a=1, b =3;
+    if (a + b > 3) {
         a = !a;
     }
 

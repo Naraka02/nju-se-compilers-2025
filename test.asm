@@ -12,7 +12,8 @@ mainEntry:
 
 if.then:
   mv s1, t3
-  ; Unknown opcode 25, operand 2
+  li t1, -1
+  xor s1, s0, t1
   mv t3, s0
   j if.end
 

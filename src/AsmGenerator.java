@@ -249,6 +249,7 @@ public class AsmGenerator {
                         icmpOp2 = op2Str;
                         break;
                     case LLVMZExt:
+
                         break;
                     default:
                         emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
