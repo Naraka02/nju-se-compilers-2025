@@ -1,5 +1,3 @@
-import kotlin.Pair;
-import org.llvm4j.llvm4j.Module;
 import org.bytedeco.llvm.LLVM.*;
 import java.util.*;
 import static org.bytedeco.llvm.global.LLVM.*;
@@ -217,14 +215,5 @@ public class RegisterAllocator {
             }
         }
         return name;
-    }
-
-    public void printStats() {
-        System.out.println("Stack offset: " + stackOffset);
-        System.out.println("Free registers: " + freeRegisters);
-        System.out.println("Active intervals: ");
-        for (LiveInterval interval : active) {
-            System.out.println("  " + interval.variable + ": " + interval.register);
-        }
     }
 }
