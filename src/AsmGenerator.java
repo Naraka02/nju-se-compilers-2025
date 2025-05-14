@@ -31,7 +31,6 @@ public class AsmGenerator {
             emit(String.format("  li %s, %s\n", "t0", src));
             emit(String.format("  mv %s, %s\n", dest, "t0"));
         } else if(isRegister(src)){
-            System.out.println(src +dest);
             emit(String.format("  sw %s, %s\n", src, dest));
         } else {
             emit(String.format("  la %s, %s\n", "t2", src));
@@ -59,6 +58,7 @@ public class AsmGenerator {
 
     private boolean isInteger(String str) {
         try {
+            System.out.println(str);
             Integer.parseInt(str);
             return true;
         } catch (NumberFormatException e) {
