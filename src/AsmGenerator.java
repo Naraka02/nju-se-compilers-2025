@@ -39,7 +39,6 @@ public class AsmGenerator {
     }
 
     private boolean isInteger(String str) {
-        System.out.println("isInteger: " + str);
         try {
             Integer.parseInt(str);
             return true;
@@ -258,6 +257,7 @@ public class AsmGenerator {
                 opStr = LLVMGetValueName(op).getString();
             } else if(LLVMIsAConstantInt(op) != null) {
                 opStr = LLVMConstIntGetZExtValue(op) + "";
+                System.out.println("opStr: " + opStr);
             } else {
                 opStr = registerAllocator.getRegister(LLVMGetValueName(op).getString());
             }
