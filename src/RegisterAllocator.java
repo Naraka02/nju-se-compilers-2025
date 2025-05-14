@@ -96,7 +96,8 @@ public class RegisterAllocator {
         for (LiveInterval oldInterval : active) {
             if (oldInterval.end >= interval.start) {
                 return;
-            }freeRegisters.push(oldInterval.register);
+            }
+            freeRegisters.push(oldInterval.register);
             toRemove.add(oldInterval);
         }
         for (LiveInterval oldInterval : toRemove) {
@@ -112,6 +113,7 @@ public class RegisterAllocator {
             stackOffset += 4;
             active.remove(spilled);
             active.add(interval);
+            active.sort(Comparator.comparingInt(i -> i.end));
         } else {
             interval.register = String.format("%d(sp)", stackOffset);
             stackOffset += 4;
