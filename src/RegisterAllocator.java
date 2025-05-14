@@ -91,6 +91,10 @@ public class RegisterAllocator {
     }
 
     private void expireOldIntervals(LiveInterval interval) {
+        System.out.println("Expire old intervals for " + interval.start);
+        for (LiveInterval activeInterval : active) {
+            System.out.println("  " + activeInterval.start + " - " + activeInterval.end);
+        }
         for (int i = 0; i < active.size(); i++) {
             LiveInterval activeInterval = active.get(i);
             if (activeInterval.end >= interval.start) {
