@@ -56,6 +56,7 @@ public class RegisterAllocator {
 
                         }
                     }
+                    index++;
                 }
             }
     }
