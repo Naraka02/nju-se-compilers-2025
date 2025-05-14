@@ -7,7 +7,7 @@ import java.util.*;
 import static org.bytedeco.llvm.global.LLVM.*;
 
 public class RegisterAllocator {
-    private class LiveInterval {
+    private static class LiveInterval {
         int start;
         int end;
         String register;
@@ -21,25 +21,39 @@ public class RegisterAllocator {
         }
     }
 
-    private static String[] registerPool = {
-            "t3", "s0", "s1" , "s2", "s3", "s4", "s5", "s6", "s7",
-            "s8", "s9", "s10", "s11", "a0", "a1", "a2", "a3", "a4", "a5",
-            "a6"
+    private static final String[] registerPool = {
+            "t3"
     };
 
     private int stackOffset = 0;
     private static final int NUM_REGISTERS = registerPool.length;
-    private List<LiveInterval> active = new ArrayList<>();
-    private List<LiveInterval> intervals = new ArrayList<>();
-    private Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
+    private final List<LiveInterval> active = new ArrayList<>();
+    private final List<LiveInterval> intervals = new ArrayList<>();
+    private final Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
 
     public void scanLifetime(LLVMValueRef func) {
         int index = 1;
-            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                    int operandNum = LLVMGetNumOperands(inst);
-                    if (!LLVMGetValueName(inst).getString().isEmpty()) {
-                        String name = LLVMGetValueName(inst).getString();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                int operandNum = LLVMGetNumOperands(inst);
+                if (!LLVMGetValueName(inst).getString().isEmpty()) {
+                    String name = LLVMGetValueName(inst).getString();
+                    boolean isPresent = false;
+                    for (LiveInterval interval : intervals) {
+                        if (interval.variable.equals(name)) {
+                            interval.end = index;
+                            isPresent = true;
+                            break;
+                        }
+                    }
+                    if (!isPresent) {
+                        intervals.add(new LiveInterval(index, index, null, name));
+                    }
+                }
+                for (int i = 0; i < operandNum; i++) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, i);
+                    String name = LLVMGetValueName(operand).getString();
+                    if (LLVMIsAInstruction(operand) != null) {
                         boolean isPresent = false;
                         for (LiveInterval interval : intervals) {
                             if (interval.variable.equals(name)) {
@@ -51,28 +65,12 @@ public class RegisterAllocator {
                         if (!isPresent) {
                             intervals.add(new LiveInterval(index, index, null, name));
                         }
-                    }
-                    for (int i = 0; i < operandNum; i++) {
-                        LLVMValueRef operand = LLVMGetOperand(inst, i);
-                        String name = LLVMGetValueName(operand).getString();
-                        if (LLVMIsAInstruction(operand) != null) {
-                            boolean isPresent = false;
-                            for (LiveInterval interval : intervals) {
-                                if (interval.variable.equals(name)) {
-                                    interval.end = index;
-                                    isPresent = true;
-                                    break;
-                                }
-                            }
-                            if (!isPresent) {
-                                intervals.add(new LiveInterval(index, index, null, name));
-                            }
 
-                        }
                     }
-                    index++;
                 }
+                index++;
             }
+        }
     }
 
     public int allocate() {
