@@ -14,8 +14,8 @@ mainEntry:
 while.cond:
   mv s1, t3
   mv s2, t4
-  blt s1, s2, while.end
-  j while.body
+  blt s1, s2, while.body
+  j while.end
 
 while.body:
   li t0, 10
@@ -284,8 +284,8 @@ while.end:
   lw t0, 0(sp)
   mv s0, t0
   li t1, 0
-  bgt s0, t1, if.else
-  j if.then
+  bgt s0, t1, if.then
+  j if.else
 
 if.then:
   lw t0, 0(sp)
