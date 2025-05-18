@@ -1,5 +1,7 @@
 import org.bytedeco.llvm.LLVM.*;
 import java.util.*;
+import java.util.stream.Collectors;
+
 import static org.bytedeco.llvm.global.LLVM.*;
 
 public class RegisterAllocator {
@@ -86,21 +88,19 @@ public class RegisterAllocator {
         do {
             changed = false;
             for (LLVMBasicBlockRef bb : cfg.keySet()) {
-                Set<String> oldOut = new HashSet<>(outMap.get(bb));
-
                 Set<String> newOut = new HashSet<>();
                 for (LLVMBasicBlockRef succ : cfg.get(bb)) {
                     newOut.addAll(inMap.get(succ));
                 }
-                outMap.put(bb, newOut);
 
-                Set<String> in = new HashSet<>(useMap.get(bb));
-                Set<String> outMinusDef = new HashSet<>(newOut);
-                outMinusDef.removeAll(defMap.get(bb));
-                in.addAll(outMinusDef);
+                Set<String> newIn = new HashSet<>(useMap.get(bb));
+                newIn.addAll(newOut.stream()
+                        .filter(var -> !defMap.get(bb).contains(var))
+                        .collect(Collectors.toSet()));
 
-                if (!in.equals(inMap.get(bb))) {
-                    inMap.put(bb, in);
+                if (!newIn.equals(inMap.get(bb)) || !newOut.equals(outMap.get(bb))) {
+                    inMap.put(bb, newIn);
+                    outMap.put(bb, newOut);
                     changed = true;
                 }
             }

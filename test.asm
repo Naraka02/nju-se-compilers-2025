@@ -17,44 +17,44 @@ mainEntry:
   mv t3, t4
   la t2, y
   lw t0, 0(t2)
-  mv t6, t0
-  mv t5, t6
+  mv s0, t0
+  mv t4, s0
   j while.cond
 
 while.cond:
-  mv a0, t5
+  mv s0, t4
   li t1, 0
-  bne a0, t1, while.body
+  bne s0, t1, while.body
   j while.end
 
 while.body:
-  mv a2, t3
-  mv a3, t5
-  bgt a2, a3, if.then
+  mv s2, t3
+  mv s3, t4
+  bgt s2, s3, if.then
   j if.else
 
 if.then:
-  mv a5, t3
-  mv a6, t5
-  sub a7, a5, a6
-  mv t3, a7
+  mv s5, t3
+  mv s6, t4
+  sub s7, s5, s6
+  mv t3, s7
   j if.end
 
 if.else:
-  mv s3, t5
-  mv s4, t3
-  sub s5, s3, s4
-  mv t5, s5
+  mv s8, t4
+  mv s9, t3
+  sub s10, s8, s9
+  mv t4, s10
   j if.end
 
 if.end:
   j while.cond
 
 while.end:
-  mv s6, t3
-  mv s11, s6
-  mv s10, s11
-  mv a0, s10
+  mv s9, t3
+  mv s10, s9
+  mv s9, s10
+  mv a0, s9
 
 done:
   addi sp, sp, 0
