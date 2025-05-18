@@ -46,7 +46,7 @@ public class RegisterAllocator {
     private void initializeRegisters() {
         Collections.addAll(freeRegisters, CALLER_SAVED);
         Collections.addAll(reservedRegs, CALLEE_SAVED);
-        freeRegisters.addAll(reservedRegs); // 初始时全部可用
+        freeRegisters.addAll(reservedRegs);
     }
 
     public void scanLifetime(LLVMValueRef func) {
@@ -192,7 +192,7 @@ public class RegisterAllocator {
         intervals.sort(Comparator.comparingInt(i -> i.start));
 
         for (LiveInterval interval : intervals) {
-            System.out.println("Interval: " + interval.variable + " [" + interval.start + ", " + interval.end + "]");
+            System.out.println(freeRegisters.toArray().length);
             expireOldIntervals(interval.start);
 
             if (freeRegisters.isEmpty()) {
