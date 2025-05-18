@@ -6,10 +6,7 @@ import static org.bytedeco.llvm.global.LLVM.*;
 
 public class RegisterAllocator {
     public static String[] getRegisterPool() {
-        String[] allRegisters = new String[CALLER_SAVED.length + CALLEE_SAVED.length];
-        System.arraycopy(CALLER_SAVED, 0, allRegisters, 0, CALLER_SAVED.length);
-        System.arraycopy(CALLEE_SAVED, 0, allRegisters, CALLER_SAVED.length, CALLEE_SAVED.length);
-        return allRegisters;
+        return REGISTERS;
     }
 
     private static class LiveInterval implements Comparable<LiveInterval> {
@@ -30,23 +27,23 @@ public class RegisterAllocator {
         }
     }
 
-    private static final String[] CALLEE_SAVED = {"s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"};
-    private static final String[] CALLER_SAVED = {"t3", "t4", "t5", "t6", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7"};
+    private static final String[] REGISTERS = {
+            "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7",
+            "s8", "s9", "s10", "s11", "a0", "a1", "a2", "a3",
+            "a4", "a5", "a6", "a7", "t3", "t4", "t5", "t6",
+    };
 
     private int stackOffset = 0;
     private final List<LiveInterval> active = new ArrayList<>();
     private final Map<String, LiveInterval> varIntervals = new LinkedHashMap<>();
     private final Deque<String> freeRegisters = new ArrayDeque<>();
-    private final Set<String> reservedRegs = new HashSet<>();
 
     public RegisterAllocator() {
         initializeRegisters();
     }
 
     private void initializeRegisters() {
-        Collections.addAll(freeRegisters, CALLER_SAVED);
-        Collections.addAll(reservedRegs, CALLEE_SAVED);
-        freeRegisters.addAll(reservedRegs);
+        Collections.addAll(freeRegisters, REGISTERS);
     }
 
     public void scanLifetime(LLVMValueRef func) {
@@ -247,7 +244,8 @@ public class RegisterAllocator {
     private static String getDefVariable(LLVMValueRef inst) {
         int opcode = LLVMGetInstructionOpcode(inst);
         if (opcode == LLVMAlloca || opcode == LLVMLoad ||
-                opcode == LLVMAdd || opcode == LLVMSub || opcode == LLVMMul) {
+                opcode == LLVMAdd || opcode == LLVMSub || opcode == LLVMMul ||
+                opcode == LLVMSDiv) {
             return LLVMGetValueName(inst).getString();
         }
         return null;
