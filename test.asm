@@ -31,7 +31,8 @@ while.cond:
   sub t0, t0, t1
   snez t0, t0
   sw t0, 20(sp)
-  bnez 20(sp), while.body
+  lw t0, 20(sp)
+  bnez t0, while.body
   j while.end
 
 while.body:
@@ -43,7 +44,8 @@ while.body:
   lw t1, 28(sp)
   sgt t0, t0, t1
   sw t0, 32(sp)
-  bnez 32(sp), if.then
+  lw t0, 32(sp)
+  bnez t0, if.then
   j if.else
 
 if.then:
