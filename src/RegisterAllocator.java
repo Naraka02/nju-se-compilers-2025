@@ -186,8 +186,6 @@ public class RegisterAllocator {
     }
 
     public int allocate() {
-        int calleeSavedSpace = reserveCalleeSavedRegs();
-
         List<LiveInterval> intervals = new ArrayList<>(varIntervals.values());
         intervals.sort(Comparator.comparingInt(i -> i.start));
 
@@ -204,21 +202,8 @@ public class RegisterAllocator {
             }
         }
 
-        int totalStack = stackOffset + calleeSavedSpace;
+        int totalStack = stackOffset;
         return (totalStack + 15) & ~15;
-    }
-
-    private int reserveCalleeSavedRegs() {
-        int count = 0;
-        Iterator<String> it = freeRegisters.iterator();
-        while (it.hasNext()) {
-            String reg = it.next();
-            if (reservedRegs.contains(reg)) {
-                it.remove();
-                count++;
-            }
-        }
-        return count * 4;
     }
 
     private void expireOldIntervals(int currentPos) {
