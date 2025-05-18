@@ -233,8 +233,8 @@ public class AsmGenerator {
                         if (operandNum == 1) {
                             emit(String.format("  j %s\n", op1Str));
                         } else if (operandNum == 3) {
-                            emit(String.format("  bnez %s, %s\n", op1Str, op2Str));
-                            emit(String.format("  j %s\n", op3Str));
+                            emit(String.format("  bnez %s, %s\n", op1Str, op3Str));
+                            emit(String.format("  j %s\n", op2Str));
                         }
                         break;
                     case LLVMICmp:
