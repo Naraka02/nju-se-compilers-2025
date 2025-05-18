@@ -139,10 +139,10 @@ public class AsmGenerator {
             case LLVMIntNE:
                 emit(String.format("  sub %s, %s, %s\n", "t0", reg1, reg2));
                 if (isOnStack(dest)) {
-                    emit(String.format("  sneq %s, %s\n", "t0", "t0"));
+                    emit(String.format("  snez %s, %s\n", "t0", "t0"));
                     emit(String.format("  sw %s, %s\n", "t0", dest));
                 } else {
-                    emit(String.format("  sneq %s, %s\n", dest, "t0"));
+                    emit(String.format("  snez %s, %s\n", dest, "t0"));
                 }
                 return;
             case LLVMIntSGT:

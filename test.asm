@@ -29,7 +29,8 @@ while.cond:
   lw t0, 16(sp)
   li t1, 0
   sub t0, t0, t1
-  snez 20(sp), t0
+  sneq t0, t0
+  sw t0, 20(sp)
   bnez 20(sp), while.body
   j while.end
 
