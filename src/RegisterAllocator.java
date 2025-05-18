@@ -6,135 +6,79 @@ import static org.bytedeco.llvm.global.LLVM.*;
 
 public class RegisterAllocator {
     public static String[] getRegisterPool() {
-        return new String[]{"t0", "t1", "t2", "t3", "t4", "t5", "t6", "a0", "a1", "a2", "a3", "s0", "s1", "s2", "s3",
-                "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"};
+        return registerPool;
     }
 
-    private static class LiveInterval implements Comparable<LiveInterval> {
+    private static class LiveInterval {
         int start;
         int end;
         String register;
-        final String variable;
+        String variable;
 
-        public LiveInterval(int start, int end, String variable) {
+        public LiveInterval(int start, int end, String register, String variable) {
             this.start = start;
             this.end = end;
+            this.register = register;
             this.variable = variable;
         }
-
-        @Override
-        public int compareTo(LiveInterval o) {
-            return Integer.compare(this.end, o.end);
-        }
     }
 
-    private static final String[] CALLEE_SAVED = {"s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"};
-    private static final String[] CALLER_SAVED = {"t3", "t4", "t5", "t6", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7"};
+    private static final String[] registerPool = {
+            "t3", "t4", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7",
+            "s8", "s9", "s10", "s11", "a0", "a1", "a2", "a3", "a4", "a5",
+            "a6", "a7", "t5", "t6"
+    };
 
     private int stackOffset = 0;
+    private static final int NUM_REGISTERS = registerPool.length;
     private final List<LiveInterval> active = new ArrayList<>();
-    private final Map<String, LiveInterval> varIntervals = new LinkedHashMap<>();
-    private final Deque<String> freeRegisters = new ArrayDeque<>();
-    private final Set<String> reservedRegs = new HashSet<>();
-
-    public RegisterAllocator() {
-        initializeRegisters();
-    }
-
-    private void initializeRegisters() {
-        Collections.addAll(freeRegisters, CALLER_SAVED);
-        Collections.addAll(reservedRegs, CALLEE_SAVED);
-        freeRegisters.addAll(reservedRegs); // 初始时全部可用
-    }
+    private final List<LiveInterval> intervals = new ArrayList<>();
+    private final Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
 
     public void scanLifetime(LLVMValueRef func) {
-        // 阶段1: 构建控制流图
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = buildCFG(func);
-
-        // 阶段2: 数据流分析
         Map<LLVMBasicBlockRef, Set<String>> useMap = new HashMap<>();
         Map<LLVMBasicBlockRef, Set<String>> defMap = new HashMap<>();
-        computeUseDefSets(func, useMap, defMap);
-
+        Map<LLVMBasicBlockRef, Integer> bbEndIndices = new HashMap<>();
         Map<LLVMBasicBlockRef, Set<String>> inMap = new HashMap<>();
         Map<LLVMBasicBlockRef, Set<String>> outMap = new HashMap<>();
-        computeLiveness(cfg, useMap, defMap, inMap, outMap);
 
-        // 阶段3: 构建活跃区间
-        buildLiveIntervals(func, inMap, outMap);
-    }
-
-    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> buildCFG(LLVMValueRef func) {
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = new HashMap<>();
+        int index = 1;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            List<LLVMBasicBlockRef> successors = new ArrayList<>();
-            LLVMValueRef terminator = LLVMGetLastInstruction(bb);
-            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
-                int numSuccessors = LLVMGetNumSuccessors(terminator);
-                for (int i = 0; i < numSuccessors; i++) {
-                    successors.add(LLVMGetSuccessor(terminator, i));
-                }
+            Set<String> def = new HashSet<>();
+            Set<String> use = new HashSet<>();
+            List<LLVMValueRef> instructions = new ArrayList<>();
+
+            for (LLVMValueRef inst = LLVMGetLastInstruction(bb); inst != null; inst = LLVMGetPreviousInstruction(inst)) {
+                instructions.add(inst);
             }
-            cfg.put(bb, successors);
-        }
-        return cfg;
-    }
 
-    private void computeUseDefSets(LLVMValueRef func,
-                                   Map<LLVMBasicBlockRef, Set<String>> useMap,
-                                   Map<LLVMBasicBlockRef, Set<String>> defMap) {
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            Set<String> bbDef = new HashSet<>();
-            Set<String> bbUse = new HashSet<>();
-
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                // 处理PHI节点特殊逻辑
-                if (LLVMGetInstructionOpcode(inst) == LLVMPHI) {
-                    handlePhiNode(inst, bbDef, bbUse);
-                    continue;
-                }
-
-                // 收集使用变量
-                for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
+            for (LLVMValueRef inst : instructions) {
+                int numOperands = LLVMGetNumOperands(inst);
+                for (int i = 0; i < numOperands; i++) {
                     LLVMValueRef operand = LLVMGetOperand(inst, i);
-                    String varName = getVariableName(operand);
-                    if (varName != null && !bbDef.contains(varName)) {
-                        bbUse.add(varName);
+                    String name = LLVMGetValueName(operand).getString();
+                    if (!name.isEmpty() && !def.contains(name)) {
+                        use.add(name);
                     }
                 }
 
-                // 收集定义变量
-                String defVar = getDefVariable(inst);
-                if (defVar != null) {
-                    bbDef.add(defVar);
+                String resultName = LLVMGetValueName(inst).getString();
+                if (!resultName.isEmpty()) {
+                    def.add(resultName);
                 }
             }
 
-            useMap.put(bb, bbUse);
-            defMap.put(bb, bbDef);
-        }
-    }
+            useMap.put(bb, use);
+            defMap.put(bb, def);
 
-    private void handlePhiNode(LLVMValueRef phiInst, Set<String> def, Set<String> use) {
-        String phiVar = LLVMGetValueName(phiInst).getString();
-        def.add(phiVar);
-
-        int numIncoming = LLVMCountIncoming(phiInst);
-        for (int i = 0; i < numIncoming; i++) {
-            LLVMValueRef val = LLVMGetIncomingValue(phiInst, i);
-            String incomingVar = getVariableName(val);
-            if (incomingVar != null && !def.contains(incomingVar)) {
-                use.add(incomingVar);
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                index++;
             }
+            int bbEndIndex = index - 1;
+            bbEndIndices.put(bb, bbEndIndex);
         }
-    }
 
-    private void computeLiveness(Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg,
-                                 Map<LLVMBasicBlockRef, Set<String>> useMap,
-                                 Map<LLVMBasicBlockRef, Set<String>> defMap,
-                                 Map<LLVMBasicBlockRef, Set<String>> inMap,
-                                 Map<LLVMBasicBlockRef, Set<String>> outMap) {
-        // 初始化集合
         cfg.keySet().forEach(bb -> {
             inMap.put(bb, new HashSet<>());
             outMap.put(bb, new HashSet<>());
@@ -161,142 +105,117 @@ public class RegisterAllocator {
                 }
             }
         } while (changed);
-    }
 
-    private void buildLiveIntervals(LLVMValueRef func,
-                                    Map<LLVMBasicBlockRef, Set<String>> inMap,
-                                    Map<LLVMBasicBlockRef, Set<String>> outMap) {
-        Map<LLVMBasicBlockRef, Integer> bbEndIndices = new HashMap<>();
-        int index = 1;
+        Map<String, Integer> varStarts = new HashMap<>();
+        Map<String, Integer> varEnds = new HashMap<>();
 
-        // 第一次遍历：记录指令位置
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            int start = index;
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                index++;
-            }
-            bbEndIndices.put(bb, index - 1);
-        }
-
-        // 第二次遍历：构建活跃区间
         index = 1;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                handleInstruction(inst, index);
+                String resultName = LLVMGetValueName(inst).getString();
+                if (!resultName.isEmpty()) {
+                    varStarts.put(resultName, index);
+                    varEnds.put(resultName, Math.max(varEnds.getOrDefault(resultName, 0), index));
+                }
+
+                int numOperands = LLVMGetNumOperands(inst);
+                for (int i = 0; i < numOperands; i++) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, i);
+                    String name = LLVMGetValueName(operand).getString();
+                    if (!name.isEmpty()) {
+                        varEnds.put(name, Math.max(varEnds.getOrDefault(name, 0), index));
+                    }
+                }
                 index++;
             }
+        }
 
-            // 处理基本块出口活跃变量
-            for (String liveVar : outMap.get(bb)) {
-                LiveInterval interval = varIntervals.get(liveVar);
-                if (interval != null) {
-                    interval.end = Math.max(interval.end, bbEndIndices.get(bb));
+        for (LLVMBasicBlockRef bb : cfg.keySet()) {
+            Set<String> out = outMap.get(bb);
+            int bbEndIndex = bbEndIndices.get(bb);
+            for (String var : out) {
+                if (varEnds.containsKey(var)) {
+                    int currentEnd = varEnds.get(var);
+                    if (bbEndIndex > currentEnd) {
+                        varEnds.put(var, bbEndIndex);
+                    }
                 }
             }
         }
+
+        for (String var : varStarts.keySet()) {
+            int start = varStarts.get(var);
+            int end = varEnds.getOrDefault(var, start);
+            intervals.add(new LiveInterval(start, end, null, var));
+        }
+
     }
 
-    private void handleInstruction(LLVMValueRef inst, int pos) {
-        // 处理定义点
-        String defVar = getDefVariable(inst);
-        if (defVar != null) {
-            varIntervals.computeIfAbsent(defVar, k -> new LiveInterval(pos, pos, defVar)).start = pos;
-        }
-
-        // 处理使用点
-        for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
-            LLVMValueRef operand = LLVMGetOperand(inst, i);
-            String useVar = getVariableName(operand);
-            if (useVar != null) {
-                varIntervals.computeIfAbsent(useVar, k -> new LiveInterval(pos, pos, useVar)).end = pos;
+    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> buildCFG(LLVMValueRef func) {
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = new HashMap<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            List<LLVMBasicBlockRef> successors = new ArrayList<>();
+            LLVMValueRef terminator = LLVMGetLastInstruction(bb);
+            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSuccessors; i++) {
+                    LLVMBasicBlockRef succBB = LLVMGetSuccessor(terminator, i);
+                    successors.add(succBB);
+                }
             }
+            cfg.put(bb, successors);
         }
+        return cfg;
     }
 
     public int allocate() {
-        // 保存被调用者保存寄存器
-        int calleeSavedSpace = reserveCalleeSavedRegs();
-
-        // 排序并分配寄存器
-        List<LiveInterval> intervals = new ArrayList<>(varIntervals.values());
         intervals.sort(Comparator.comparingInt(i -> i.start));
-
         for (LiveInterval interval : intervals) {
-            expireOldIntervals(interval.start);
-
-            if (freeRegisters.isEmpty()) {
-                spillInterval(interval);
+            expireOldIntervals(interval);
+            if (active.size() == NUM_REGISTERS) {
+                spillAtInterval(interval);
             } else {
                 interval.register = freeRegisters.poll();
                 active.add(interval);
-                Collections.sort(active);
+                active.sort(Comparator.comparingInt(i -> i.end));
             }
         }
-
-        // 计算总栈空间（16字节对齐）
-        int totalStack = stackOffset + calleeSavedSpace;
-        return (totalStack + 15) & ~15;
+        return (stackOffset + 15) / 16 * 16;
     }
 
-    private int reserveCalleeSavedRegs() {
-        int count = 0;
-        Iterator<String> it = freeRegisters.iterator();
-        while (it.hasNext()) {
-            String reg = it.next();
-            if (reservedRegs.contains(reg)) {
-                it.remove();
-                count++;
+    private void expireOldIntervals(LiveInterval interval) {
+        Iterator<LiveInterval> iterator = active.iterator();
+        while (iterator.hasNext()) {
+            LiveInterval activeInterval = iterator.next();
+            if (activeInterval.end >= interval.start) {
+                break;
             }
-        }
-        return count * 4; // 每个寄存器占4字节
-    }
-
-    private void expireOldIntervals(int currentPos) {
-        Iterator<LiveInterval> it = active.iterator();
-        while (it.hasNext()) {
-            LiveInterval interval = it.next();
-            if (interval.end >= currentPos) break;
-
-            freeRegisters.add(interval.register);
-            it.remove();
+            freeRegisters.push(activeInterval.register);
+            iterator.remove();
         }
     }
 
-    private void spillInterval(LiveInterval interval) {
-        // 选择最早结束的区间进行溢出
-        LiveInterval spill = Collections.max(active);
-        if (spill.end > interval.end) {
-            interval.register = spill.register;
-            spill.register = String.format("%d(sp)", stackOffset);
+    private void spillAtInterval(LiveInterval interval) {
+        LiveInterval spilled = active.get(active.size() - 1);
+        if (spilled.end > interval.end) {
+            interval.register = spilled.register;
+            spilled.register = String.format("%d(sp)", stackOffset);
+            stackOffset += 4;
+            active.remove(spilled);
+            active.add(interval);
+            active.sort(Comparator.comparingInt(i -> i.end));
         } else {
             interval.register = String.format("%d(sp)", stackOffset);
+            stackOffset += 4;
         }
-        stackOffset += 4;
-        active.remove(spill);
-        active.add(interval);
-        Collections.sort(active);
     }
 
-    public String getRegister(String variable) {
-        LiveInterval interval = varIntervals.get(variable);
-        return (interval != null && interval.register != null) ? interval.register : variable;
-    }
-
-    // 辅助方法
-    private static String getVariableName(LLVMValueRef value) {
-        if (LLVMIsAInstruction(value) != null || LLVMIsAArgument(value) != null) {
-            String name = LLVMGetValueName(value).getString();
-            return name.isEmpty() ? null : name;
+    public String getRegister(String name) {
+        for (LiveInterval interval : intervals) {
+            if (interval.variable.equals(name)) {
+                return interval.register;
+            }
         }
-        return null;
-    }
-
-    private static String getDefVariable(LLVMValueRef inst) {
-        int opcode = LLVMGetInstructionOpcode(inst);
-        if (opcode == LLVMPHI || opcode == LLVMAlloca || opcode == LLVMLoad ||
-                opcode == LLVMAdd || opcode == LLVMSub || opcode == LLVMMul) {
-            return LLVMGetValueName(inst).getString();
-        }
-        return null;
+        return name;
     }
 }
