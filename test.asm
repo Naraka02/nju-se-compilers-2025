@@ -9,77 +9,54 @@ y:
   .text
   .globl main
 main:
-  addi sp, sp, -80
+  addi sp, sp, 0
 mainEntry:
   la t2, x
   lw t0, 0(t2)
-  sw t0, 4(sp)
-  lw t0, 4(sp)
-  sw t0, 0(sp)
+  mv t4, t0
+  mv t3, t4
   la t2, y
   lw t0, 0(t2)
-  sw t0, 12(sp)
-  lw t0, 12(sp)
-  sw t0, 8(sp)
+  mv s0, t0
+  mv t4, s0
   j while.cond
 
 while.cond:
-  lw t0, 8(sp)
-  sw t0, 16(sp)
-  lw t0, 16(sp)
+  mv s0, t4
   li t1, 0
-  bne t0, t1, while.body
+  bne s0, t1, while.body
   j while.end
 
 while.body:
-  lw t0, 0(sp)
-  sw t0, 24(sp)
-  lw t0, 8(sp)
-  sw t0, 28(sp)
-  lw t0, 24(sp)
-  lw t1, 28(sp)
-  bgt t0, t1, if.then
+  mv s2, t3
+  mv s3, t4
+  bgt s2, s3, if.then
   j if.else
 
 if.then:
-  lw t0, 0(sp)
-  sw t0, 36(sp)
-  lw t0, 8(sp)
-  sw t0, 40(sp)
-  lw t0, 36(sp)
-  lw t1, 40(sp)
-  sub t0, t0, t1
-  sw t0, 44(sp)
-  lw t0, 44(sp)
-  sw t0, 0(sp)
+  mv s5, t3
+  mv s6, t4
+  sub s7, s5, s6
+  mv t3, s7
   j if.end
 
 if.else:
-  lw t0, 8(sp)
-  sw t0, 48(sp)
-  lw t0, 0(sp)
-  sw t0, 52(sp)
-  lw t0, 48(sp)
-  lw t1, 52(sp)
-  sub t0, t0, t1
-  sw t0, 56(sp)
-  lw t0, 56(sp)
-  sw t0, 8(sp)
+  mv s8, t4
+  mv s9, t3
+  sub s10, s8, s9
+  mv t4, s10
   j if.end
 
 if.end:
   j while.cond
 
 while.end:
-  lw t0, 0(sp)
-  sw t0, 64(sp)
-  lw t0, 64(sp)
-  sw t0, 60(sp)
-  lw t0, 60(sp)
-  sw t0, 68(sp)
-  lw a0, 68(sp)
+  mv s9, t3
+  mv s10, s9
+  mv s9, s10
+  mv a0, s9
 
 done:
-  addi sp, sp, 80
+  addi sp, sp, 0
   li a7, 93
   ecall
