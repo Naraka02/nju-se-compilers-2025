@@ -9,7 +9,7 @@ y:
   .text
   .globl main
 main:
-  addi sp, sp, -48
+  addi sp, sp, 0
 mainEntry:
   la t2, x
   lw t0, 0(t2)
@@ -41,22 +41,22 @@ if.then:
   j if.end
 
 if.else:
-  mv t4, t5
-  mv t6, t3
-  sub a0, t4, t6
-  mv t5, a0
+  mv s3, t5
+  mv s4, t3
+  sub s5, s3, s4
+  mv t5, s5
   j if.end
 
 if.end:
   j while.cond
 
 while.end:
-  mv a3, t3
-  mv a2, a3
-  mv a5, a2
-  mv a0, a5
+  mv s6, t3
+  mv s11, s6
+  mv s10, s11
+  mv a0, s10
 
 done:
-  addi sp, sp, 48
+  addi sp, sp, 0
   li a7, 93
   ecall
