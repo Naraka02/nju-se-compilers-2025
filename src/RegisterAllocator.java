@@ -5,6 +5,11 @@ import java.util.stream.Collectors;
 import static org.bytedeco.llvm.global.LLVM.*;
 
 public class RegisterAllocator {
+    public static String[] getRegisterPool() {
+        return new String[]{"t0", "t1", "t2", "t3", "t4", "t5", "t6", "a0", "a1", "a2", "a3", "s0", "s1", "s2", "s3",
+                "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"};
+    }
+
     private static class LiveInterval implements Comparable<LiveInterval> {
         int start;
         int end;
