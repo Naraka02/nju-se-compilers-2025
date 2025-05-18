@@ -36,6 +36,9 @@ while.cond:
   lw t1, 52(sp)
   slt t0, t0, t1
   sw t0, 56(sp)
+  slt t0, t1, t0
+  seqz t0, t0
+  sw t0, 56(sp)
   lw t0, 56(sp)
   bnez t0, while.body
   j while.end30
@@ -60,7 +63,8 @@ while.cond2:
   sw t0, 80(sp)
   lw t0, 76(sp)
   lw t1, 80(sp)
-  sle t0, t0, t1
+  slt t0, t1, t0
+  seqz t0, t0
   sw t0, 84(sp)
   lw t0, 84(sp)
   bnez t0, while.body7
@@ -130,7 +134,7 @@ if.then14:
   sw t0, 132(sp)
   lw t0, 132(sp)
   li t1, 10
-  sgt t0, t0, t1
+  slt t0, t1, t0
   sw t0, 136(sp)
   lw t0, 136(sp)
   bnez t0, if.then20
@@ -184,6 +188,9 @@ while.cond31:
   lw t0, 164(sp)
   li t1, 15
   slt t0, t0, t1
+  sw t0, 168(sp)
+  slt t0, t1, t0
+  seqz t0, t0
   sw t0, 168(sp)
   lw t0, 168(sp)
   bnez t0, while.body34
@@ -274,7 +281,8 @@ while.cond55:
   sw t0, 244(sp)
   lw t0, 240(sp)
   lw t1, 244(sp)
-  sle t0, t0, t1
+  slt t0, t1, t0
+  seqz t0, t0
   sw t0, 248(sp)
   lw t0, 248(sp)
   bnez t0, while.body59
@@ -340,7 +348,7 @@ while.end73:
   sw t0, 300(sp)
   lw t0, 296(sp)
   lw t1, 300(sp)
-  sgt t0, t0, t1
+  slt t0, t1, t0
   sw t0, 304(sp)
   lw t0, 304(sp)
   bnez t0, if.then77
@@ -367,6 +375,9 @@ if.else81:
   lw t0, 320(sp)
   lw t1, 324(sp)
   slt t0, t0, t1
+  sw t0, 328(sp)
+  slt t0, t1, t0
+  seqz t0, t0
   sw t0, 328(sp)
   lw t0, 328(sp)
   bnez t0, if.then85
@@ -407,7 +418,7 @@ while.cond94:
   sw t0, 352(sp)
   lw t0, 352(sp)
   li t1, 0
-  sgt t0, t0, t1
+  slt t0, t1, t0
   sw t0, 356(sp)
   lw t0, 356(sp)
   bnez t0, while.body97

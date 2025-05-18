@@ -134,7 +134,7 @@ public class AsmGenerator {
                 } else {
                     emit(String.format("  seqz %s, %s\n", dest, "t0"));
                 }
-                return;
+                break;
             case LLVMIntNE:
                 emit(String.format("  sub %s, %s, %s\n", "t0", reg1, reg2));
                 if (isOnStack(dest)) {
@@ -143,7 +143,7 @@ public class AsmGenerator {
                 } else {
                     emit(String.format("  snez %s, %s\n", dest, "t0"));
                 }
-                return;
+                break;
             case LLVMIntSGT:
                 if (isOnStack(dest)) {
                     emit(String.format("  %s %s, %s, %s\n", "slt", "t0", reg2, reg1));
