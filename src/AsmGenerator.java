@@ -131,10 +131,10 @@ public class AsmGenerator {
                 emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
                 emit(String.format("  seqz %s, %s\n", dest, "t3"));
                 return;
-            case LLVMIntNE:
-                emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
-                emit(String.format("  snez %s, %s\n", dest, "t3"));
-                return;
+//            case LLVMIntNE:
+//                emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
+//                emit(String.format("  snez %s, %s\n", dest, "t3"));
+//                return;
             case LLVMIntSGT:
                 op = "sgt";
                 break;
