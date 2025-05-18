@@ -121,33 +121,39 @@ public class AsmGenerator {
         }
     }
 
-    public void opIcmp(int predicate, String op1, String op2) {
+    public void opIcmp(int predicate, String dest, String op1, String op2) {
         String op;
+        String reg1 = prepareOperand(op1, "t0");
+        String reg2 = prepareOperand(op2, "t1");
+
         switch (predicate) {
             case LLVMIntEQ:
-                op = "beq";
+                emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
+                reg1 = "t3";
+                reg2 = "t3";
+                op = "seqz";
                 break;
             case LLVMIntNE:
-                op = "bne";
+                emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
+                op = "snez";
+                reg1 = "t3";
+                reg2 = "t3";
                 break;
             case LLVMIntSGT:
-                op = "bgt";
+                op = "sgt";
                 break;
             case LLVMIntSGE:
-                op = "bge";
+                op = "sge";
                 break;
             case LLVMIntSLT:
-                op = "blt";
+                op = "slt";
                 break;
             case LLVMIntSLE:
-                op = "ble";
+                op = "sle";
                 break;
             default:
                 throw new RuntimeException("Unknown predicate: " + predicate);
         }
-
-        String reg1 = prepareOperand(op1, "t0");
-        String reg2 = prepareOperand(op2, "t1");
 
         emit(String.format("  %s %s, %s, ", op, reg1, reg2));
     }
@@ -227,11 +233,12 @@ public class AsmGenerator {
                         if (operandNum == 1) {
                             emit(String.format("  j %s\n", op1Str));
                         } else if (operandNum == 3) {
-                            emit(String.format("%s\n  j %s\n", op3Str, op2Str));
+                            emit(String.format("  bnez %s, %s\n", op1Str, op2Str));
+                            emit(String.format("  j %s\n", op3Str));
                         }
                         break;
                     case LLVMICmp:
-                        opIcmp(LLVMGetICmpPredicate(inst), op1Str, op2Str);
+                        opIcmp(LLVMGetICmpPredicate(inst), destReg, op1Str, op2Str);
                         break;
                     case LLVMZExt:
                         emit(String.format("  mv %s, %s\n", destReg, op1Str));
