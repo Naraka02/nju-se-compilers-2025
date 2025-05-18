@@ -24,7 +24,7 @@ public class RegisterAllocator {
     }
 
     private static final String[] registerPool = {
-             "t4", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7",
+            "t4", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7",
             "s8", "s9", "s10", "s11", "a0", "a1", "a2", "a3", "a4", "a5",
             "a6", "a7", "t5", "t6"
     };
@@ -171,14 +171,16 @@ public class RegisterAllocator {
     public int allocate() {
         intervals.sort(Comparator.comparingInt(i -> i.start));
         for (LiveInterval interval : intervals) {
-            expireOldIntervals(interval);
-            if (active.size() == NUM_REGISTERS) {
-                spillAtInterval(interval);
-            } else {
-                interval.register = freeRegisters.poll();
-                active.add(interval);
-                active.sort(Comparator.comparingInt(i -> i.end));
-            }
+//            expireOldIntervals(interval);
+//            if (active.size() == NUM_REGISTERS) {
+//                spillAtInterval(interval);
+//            } else {
+//                interval.register = freeRegisters.poll();
+//                active.add(interval);
+//                active.sort(Comparator.comparingInt(i -> i.end));
+//            }
+            interval.register = String.format("%d(sp)", stackOffset);
+            stackOffset += 4;
         }
         return (stackOffset + 15) / 16 * 16;
     }
