@@ -36,7 +36,7 @@ while.body7:
   li t1, 1
   sub a0, s11, t1
   sub t3, s10, a0
-  seqz a1, t3, t3
+  seqz a1, t3
   bnez a1, if.then
   j if.else
 
@@ -52,7 +52,7 @@ if.end:
   rem a3, a2, t1
   li t1, 0
   sub t3, a3, t1
-  seqz a4, t3, t3
+  seqz a4, t3
   bnez a4, if.then13
   j if.else15
 
