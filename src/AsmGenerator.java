@@ -121,7 +121,7 @@ public class AsmGenerator {
         }
     }
 
-    public void opBranch(int predicate, String op1, String op2, String trueTarget, String falseTarget) {
+    public void opIcmp(int predicate, String op1, String op2) {
         String op;
         switch (predicate) {
             case LLVMIntEQ:
@@ -149,8 +149,7 @@ public class AsmGenerator {
         String reg1 = prepareOperand(op1, "t0");
         String reg2 = prepareOperand(op2, "t1");
 
-        emit(String.format("  %s %s, %s, %s\n", op, reg1, reg2, trueTarget));
-        emit(String.format("  j %s\n", falseTarget));
+        emit(String.format("  %s %s, %s, ", op, reg1, reg2));
     }
 
     public void visitModule(Module module) {
@@ -231,13 +230,11 @@ public class AsmGenerator {
                         if (operandNum == 1) {
                             emit(String.format("  j %s\n", op1Str));
                         } else if (operandNum == 3) {
-                            opBranch(icmpPredicate, icmpOp1, icmpOp2, op3Str, op2Str);
+                            emit(String.format("%s\n  j %s\n", op2Str, op3Str));
                         }
                         break;
                     case LLVMICmp:
-                        icmpPredicate = LLVMGetICmpPredicate(inst);
-                        icmpOp1 = op1Str;
-                        icmpOp2 = op2Str;
+                        opIcmp(LLVMGetICmpPredicate(inst), op1Str, op2Str);
                         break;
                     case LLVMZExt:
                         emit(String.format("  mv %s, %s\n", destReg, op1Str));
