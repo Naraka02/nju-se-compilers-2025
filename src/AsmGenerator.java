@@ -252,6 +252,7 @@ public class AsmGenerator {
             emit("\n");
         }
 
+        emit("done:\n");
         emit(String.format("  addi sp, sp, %d\n", stackSize));
         emit("  li a7, 93\n");
         emit("  ecall\n");
