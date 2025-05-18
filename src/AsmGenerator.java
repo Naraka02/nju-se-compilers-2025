@@ -251,7 +251,7 @@ public class AsmGenerator {
                         emit(String.format("  seqz %s, %s\n", destReg, op1Str));
                         break;
                     default:
-                        emit(String.format("  ; Unknown opcode %d, operand %d\n", opcode, operandNum));
+                        throw new RuntimeException("Unknown opcode: " + opcode);
                 }
             }
             emit("\n");
