@@ -174,9 +174,6 @@ public class AsmGenerator {
         emit(String.format("  .globl %s\n", funcName));
         emit(String.format("%s:\n", funcName));
 
-        int icmpPredicate = 0;
-        String icmpOp1 = "", icmpOp2 = "";
-
         registerAllocator.scanLifetime(func);
         int stackSize = registerAllocator.allocate();
         emit(String.format("  addi sp, sp, %d\n", stackSize > 0 ? -stackSize : stackSize));
@@ -230,7 +227,7 @@ public class AsmGenerator {
                         if (operandNum == 1) {
                             emit(String.format("  j %s\n", op1Str));
                         } else if (operandNum == 3) {
-                            emit(String.format("%s\n  j %s\n", op2Str, op3Str));
+                            emit(String.format("%s\n  j %s\n", op3Str, op2Str));
                         }
                         break;
                     case LLVMICmp:
