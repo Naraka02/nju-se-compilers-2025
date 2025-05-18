@@ -31,8 +31,6 @@ while.cond:
   mv s11, s0
   mv a0, s1
   slt a1, s11, a0
-  slt a1, a0, s11
-  seqz a1, a1
   bnez a1, while.body
   j while.end30
 
@@ -147,8 +145,6 @@ while.cond31:
   mv s3, t0
   li t1, 15
   slt s4, s3, t1
-  slt s4, t1, s3
-  seqz s4, s4
   bnez s4, while.body34
   j while.end54
 
@@ -278,8 +274,6 @@ if.else81:
   lw t0, 8(sp)
   mv s8, t0
   slt t4, s7, s8
-  slt t4, s8, s7
-  seqz t4, t4
   bnez t4, if.then85
   j if.else89
 
