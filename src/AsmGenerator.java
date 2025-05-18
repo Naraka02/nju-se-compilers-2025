@@ -122,7 +122,6 @@ public class AsmGenerator {
     }
 
     public void opIcmp(int predicate, String dest, String op1, String op2) {
-        String op;
         String reg1 = prepareOperand(op1, "t0");
         String reg2 = prepareOperand(op2, "t1");
 
@@ -146,26 +145,42 @@ public class AsmGenerator {
                 }
                 return;
             case LLVMIntSGT:
-                op = "sgt";
+                if (isOnStack(dest)) {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", "t0", reg2, reg1));
+                    emit(String.format("  sw %s, %s\n", "t0", dest));
+                } else {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", dest, reg2, reg1));
+                }
                 break;
             case LLVMIntSGE:
-                op = "sge";
+                if (isOnStack(dest)) {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", "t0", reg1, reg2));
+                    emit(String.format("  seqz %s, %s\n", "t0", "t0"));
+                    emit(String.format("  sw %s, %s\n", "t0", dest));
+                } else {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", dest, reg1, reg2));
+                    emit(String.format("  seqz %s, %s\n", dest, dest));
+                }
                 break;
             case LLVMIntSLT:
-                op = "slt";
-                break;
+                if (isOnStack(dest)) {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", "t0", reg1, reg2));
+                    emit(String.format("  sw %s, %s\n", "t0", dest));
+                } else {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", dest, reg1, reg2));
+                }
             case LLVMIntSLE:
-                op = "sle";
+                if (isOnStack(dest)) {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", "t0", reg2, reg1));
+                    emit(String.format("  seqz %s, %s\n", "t0", "t0"));
+                    emit(String.format("  sw %s, %s\n", "t0", dest));
+                } else {
+                    emit(String.format("  %s %s, %s, %s\n", "slt", dest, reg2, reg1));
+                    emit(String.format("  seqz %s, %s\n", dest, dest));
+                }
                 break;
             default:
                 throw new RuntimeException("Unknown predicate: " + predicate);
-        }
-
-        if (isOnStack(dest)) {
-            emit(String.format("  %s %s, %s, %s\n", op, "t0", reg1, reg2));
-            emit(String.format("  sw %s, %s\n", "t0", dest));
-        } else {
-            emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
         }
     }
 
