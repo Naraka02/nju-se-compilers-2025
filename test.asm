@@ -34,18 +34,10 @@ while.body:
   j if.else
 
 if.then:
-  la t2, a5
-  sw t3, 0(t2)
-  la t2, a6
-  sw t5, 0(t2)
-  la t2, a5
-  lw t0, 0(t2)
-  la t2, a6
-  lw t1, 0(t2)
-  sub a7, t0, t1
-  la t2, a7
-  lw t0, 0(t2)
-  mv t3, t0
+  mv a5, t3
+  mv a6, t5
+  sub a7, a5, a6
+  mv t3, a7
   j if.end
 
 if.else:
@@ -61,10 +53,8 @@ if.end:
 while.end:
   mv a3, t3
   mv a2, a3
-  la t2, a5
-  sw a2, 0(t2)
-  la a0, a5
-  lw a0, 0(a0)
+  mv a5, a2
+  mv a0, a5
 
 done:
   addi sp, sp, 48
