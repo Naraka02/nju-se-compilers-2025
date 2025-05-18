@@ -129,16 +129,12 @@ public class AsmGenerator {
         switch (predicate) {
             case LLVMIntEQ:
                 emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
-                reg1 = "t3";
-                reg2 = "t3";
-                op = "seqz";
-                break;
+                emit(String.format("  seqz %s, %s\n", dest, "t3"));
+                return;
             case LLVMIntNE:
                 emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
-                op = "snez";
-                reg1 = "t3";
-                reg2 = "t3";
-                break;
+                emit(String.format("  snez %s, %s\n", dest, "t3"));
+                return;
             case LLVMIntSGT:
                 op = "sgt";
                 break;
