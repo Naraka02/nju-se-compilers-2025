@@ -128,12 +128,12 @@ public class AsmGenerator {
 
         switch (predicate) {
             case LLVMIntEQ:
-                emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
-                emit(String.format("  seqz %s, %s\n", dest, "t3"));
+                emit(String.format("  sub %s, %s, %s\n", "t0", reg1, reg2));
+                emit(String.format("  seqz %s, %s\n", dest, "t0"));
                 return;
             case LLVMIntNE:
-                emit(String.format("  sub %s, %s, %s\n", "t3", reg1, reg2));
-                emit(String.format("  snez %s, %s\n", dest, "t3"));
+                emit(String.format("  sub %s, %s, %s\n", "t0", reg1, reg2));
+                emit(String.format("  snez %s, %s\n", dest, "t0"));
                 return;
             case LLVMIntSGT:
                 op = "sgt";
@@ -146,18 +146,6 @@ public class AsmGenerator {
                 break;
             case LLVMIntSLE:
                 op = "sle";
-                break;
-            case LLVMIntUGE:
-                op = "uge";
-                break;
-            case LLVMIntULT:
-                op = "ult";
-                break;
-            case LLVMIntULE:
-                op = "ule";
-                break;
-            case LLVMIntUGT:
-                op = "ugt";
                 break;
             default:
                 throw new RuntimeException("Unknown predicate: " + predicate);
@@ -253,6 +241,9 @@ public class AsmGenerator {
                         break;
                     case LLVMXor:
                         emit(String.format("  seqz %s, %s\n", destReg, op1Str));
+                        break;
+                    case LLVMAnd:
+                        emit(String.format("  and %s, %s, %s\n", destReg, op1Str, op2Str));
                         break;
                     default:
                         throw new RuntimeException("Unknown opcode: " + opcode);
