@@ -1,44 +1,60 @@
+  .data
+x:
+  .word 56
+
+  .data
+y:
+  .word 98
+
   .text
   .globl main
 main:
   addi sp, sp, 0
 mainEntry:
-  li t0, 4
-  mv t3, t0
-  li t0, 5
+  la t2, x
+  lw t0, 0(t2)
   mv s0, t0
-  li t0, 6
+  mv t3, s0
+  la t2, y
+  lw t0, 0(t2)
   mv s1, t0
-  li t0, 7
-  mv s2, t0
+  mv s0, s1
   j while.cond
 
 while.cond:
-  mv s3, s2
-  li t1, 20
-  blt s3, t1, while.body
+  mv s1, s0
+  li t1, 0
+  bne s1, t1, while.body
   j while.end
 
 while.body:
-  mv s5, s2
+  mv s3, t3
+  mv s4, s0
+  bgt s3, s4, if.then
+  j if.else
+
+if.then:
   mv s6, t3
   mv s7, s0
-  add s8, s6, s7
-  mul s9, s5, s8
-  mv s10, s1
-  div s11, s9, s10
-  mv s2, s11
+  sub s8, s6, s7
+  mv t3, s8
+  j if.end
+
+if.else:
+  mv s9, s0
+  mv s10, t3
+  sub s11, s9, s10
+  mv s0, s11
+  j if.end
+
+if.end:
   j while.cond
 
 while.end:
-  mv s11, t3
-  mv t3, s0
-  add s0, s11, t3
-  mv t3, s1
-  add s1, s0, t3
-  mv t3, s2
-  add s2, s1, t3
-  mv a0, s2
+  mv s10, t3
+  mv s11, s10
+  mv s10, s11
+  mv a0, s10
 
   addi sp, sp, 0
   li a7, 93
