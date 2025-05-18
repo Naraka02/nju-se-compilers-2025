@@ -169,6 +169,7 @@ public class AsmGenerator {
                 } else {
                     emit(String.format("  %s %s, %s, %s\n", "slt", dest, reg1, reg2));
                 }
+                break;
             case LLVMIntSLE:
                 if (isOnStack(dest)) {
                     emit(String.format("  %s %s, %s, %s\n", "slt", "t0", reg2, reg1));
