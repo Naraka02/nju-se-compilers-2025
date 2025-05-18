@@ -50,10 +50,8 @@ public class RegisterAllocator {
     }
 
     public void scanLifetime(LLVMValueRef func) {
-        // 阶段1: 构建控制流图
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = buildCFG(func);
 
-        // 阶段2: 数据流分析
         Map<LLVMBasicBlockRef, Set<String>> useMap = new HashMap<>();
         Map<LLVMBasicBlockRef, Set<String>> defMap = new HashMap<>();
         computeUseDefSets(func, useMap, defMap);
@@ -62,7 +60,6 @@ public class RegisterAllocator {
         Map<LLVMBasicBlockRef, Set<String>> outMap = new HashMap<>();
         computeLiveness(cfg, useMap, defMap, inMap, outMap);
 
-        // 阶段3: 构建活跃区间
         buildLiveIntervals(func, inMap, outMap);
     }
 
@@ -90,13 +87,7 @@ public class RegisterAllocator {
             Set<String> bbUse = new HashSet<>();
 
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                // 处理PHI节点特殊逻辑
-                if (LLVMGetInstructionOpcode(inst) == LLVMPHI) {
-                    handlePhiNode(inst, bbDef, bbUse);
-                    continue;
-                }
 
-                // 收集使用变量
                 for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
                     LLVMValueRef operand = LLVMGetOperand(inst, i);
                     String varName = getVariableName(operand);
@@ -105,7 +96,6 @@ public class RegisterAllocator {
                     }
                 }
 
-                // 收集定义变量
                 String defVar = getDefVariable(inst);
                 if (defVar != null) {
                     bbDef.add(defVar);
@@ -117,26 +107,11 @@ public class RegisterAllocator {
         }
     }
 
-    private void handlePhiNode(LLVMValueRef phiInst, Set<String> def, Set<String> use) {
-        String phiVar = LLVMGetValueName(phiInst).getString();
-        def.add(phiVar);
-
-        int numIncoming = LLVMCountIncoming(phiInst);
-        for (int i = 0; i < numIncoming; i++) {
-            LLVMValueRef val = LLVMGetIncomingValue(phiInst, i);
-            String incomingVar = getVariableName(val);
-            if (incomingVar != null && !def.contains(incomingVar)) {
-                use.add(incomingVar);
-            }
-        }
-    }
-
     private void computeLiveness(Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg,
                                  Map<LLVMBasicBlockRef, Set<String>> useMap,
                                  Map<LLVMBasicBlockRef, Set<String>> defMap,
                                  Map<LLVMBasicBlockRef, Set<String>> inMap,
                                  Map<LLVMBasicBlockRef, Set<String>> outMap) {
-        // 初始化集合
         cfg.keySet().forEach(bb -> {
             inMap.put(bb, new HashSet<>());
             outMap.put(bb, new HashSet<>());
@@ -171,7 +146,6 @@ public class RegisterAllocator {
         Map<LLVMBasicBlockRef, Integer> bbEndIndices = new HashMap<>();
         int index = 1;
 
-        // 第一次遍历：记录指令位置
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             int start = index;
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
@@ -180,7 +154,6 @@ public class RegisterAllocator {
             bbEndIndices.put(bb, index - 1);
         }
 
-        // 第二次遍历：构建活跃区间
         index = 1;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
@@ -188,7 +161,6 @@ public class RegisterAllocator {
                 index++;
             }
 
-            // 处理基本块出口活跃变量
             for (String liveVar : outMap.get(bb)) {
                 LiveInterval interval = varIntervals.get(liveVar);
                 if (interval != null) {
@@ -199,13 +171,11 @@ public class RegisterAllocator {
     }
 
     private void handleInstruction(LLVMValueRef inst, int pos) {
-        // 处理定义点
         String defVar = getDefVariable(inst);
         if (defVar != null) {
             varIntervals.computeIfAbsent(defVar, k -> new LiveInterval(pos, pos, defVar)).start = pos;
         }
 
-        // 处理使用点
         for (int i = 0; i < LLVMGetNumOperands(inst); i++) {
             LLVMValueRef operand = LLVMGetOperand(inst, i);
             String useVar = getVariableName(operand);
@@ -216,14 +186,13 @@ public class RegisterAllocator {
     }
 
     public int allocate() {
-        // 保存被调用者保存寄存器
         int calleeSavedSpace = reserveCalleeSavedRegs();
 
-        // 排序并分配寄存器
         List<LiveInterval> intervals = new ArrayList<>(varIntervals.values());
         intervals.sort(Comparator.comparingInt(i -> i.start));
 
         for (LiveInterval interval : intervals) {
+            System.out.println("Interval: " + interval.variable + " [" + interval.start + ", " + interval.end + "]");
             expireOldIntervals(interval.start);
 
             if (freeRegisters.isEmpty()) {
@@ -235,7 +204,6 @@ public class RegisterAllocator {
             }
         }
 
-        // 计算总栈空间（16字节对齐）
         int totalStack = stackOffset + calleeSavedSpace;
         return (totalStack + 15) & ~15;
     }
@@ -250,7 +218,7 @@ public class RegisterAllocator {
                 count++;
             }
         }
-        return count * 4; // 每个寄存器占4字节
+        return count * 4;
     }
 
     private void expireOldIntervals(int currentPos) {
@@ -265,7 +233,6 @@ public class RegisterAllocator {
     }
 
     private void spillInterval(LiveInterval interval) {
-        // 选择最早结束的区间进行溢出
         LiveInterval spill = Collections.max(active);
         if (spill.end > interval.end) {
             interval.register = spill.register;
@@ -284,7 +251,6 @@ public class RegisterAllocator {
         return (interval != null && interval.register != null) ? interval.register : variable;
     }
 
-    // 辅助方法
     private static String getVariableName(LLVMValueRef value) {
         if (LLVMIsAInstruction(value) != null || LLVMIsAArgument(value) != null) {
             String name = LLVMGetValueName(value).getString();
@@ -295,7 +261,7 @@ public class RegisterAllocator {
 
     private static String getDefVariable(LLVMValueRef inst) {
         int opcode = LLVMGetInstructionOpcode(inst);
-        if (opcode == LLVMPHI || opcode == LLVMAlloca || opcode == LLVMLoad ||
+        if (opcode == LLVMAlloca || opcode == LLVMLoad ||
                 opcode == LLVMAdd || opcode == LLVMSub || opcode == LLVMMul) {
             return LLVMGetValueName(inst).getString();
         }
