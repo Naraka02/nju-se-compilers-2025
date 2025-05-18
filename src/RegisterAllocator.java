@@ -33,123 +33,36 @@ public class RegisterAllocator {
     private final List<LiveInterval> intervals = new ArrayList<>();
     private final Deque<String> freeRegisters = new ArrayDeque<>(List.of(registerPool));
 
+    private final Map<LLVMBasicBlockRef, int[]> dfsTree = new HashMap<>();
+    private int dfsTime = 0;
+
     public void scanLifetime(LLVMValueRef func) {
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = buildCFG(func);
-        Map<LLVMBasicBlockRef, Set<String>> useMap = new HashMap<>();
-        Map<LLVMBasicBlockRef, Set<String>> defMap = new HashMap<>();
-        Map<LLVMBasicBlockRef, Integer> bbEndIndices = new HashMap<>();
-        Map<LLVMBasicBlockRef, Set<String>> inMap = new HashMap<>();
-        Map<LLVMBasicBlockRef, Set<String>> outMap = new HashMap<>();
+        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(func);
+        dfs(entry, cfg);
 
-        int index = 1;
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            Set<String> def = new HashSet<>();
-            Set<String> use = new HashSet<>();
-            List<LLVMValueRef> instructions = new ArrayList<>();
-
-            for (LLVMValueRef inst = LLVMGetLastInstruction(bb); inst != null; inst = LLVMGetPreviousInstruction(inst)) {
-                instructions.add(inst);
-            }
-
-            for (LLVMValueRef inst : instructions) {
-                int numOperands = LLVMGetNumOperands(inst);
-                for (int i = 0; i < numOperands; i++) {
-                    LLVMValueRef operand = LLVMGetOperand(inst, i);
-                    String name = LLVMGetValueName(operand).getString();
-                    if (!name.isEmpty() && !def.contains(name)) {
-                        use.add(name);
-                    }
-                }
-
-                String resultName = LLVMGetValueName(inst).getString();
-                if (!resultName.isEmpty()) {
-                    def.add(resultName);
-                }
-            }
-
-            useMap.put(bb, use);
-            defMap.put(bb, def);
-
-            int bbStartIndex = index;
+        for (LLVMBasicBlockRef bb : dfsTree.keySet()) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                index++;
-            }
-            int bbEndIndex = index - 1;
-            bbEndIndices.put(bb, bbEndIndex);
-        }
-
-        for (LLVMBasicBlockRef bb : cfg.keySet()) {
-            inMap.put(bb, new HashSet<>());
-            outMap.put(bb, new HashSet<>());
-        }
-
-        boolean changed;
-        do {
-            changed = false;
-            for (LLVMBasicBlockRef bb : cfg.keySet()) {
-                Set<String> oldOut = new HashSet<>(outMap.get(bb));
-
-                Set<String> newOut = new HashSet<>();
-                for (LLVMBasicBlockRef succ : cfg.get(bb)) {
-                    newOut.addAll(inMap.get(succ));
-                }
-                outMap.put(bb, newOut);
-
-                Set<String> in = new HashSet<>(useMap.get(bb));
-                Set<String> outMinusDef = new HashSet<>(newOut);
-                outMinusDef.removeAll(defMap.get(bb));
-                in.addAll(outMinusDef);
-
-                if (!in.equals(inMap.get(bb))) {
-                    inMap.put(bb, in);
-                    changed = true;
-                }
-            }
-        } while (changed);
-
-        Map<String, Integer> varStarts = new HashMap<>();
-        Map<String, Integer> varEnds = new HashMap<>();
-
-        index = 1;
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                String resultName = LLVMGetValueName(inst).getString();
-                if (!resultName.isEmpty()) {
-                    varStarts.put(resultName, index);
-                    varEnds.put(resultName, Math.max(varEnds.getOrDefault(resultName, 0), index));
-                }
-
-                int numOperands = LLVMGetNumOperands(inst);
-                for (int i = 0; i < numOperands; i++) {
-                    LLVMValueRef operand = LLVMGetOperand(inst, i);
-                    String name = LLVMGetValueName(operand).getString();
-                    if (!name.isEmpty()) {
-                        varEnds.put(name, Math.max(varEnds.getOrDefault(name, 0), index));
-                    }
-                }
-                index++;
+                int start = dfsTree.get(bb)[0];
+                int end = dfsTree.get(bb)[1];
+                String variable = LLVMGetValueName(inst).getString();
+                intervals.add(new LiveInterval(start, end, null, variable));
             }
         }
+    }
 
-        for (LLVMBasicBlockRef bb : cfg.keySet()) {
-            Set<String> out = outMap.get(bb);
-            int bbEndIndex = bbEndIndices.get(bb);
-            for (String var : out) {
-                if (varEnds.containsKey(var)) {
-                    int currentEnd = varEnds.get(var);
-                    if (bbEndIndex > currentEnd) {
-                        varEnds.put(var, bbEndIndex);
-                    }
-                }
-            }
+    private void dfs(LLVMBasicBlockRef bb, Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg) {
+        if (dfsTree.containsKey(bb)) return;
+
+        int[] range = new int[2];
+        range[0] = dfsTime++; // Start time
+        dfsTree.put(bb, range);
+
+        for (LLVMBasicBlockRef succ : cfg.getOrDefault(bb, Collections.emptyList())) {
+            dfs(succ, cfg);
         }
 
-        for (String var : varStarts.keySet()) {
-            int start = varStarts.get(var);
-            int end = varEnds.getOrDefault(var, start);
-            intervals.add(new LiveInterval(start, end, null, var));
-        }
-
+        range[1] = dfsTime++; // End time
     }
 
     private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> buildCFG(LLVMValueRef func) {
