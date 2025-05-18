@@ -155,7 +155,7 @@ public class AsmGenerator {
                 throw new RuntimeException("Unknown predicate: " + predicate);
         }
 
-        emit(String.format("  %s %s, %s, ", op, reg1, reg2));
+        emit(String.format("  %s %s, %s\n", op, reg1, reg2));
     }
 
     public void visitModule(Module module) {
