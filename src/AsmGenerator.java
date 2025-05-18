@@ -148,7 +148,7 @@ public class AsmGenerator {
                 op = "ble";
                 break;
             default:
-                op = "unknown";
+                throw new RuntimeException("Unknown predicate: " + predicate);
         }
 
         String reg1 = prepareOperand(op1, "t0");
@@ -263,19 +263,19 @@ public class AsmGenerator {
     }
 
     private String getString(RegisterAllocator registerAllocator, LLVMValueRef op) {
-        String opStr;
-        if (op != null) {
-            if (LLVMIsAGlobalVariable(op) != null) {
-                opStr = LLVMGetValueName(op).getString();
-            } else if(LLVMIsAConstantInt(op) != null) {
-                opStr = LLVMConstIntGetSExtValue(op) + "";
-            } else {
-                opStr = registerAllocator.getRegister(LLVMGetValueName(op).getString());
-            }
-        } else {
-            opStr = null;
+        if (op == null) return null;
+
+        if (LLVMIsAGlobalVariable(op) != null) {
+            return LLVMGetValueName(op).getString();
         }
-        return opStr;
+
+        if (LLVMIsAConstantInt(op) != null) {
+            long val = LLVMConstIntGetSExtValue(op);
+            return String.valueOf(val);
+        }
+
+        String varName = LLVMGetValueName(op).getString();
+        return registerAllocator.getRegister(varName);
     }
 
 }
