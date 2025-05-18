@@ -130,6 +130,18 @@ public class RegisterAllocator {
             }
         }
 
+        for (LLVMBasicBlockRef bb : cfg.keySet()) {
+            Set<String> out = outMap.get(bb);
+            int bbEndIndex = bbEndIndices.get(bb);
+            for (String var : out) {
+                if (varEnds.containsKey(var)) {
+                    int currentEnd = varEnds.get(var);
+                    if (bbEndIndex > currentEnd) {
+                        varEnds.put(var, bbEndIndex);
+                    }
+                }
+            }
+        }
 
         for (String var : varStarts.keySet()) {
             int start = varStarts.get(var);
