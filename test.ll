@@ -31,7 +31,8 @@ while.body:                                       ; preds = %while.cond
 
 if.then:                                          ; preds = %while.body
   %tmp_7 = load i32, i32* %threshold, align 4
-  %add8 = add nsw i32 %tmp_7, 2
+  %add8 = add nsw i32 2, %tmp_7
+  store i32 %add8, i32* %threshold, align 4
   br label %if.end18
 
 if.else:                                          ; preds = %while.body
@@ -60,9 +61,10 @@ if.end17:                                         ; preds = %if.else16, %if.end
   br label %if.end18
 
 if.end18:                                         ; preds = %if.end17, %if.then
-  %tmp_19 = load i32, i32* %count, align 4
-  %tmp_20 = load i32, i32* %delta, align 4
+  %tmp_19 = load i32, i32* %delta, align 4
+  %tmp_20 = load i32, i32* %count, align 4
   %add21 = add nsw i32 %tmp_19, %tmp_20
+  store i32 %add21, i32* %count, align 4
   %tmp_22 = load i32, i32* %count, align 4
   %rem23 = srem i32 %tmp_22, 3
   %cmp24 = icmp eq i32 %rem23, 0
@@ -71,6 +73,7 @@ if.end18:                                         ; preds = %if.end17, %if.then
 if.then25:                                        ; preds = %if.end18
   %tmp_26 = load i32, i32* %delta, align 4
   %mul = mul nsw i32 %tmp_26, 2
+  store i32 %mul, i32* %delta, align 4
   br label %while.cond
 
 if.else27:                                        ; preds = %if.end18

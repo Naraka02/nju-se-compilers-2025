@@ -57,10 +57,12 @@ while.body:
 if.then:
   lw t0, 8(sp)
   sw t0, 56(sp)
-  lw t0, 56(sp)
-  li t1, 2
+  li t0, 2
+  lw t1, 56(sp)
   add t0, t0, t1
   sw t0, 60(sp)
+  lw t0, 60(sp)
+  sw t0, 8(sp)
   j if.end18
 
 if.else:
@@ -102,14 +104,16 @@ if.end17:
   j if.end18
 
 if.end18:
-  lw t0, 4(sp)
-  sw t0, 80(sp)
   lw t0, 28(sp)
+  sw t0, 80(sp)
+  lw t0, 4(sp)
   sw t0, 84(sp)
   lw t0, 80(sp)
   lw t1, 84(sp)
   add t0, t0, t1
   sw t0, 88(sp)
+  lw t0, 88(sp)
+  sw t0, 4(sp)
   lw t0, 4(sp)
   sw t0, 92(sp)
   lw t0, 92(sp)
@@ -132,6 +136,8 @@ if.then25:
   li t1, 2
   mul t0, t0, t1
   sw t0, 108(sp)
+  lw t0, 108(sp)
+  sw t0, 28(sp)
   j while.cond
 
 if.else27:

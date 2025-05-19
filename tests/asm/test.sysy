@@ -1,5 +1,5 @@
 int main() {
-    int x = 0;
+    int x = 20;
     int count = 0;
     int threshold = x % 10;
     while (count < 20) {
