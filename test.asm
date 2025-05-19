@@ -3,9 +3,9 @@
 main:
   addi sp, sp, -144
 mainEntry:
-  li t0, 0
+  li t0, 30
   sw t0, 0(sp)
-  li t0, 100
+  li t0, 5
   sw t0, 4(sp)
   li t0, 0
   sw t0, 8(sp)

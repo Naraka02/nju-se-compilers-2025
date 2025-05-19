@@ -1,27 +1,43 @@
 int main() {
-    int a = 30;
-    int b = 5;
-    int sum = 0;
-    int i = 0;
-    while (i < a) {
-        int acc = i * 2;
-        while (acc < b) {
-            if (acc % 3 == 0) {
-                sum = acc +sum ;
-                if (sum > 1000) break;
+    int a = 5;
+    int b = 10;
+    int x = 0, y = 1;
+    if (a > 10) {
+        int current_b = b;
+        int current_x = x;
+        int current_y = y;
+
+        while (current_b < 100) {
+            current_x = a + current_x;
+
+            if (current_x % 2 == 0) {
+                current_y = 2 *current_y;
             } else {
-                if (b%2 == 0) {
-                    acc = acc + 1;
-                } else {
-                    acc = acc + 2;
-                }
+                current_b = current_x + current_b;
+                if (current_y > 50) break;
             }
-            if (i % 5 == 0) continue;
         }
-        if (acc > 50) {
-            acc = 0;
+        x = current_x;
+        y = current_y;
+    } else {
+        int i = 0;
+        while (i < 5) {
+            x = x-  b;
+
+            if (x == -1) {
+                y = 3 + y;
+            } else if (x == -2) {
+                y = y - 1;
+            } else {
+                y = 0;
+            }
+
+            if (y == 0) {
+                i = 5;
+            }
+            i = i + 1;
         }
-        i = i + 1;
     }
-    return sum;
+
+    return x + y;
 }
