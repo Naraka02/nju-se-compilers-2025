@@ -332,6 +332,11 @@ public class AsmGenerator {
             return String.valueOf(val);
         }
 
+        if (LLVMIsABasicBlock(op) != null) {
+            System.out.println("Basic block: " + LLVMGetValueName(op).getString());
+            return LLVMGetValueName(op).getString();
+        }
+
         String varName = LLVMGetValueName(op).getString();
         return registerAllocator.getRegister(varName);
     }
