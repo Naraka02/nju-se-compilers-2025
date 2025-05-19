@@ -28,6 +28,7 @@ mainEntry:
   li t1, 4
   rem s8, s6, t1
   add s6, s7, s8
+  mv t4, s6
   mv s6, t4
   la t2, g3
   lw t0, 0(t2)
@@ -70,9 +71,10 @@ mainEntry:
   li t1, 6
   rem s6, s7, t1
   mv s3, s6
-  mv s6, s3
-  mv s7, s2
+  mv s6, s2
+  mv s7, s3
   mul s8, s6, s7
+  mv s3, s8
   mv s8, t4
   la t2, g3
   lw t0, 0(t2)
@@ -86,6 +88,7 @@ mainEntry:
   mv s6, s2
   mv s7, s3
   add s3, s6, s7
+  mv s2, s3
   mv s3, s2
   la t2, g1
   lw t0, 0(t2)
@@ -115,6 +118,7 @@ mainEntry:
   li t1, 5
   mul s5, s4, t1
   add s4, s2, s5
+  mv s1, s4
   mv s4, t4
   mv t4, s1
   sub s1, s4, t4

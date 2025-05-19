@@ -22,6 +22,7 @@ mainEntry:
   %tmp_2 = load i32, i32* @g2, align 4
   %rem = srem i32 %tmp_2, 4
   %add = add nsw i32 %tmp_1, %rem
+  store i32 %add, i32* %s0, align 4
   %tmp_3 = load i32, i32* %s0, align 4
   %tmp_4 = load i32, i32* @g3, align 4
   %sub = sub nsw i32 %tmp_4, 8
@@ -50,9 +51,10 @@ mainEntry:
   %tmp_19 = load i32, i32* %s0, align 4
   %rem20 = srem i32 %tmp_19, 6
   store i32 %rem20, i32* %s4, align 4
-  %tmp_21 = load i32, i32* %s4, align 4
-  %tmp_22 = load i32, i32* %s3, align 4
+  %tmp_21 = load i32, i32* %s3, align 4
+  %tmp_22 = load i32, i32* %s4, align 4
   %mul23 = mul nsw i32 %tmp_21, %tmp_22
+  store i32 %mul23, i32* %s4, align 4
   %tmp_24 = load i32, i32* %s0, align 4
   %tmp_25 = load i32, i32* @g3, align 4
   %mul26 = mul nsw i32 %tmp_25, 2
@@ -62,6 +64,7 @@ mainEntry:
   %tmp_29 = load i32, i32* %s3, align 4
   %tmp_30 = load i32, i32* %s4, align 4
   %add31 = add nsw i32 %tmp_29, %tmp_30
+  store i32 %add31, i32* %s3, align 4
   %tmp_32 = load i32, i32* %s3, align 4
   %tmp_33 = load i32, i32* @g1, align 4
   %add34 = add nsw i32 %tmp_33, 1
@@ -83,6 +86,7 @@ mainEntry:
   %tmp_46 = load i32, i32* @g2, align 4
   %mul47 = mul nsw i32 %tmp_46, 5
   %add48 = add nsw i32 %tmp_45, %mul47
+  store i32 %add48, i32* %s2, align 4
   %tmp_49 = load i32, i32* %s0, align 4
   %tmp_50 = load i32, i32* %s2, align 4
   %sub51 = sub nsw i32 %tmp_49, %tmp_50
