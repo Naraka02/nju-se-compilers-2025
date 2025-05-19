@@ -165,71 +165,71 @@ mainEntry:
   li t0, 0
   sw t0, 104(sp)
   lw t6, 104(sp)
-  la t2, globalVar1
-  lw t5, 0(t2)
+  la t0, globalVar1
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar2
-  lw t5, 0(t2)
+  la t0, globalVar2
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar3
-  lw t5, 0(t2)
+  la t0, globalVar3
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar4
-  lw t5, 0(t2)
+  la t0, globalVar4
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar5
-  lw t5, 0(t2)
+  la t0, globalVar5
+  lw t5, 0(t0)
   add a7, t6, t5
   sw a7, 104(sp)
   lw a7, 104(sp)
-  la t2, globalVar6
-  lw t5, 0(t2)
+  la t0, globalVar6
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar7
-  lw t5, 0(t2)
+  la t0, globalVar7
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar8
-  lw t5, 0(t2)
+  la t0, globalVar8
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar9
-  lw t5, 0(t2)
+  la t0, globalVar9
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar10
-  lw t5, 0(t2)
+  la t0, globalVar10
+  lw t5, 0(t0)
   add t6, a7, t5
   sw t6, 104(sp)
   lw t6, 104(sp)
-  la t2, globalVar11
-  lw t5, 0(t2)
+  la t0, globalVar11
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar12
-  lw t5, 0(t2)
+  la t0, globalVar12
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar13
-  lw t5, 0(t2)
+  la t0, globalVar13
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar14
-  lw t5, 0(t2)
+  la t0, globalVar14
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar15
-  lw t5, 0(t2)
+  la t0, globalVar15
+  lw t5, 0(t0)
   add a7, t6, t5
   sw a7, 104(sp)
   lw a7, 104(sp)
-  la t2, globalVar16
-  lw t5, 0(t2)
+  la t0, globalVar16
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar17
-  lw t5, 0(t2)
+  la t0, globalVar17
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar18
-  lw t5, 0(t2)
+  la t0, globalVar18
+  lw t5, 0(t0)
   add t6, a7, t5
-  la t2, globalVar19
-  lw t5, 0(t2)
+  la t0, globalVar19
+  lw t5, 0(t0)
   add a7, t6, t5
-  la t2, globalVar20
-  lw t5, 0(t2)
+  la t0, globalVar20
+  lw t5, 0(t0)
   add t6, a7, t5
   sw t6, 104(sp)
   lw t6, 104(sp)
