@@ -32,8 +32,8 @@ public class AsmGenerator {
             emit(String.format("  li %s, %s\n", tempReg, operand));
             return tempReg;
         } else {
-            emit(String.format("  la %s, %s\n", "t2", operand));
-            emit(String.format("  lw %s, 0(t2)\n", tempReg));
+            emit(String.format("  la %s, %s\n", tempReg, operand));
+            emit(String.format("  lw %s, 0(%s)\n", tempReg, tempReg));
             return tempReg;
         }
     }
@@ -68,8 +68,8 @@ public class AsmGenerator {
         } else if (isOnStack(dest)) {
             emit(String.format("  sw %s, %s\n", srcReg, dest));
         } else {
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  sw %s, %s\n", srcReg, "0(t2)"));
+            emit(String.format("  la %s, %s\n", srcReg, dest));
+            emit(String.format("  sw %s, 0(%s)\n", srcReg, srcReg));
         }
     }
 
@@ -80,8 +80,8 @@ public class AsmGenerator {
         } else if (isOnStack(dest)) {
             emit(String.format("  sw %s, %s\n", srcReg, dest));
         } else {
-            emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  sw %s, %s\n", srcReg, "0(t2)"));
+            emit(String.format("  la %s, %s\n", srcReg, dest));
+            emit(String.format("  sw %s, 0(%s)\n", srcReg, srcReg));
         }
     }
 
