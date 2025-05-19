@@ -75,21 +75,25 @@ public class AsmGenerator {
 
     public void opStore(String src, String dest) {
         String srcReg = prepareOperand(src, "t0");
-        String addrReg = prepareAddress(dest, "t1");
-        emit(String.format("  sw %s, 0(%s)\n", srcReg, addrReg));
+        if (isRegister(dest)) {
+            emit(String.format("  mv %s, %s\n", dest, srcReg));
+        } else if (isOnStack(dest)) {
+            emit(String.format("  sw %s, %s\n", srcReg, dest));
+        } else {
+            emit(String.format("  la %s, %s\n", "t3", dest));
+            emit(String.format("  sw %s, %s\n", srcReg, "0(t3)"));
+        }
     }
 
     public void opLoad(String dest, String src) {
-        String addrReg = prepareAddress(src, "t1");
-        String valueReg = "t0";
-        emit(String.format("  lw %s, 0(%s)\n", valueReg, addrReg));
+        String srcReg = prepareOperand(src, "t0");
         if (isRegister(dest)) {
-            emit(String.format("  mv %s, %s\n", dest, valueReg));
+            emit(String.format("  mv %s, %s\n", dest, srcReg));
         } else if (isOnStack(dest)) {
-            emit(String.format("  sw %s, %s\n", valueReg, dest));
+            emit(String.format("  sw %s, %s\n", srcReg, dest));
         } else {
-            String addrDest = prepareAddress(dest, "t1");
-            emit(String.format("  sw %s, 0(%s)\n", valueReg, addrDest));
+            emit(String.format("  la %s, %s\n", "t4", dest));
+            emit(String.format("  sw %s, %s\n", srcReg, "0(t4)"));
         }
     }
 
@@ -122,8 +126,8 @@ public class AsmGenerator {
         String reg2 = prepareOperand(src2, "t1");
 
         if (isOnStack(dest)) {
-            emit(String.format("  %s %s, %s, %s\n", op, "t0", reg1, reg2));
-            emit(String.format("  sw %s, %s\n", "t0", dest));
+            emit(String.format("  %s %s, %s, %s\n", op, "t5", reg1, reg2));
+            emit(String.format("  sw %s, %s\n", "t5", dest));
         } else {
             emit(String.format("  %s %s, %s, %s\n", op, dest, reg1, reg2));
         }
