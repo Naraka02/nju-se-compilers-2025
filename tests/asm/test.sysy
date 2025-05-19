@@ -1,8 +1,48 @@
-int a = 0;
-
 int main() {
-    {
-        int a = 1;
+    int a = 5;
+    int b = 10;
+    int x = 0, y = 1;
+    if (a > 10) {
+        // 嵌套循环 + 多条件分支
+        int current_b = b;
+        int current_x = x;
+        int current_y = y;
+
+        while (current_b < 100) {
+            current_x += a;
+
+            if (current_x % 2 == 0) {
+                current_y *= 2;  // 条件跳转回循环头
+            } else {
+                current_b += current_x;
+                if (current_y > 50) break; // 提前退出循环
+            }
+
+            // 隐含的循环延续
+        }
+        x = current_x;
+        y = current_y;
+    } else {
+        // 多级条件分支 + 循环
+        for (int i = 0; i < 5; i++) {
+            x -= b;
+
+            // 替换switch-case
+            if (x == -1) {
+                y += 3;
+            } else if (x == -2) {
+                y -= 1;
+            } else {
+                y = 0;
+            }
+
+            if (y == 0) {
+                // 替换goto逻辑
+                i = 5;  // 强制退出循环
+                continue;
+            }
+        }
     }
-    return a;
+
+    return x + y;  // 合并点
 }
