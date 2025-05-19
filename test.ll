@@ -4,7 +4,7 @@ source_filename = "module"
 define i32 @main() {
 mainEntry:
   %x = alloca i32, align 4
-  store i32 0, i32* %x, align 4
+  store i32 20, i32* %x, align 4
   %count = alloca i32, align 4
   store i32 0, i32* %count, align 4
   %threshold = alloca i32, align 4

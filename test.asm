@@ -3,7 +3,7 @@
 main:
   addi sp, sp, -128
 mainEntry:
-  li t0, 0
+  li t0, 20
   sw t0, 0(sp)
   li t0, 0
   sw t0, 4(sp)
