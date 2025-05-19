@@ -2,24 +2,7 @@ int main() {
     int a = 5;
     int b = 10;
     int x = 0, y = 1;
-    if (a > 10) {
-        int current_b = b;
-        int current_x = x;
-        int current_y = y;
 
-        while (current_b < 100) {
-            current_x = a + current_x;
-
-            if (current_x % 2 == 0) {
-                current_y = 2 *current_y;
-            } else {
-                current_b = current_x + current_b;
-                if (current_y > 50) break;
-            }
-        }
-        x = current_x;
-        y = current_y;
-    } else {
         int i = 0;
         while (i < 5) {
             x -= b;
@@ -37,7 +20,7 @@ int main() {
             }
             i = i + 1;
         }
-    }
+
 
     return x + y;
 }
