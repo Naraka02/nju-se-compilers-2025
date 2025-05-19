@@ -38,46 +38,39 @@ while.cond:
 while.body:
   lw t0, 0(sp)
   sw t0, 24(sp)
-  la t2, x
-  lw t0, 0(t2)
+  lw t0, 8(sp)
   sw t0, 28(sp)
   lw t0, 24(sp)
   lw t1, 28(sp)
-  add t0, t0, t1
-  sw t0, 32(sp)
-  lw t0, 8(sp)
-  sw t0, 36(sp)
-  lw t0, 32(sp)
-  lw t1, 36(sp)
   slt t0, t1, t0
-  sw t0, 40(sp)
-  lw t0, 40(sp)
+  sw t0, 32(sp)
+  lw t0, 32(sp)
   bnez t0, if.then
   j if.else
 
 if.then:
   lw t0, 0(sp)
-  sw t0, 44(sp)
+  sw t0, 36(sp)
   lw t0, 8(sp)
-  sw t0, 48(sp)
-  lw t0, 44(sp)
-  lw t1, 48(sp)
+  sw t0, 40(sp)
+  lw t0, 36(sp)
+  lw t1, 40(sp)
   sub t0, t0, t1
-  sw t0, 52(sp)
-  lw t0, 52(sp)
+  sw t0, 44(sp)
+  lw t0, 44(sp)
   sw t0, 0(sp)
   j if.end
 
 if.else:
   lw t0, 8(sp)
-  sw t0, 56(sp)
+  sw t0, 48(sp)
   lw t0, 0(sp)
-  sw t0, 60(sp)
-  lw t0, 56(sp)
-  lw t1, 60(sp)
+  sw t0, 52(sp)
+  lw t0, 48(sp)
+  lw t1, 52(sp)
   sub t0, t0, t1
-  sw t0, 64(sp)
-  lw t0, 64(sp)
+  sw t0, 56(sp)
+  lw t0, 56(sp)
   sw t0, 8(sp)
   j if.end
 
@@ -86,12 +79,12 @@ if.end:
 
 while.end:
   lw t0, 0(sp)
-  sw t0, 72(sp)
-  lw t0, 72(sp)
+  sw t0, 64(sp)
+  lw t0, 64(sp)
+  sw t0, 60(sp)
+  lw t0, 60(sp)
   sw t0, 68(sp)
-  lw t0, 68(sp)
-  sw t0, 76(sp)
-  lw a0, 76(sp)
+  lw a0, 68(sp)
 
 done:
   addi sp, sp, 80

@@ -21,24 +21,22 @@ while.cond:                                       ; preds = %if.end, %mainEntry
 
 while.body:                                       ; preds = %while.cond
   %tmp_3 = load i32, i32* %a, align 4
-  %tmp_4 = load i32, i32* @x, align 4
-  %add = add nsw i32 %tmp_3, %tmp_4
-  %tmp_5 = load i32, i32* %b, align 4
-  %cmp6 = icmp sgt i32 %add, %tmp_5
-  br i1 %cmp6, label %if.then, label %if.else
+  %tmp_4 = load i32, i32* %b, align 4
+  %cmp5 = icmp sgt i32 %tmp_3, %tmp_4
+  br i1 %cmp5, label %if.then, label %if.else
 
 if.then:                                          ; preds = %while.body
-  %tmp_7 = load i32, i32* %a, align 4
-  %tmp_8 = load i32, i32* %b, align 4
-  %sub = sub nsw i32 %tmp_7, %tmp_8
+  %tmp_6 = load i32, i32* %a, align 4
+  %tmp_7 = load i32, i32* %b, align 4
+  %sub = sub nsw i32 %tmp_6, %tmp_7
   store i32 %sub, i32* %a, align 4
   br label %if.end
 
 if.else:                                          ; preds = %while.body
-  %tmp_9 = load i32, i32* %b, align 4
-  %tmp_10 = load i32, i32* %a, align 4
-  %sub11 = sub nsw i32 %tmp_9, %tmp_10
-  store i32 %sub11, i32* %b, align 4
+  %tmp_8 = load i32, i32* %b, align 4
+  %tmp_9 = load i32, i32* %a, align 4
+  %sub10 = sub nsw i32 %tmp_8, %tmp_9
+  store i32 %sub10, i32* %b, align 4
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
@@ -46,8 +44,8 @@ if.end:                                           ; preds = %if.else, %if.then
 
 while.end:                                        ; preds = %while.cond
   %result = alloca i32, align 4
-  %tmp_12 = load i32, i32* %a, align 4
-  store i32 %tmp_12, i32* %result, align 4
-  %tmp_13 = load i32, i32* %result, align 4
-  ret i32 %tmp_13
+  %tmp_11 = load i32, i32* %a, align 4
+  store i32 %tmp_11, i32* %result, align 4
+  %tmp_12 = load i32, i32* %result, align 4
+  ret i32 %tmp_12
 }
