@@ -8,12 +8,12 @@ int main() {
         int current_y = y;
 
         while (current_b < 100) {
-            current_x += a;
+            current_x = a + current_x;
 
             if (current_x % 2 == 0) {
-                current_y *= 2;
+                current_y = 2 *current_y;
             } else {
-                current_b += current_x;
+                current_b = current_x + current_b;
                 if (current_y > 50) break;
             }
         }
@@ -25,9 +25,9 @@ int main() {
             x -= b;
 
             if (x == -1) {
-                y += 3;
+                y = 3 + y;
             } else if (x == -2) {
-                y -= 1;
+                y = y - 1;
             } else {
                 y = 0;
             }
