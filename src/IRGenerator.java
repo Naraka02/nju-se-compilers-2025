@@ -430,7 +430,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         } else if (ctx.number() != null) {
             return visit(ctx.number());
         }
-        throw new RuntimeException("Unsupported expression");
+        throw new RuntimeException("Unsupported expression" + ctx.getText());
     }
 
     @Override
