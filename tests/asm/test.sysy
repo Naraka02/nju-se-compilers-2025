@@ -7,9 +7,9 @@ int main() {
     int z=26, tmp, count=0;
 
     while (count < 8) {
-        tmp = ((a * b) + (c % d)) - (e / f);
+        tmp = (2 + 3) - (e / f);
         if (tmp > 50) {
-            tmp = tmp * 13 / i;
+            tmp = tmp * 13 / 9;
             if (tmp < 100) {
                 j = j + (k * l) % m;
             } else {
