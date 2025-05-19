@@ -5,7 +5,7 @@ int main() {
     int a = x;
     int b = y;
     while (b != 0) {
-        if (a > b) {
+        if (a + x > b) {
             a = a - b;
         } else {
             b = b - a;
