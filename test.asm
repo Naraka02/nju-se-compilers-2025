@@ -12,12 +12,10 @@ main:
   addi sp, sp, 0
 mainEntry:
   la t2, x
-  lw t0, 0(t2)
-  mv t4, t0
+  lw t4, 0(t2)
   mv t3, t4
   la t2, y
-  lw t0, 0(t2)
-  mv s0, t0
+  lw s0, 0(t2)
   mv t4, s0
   j while.cond
 
