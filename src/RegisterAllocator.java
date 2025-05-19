@@ -171,17 +171,17 @@ public class RegisterAllocator {
     public int allocate() {
         intervals.sort(Comparator.comparingInt(i -> i.start));
         for (LiveInterval interval : intervals) {
-//            System.out.println("Interval: " + interval.variable + " [" + interval.start + ", " + interval.end + "]");
-//            expireOldIntervals(interval);
-//            if (active.size() == NUM_REGISTERS) {
-//                spillAtInterval(interval);
-//            } else {
-//                interval.register = freeRegisters.poll();
-//                active.add(interval);
-//                active.sort(Comparator.comparingInt(i -> i.end));
-//            }
-            interval.register = String.format("%d(sp)", stackOffset);
-            stackOffset += 4;
+            System.out.println("Interval: " + interval.variable + " [" + interval.start + ", " + interval.end + "]");
+            expireOldIntervals(interval);
+            if (active.size() == NUM_REGISTERS) {
+                spillAtInterval(interval);
+            } else {
+                interval.register = freeRegisters.poll();
+                active.add(interval);
+                active.sort(Comparator.comparingInt(i -> i.end));
+            }
+//            interval.register = String.format("%d(sp)", stackOffset);
+//            stackOffset += 4;
         }
         return (stackOffset + 15) / 16 * 16;
     }
