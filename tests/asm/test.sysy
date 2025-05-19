@@ -20,7 +20,6 @@ int globalVar19 = 19;
 int globalVar20 = 20;
 
 int main() {
-    // 50 local variables
     int localVar1 = 1, localVar2 = 2, localVar3 = 3, localVar4 = 4, localVar5 = 5;
     int localVar6 = 6, localVar7 = 7, localVar8 = 8, localVar9 = 9, localVar10 = 10;
     int localVar11 = 11, localVar12 = 12, localVar13 = 13, localVar14 = 14, localVar15 = 15;
@@ -35,7 +34,7 @@ int main() {
     int sum = 0;
     int i = 0;
     while (i < 50) {
-        sum += i + globalVar1 + localVar1; // Use global and local variables
+        sum = sum + i + globalVar1 + localVar1;
         i++;
     }
 
