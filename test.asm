@@ -1,8 +1,3 @@
-    .section .text
-    .globl _start
-_start:
-    j main
-
   .text
   .globl main
 main:
