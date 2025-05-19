@@ -20,16 +20,16 @@ mainEntry:
   mv s5, t0
   li t1, 2
   mul s6, s5, t1
-  mv fa0, s6
-  mv s6, fa0
+  mv ft0, s6
+  mv s6, ft0
   la t2, g2
   lw t0, 0(t2)
   mv s5, t0
   li t1, 4
   rem s7, s5, t1
   add s5, s6, s7
-  mv fa0, s5
-  mv s5, fa0
+  mv ft0, s5
+  mv s5, ft0
   la t2, g3
   lw t0, 0(t2)
   mv s7, t0
@@ -46,8 +46,8 @@ mainEntry:
   lw t0, 0(t2)
   mv s7, t0
   add s5, s6, s7
-  mv fa0, s5
-  mv s5, fa0
+  mv ft0, s5
+  mv s5, ft0
   li t1, 4
   mul s7, s5, t1
   mv s1, s7
@@ -60,14 +60,14 @@ mainEntry:
   sub s5, s7, s6
   mv t4, s5
   mv s5, t4
-  mv fa0, s5
+  mv ft0, s5
   la t2, g2
   lw t0, 0(t2)
   mv s5, t0
   li t1, 1
   add s6, s5, t1
   mv s1, s6
-  mv s6, fa0
+  mv s6, ft0
   li t1, 6
   rem s5, s6, t1
   mv s2, s5
@@ -75,7 +75,7 @@ mainEntry:
   mv s6, s2
   mul s7, s5, s6
   mv s2, s7
-  mv s7, fa0
+  mv s7, ft0
   la t2, g3
   lw t0, 0(t2)
   mv s6, t0
@@ -108,9 +108,9 @@ mainEntry:
   mul s4, s1, s3
   mv t4, s4
   mv s4, t4
-  mv s3, fa0
+  mv s3, ft0
   mul s1, s4, s3
-  mv fa0, s1
+  mv ft0, s1
   mv s1, s0
   la t2, g2
   lw t0, 0(t2)
@@ -119,9 +119,9 @@ mainEntry:
   mul s4, s3, t1
   add s3, s1, s4
   mv s0, s3
-  mv s3, fa0
-  mv fa0, s0
-  sub s0, s3, fa0
+  mv s3, ft0
+  mv ft0, s0
+  sub s0, s3, ft0
   mv t4, s0
   mv s0, t4
   mv a0, s0
