@@ -1,361 +1,65 @@
+  .data
+x:
+  .word 56
+
+  .data
+y:
+  .word 98
+
   .text
   .globl main
 main:
-  addi sp, sp, -64
+  addi sp, sp, 0
 mainEntry:
-  li t0, 0
-  sw t0, 0(sp)
-  li t0, 2
+  la t0, x
+  lw t0, 0(t0)
   mv t3, t0
-  li t0, 50
+  mv t2, t3
+  la t0, y
+  lw t0, 0(t0)
   mv t4, t0
-  li t0, 0
-  sw t0, 12(sp)
-  li t0, 0
-  sw t0, 36(sp)
-  li t0, 1
-  sw t0, 32(sp)
-  li t0, 1
-  sw t0, 24(sp)
-  li t0, 0
-  sw t0, 8(sp)
-  li t0, 1
-  sw t0, 4(sp)
-  li t0, 5
-  sw t0, 20(sp)
-  li t0, 1
-  sw t0, 16(sp)
+  mv t3, t4
   j while.cond
 
 while.cond:
-  mv s9, t3
-  mv s10, t4
-  slt s11, s9, s10
-  bnez s11, while.body
-  j while.end30
-
-while.body:
-  li t0, 1
-  mv a0, t0
-  li t0, 2
-  mv a1, t0
-  j while.cond2
-
-while.cond2:
-  mv a2, a1
-  mv a3, a1
-  mul a4, a2, a3
-  mv a5, t3
-  slt a6, a5, a4
-  seqz a6, a6
-  bnez a6, while.body7
+  mv t4, t3
+  li t1, 0
+  sub t0, t4, t1
+  snez s0, t0
+  bnez s0, while.body
   j while.end
 
-while.body7:
-  mv a7, t3
-  mv t5, a1
-  rem t6, a7, t5
-  li t1, 0
-  sub t0, t6, t1
-  seqz t2, t0
-  bnez t2, if.then
+while.body:
+  mv s1, t2
+  mv s2, t3
+  slt s3, s2, s1
+  bnez s3, if.then
   j if.else
 
 if.then:
-  li t0, 0
-  mv a0, t0
-  j while.end
+  mv s4, t2
+  mv s5, t3
+  sub s6, s4, s5
+  mv t2, s6
+  j if.end
 
 if.else:
+  mv s7, t3
+  mv s8, t2
+  sub s9, s7, s8
+  mv t3, s9
   j if.end
 
 if.end:
-  mv s6, a1
-  li t1, 1
-  add s5, s6, t1
-  mv a1, s5
-  j while.cond2
-
-while.end:
-  mv s0, a0
-  li t1, 1
-  sub t0, s0, t1
-  seqz s8, t0
-  bnez s8, if.then14
-  j if.else25
-
-if.then14:
-  lw t0, 12(sp)
-  mv s7, t0
-  mv s4, t3
-  add s3, s7, s4
-  sw s3, 12(sp)
-  mv s2, t3
-  li t1, 10
-  slt s1, t1, s2
-  bnez s1, if.then20
-  j if.else23
-
-if.then20:
-  lw t0, 0(sp)
-  sw t0, 40(sp)
-  lw t0, 40(sp)
-  li t1, 1
-  add t0, t0, t1
-  sw t0, 44(sp)
-  lw t0, 44(sp)
-  sw t0, 0(sp)
-  j if.end24
-
-if.else23:
-  j if.end24
-
-if.end24:
-  j if.end27
-
-if.else25:
-  lw t0, 0(sp)
-  sw t0, 48(sp)
-  lw t0, 48(sp)
-  li t1, 1
-  sub t0, t0, t1
-  sw t0, 52(sp)
-  lw t0, 52(sp)
-  sw t0, 0(sp)
-  j if.end27
-
-if.end27:
-  sw t3, 56(sp)
-  lw t0, 56(sp)
-  li t1, 1
-  add t0, t0, t1
-  sw t0, 60(sp)
-  lw t0, 60(sp)
-  mv t3, t0
   j while.cond
 
-while.end30:
-  j while.cond31
-
-while.cond31:
-  lw t0, 24(sp)
-  mv s1, t0
-  li t1, 15
-  slt s2, s1, t1
-  bnez s2, while.body34
-  j while.end54
-
-while.body34:
-  lw t0, 36(sp)
-  mv s3, t0
-  li t1, 2
-  rem s4, s3, t1
-  li t1, 0
-  sub t0, s4, t1
-  seqz s7, t0
-  bnez s7, if.then38
-  j if.else42
-
-if.then38:
-  lw t0, 8(sp)
-  mv s8, t0
-  lw t0, 36(sp)
-  mv s0, t0
-  add s5, s8, s0
-  sw s5, 8(sp)
-  j if.end46
-
-if.else42:
-  lw t0, 8(sp)
-  mv s6, t0
-  lw t0, 36(sp)
-  mv t2, t0
-  li t1, 2
-  div t6, t2, t1
-  sub t5, s6, t6
-  sw t5, 8(sp)
-  j if.end46
-
-if.end46:
-  lw t0, 36(sp)
-  mv a7, t0
-  lw t0, 32(sp)
-  mv a6, t0
-  add a5, a7, a6
-  sw a5, 28(sp)
-  lw t0, 32(sp)
-  mv a4, t0
-  sw a4, 36(sp)
-  lw t0, 28(sp)
-  mv a3, t0
-  sw a3, 32(sp)
-  lw t0, 24(sp)
-  mv a2, t0
-  li t1, 1
-  add a1, a2, t1
-  sw a1, 24(sp)
-  j while.cond31
-
-while.end54:
-  j while.cond55
-
-while.cond55:
-  lw t0, 16(sp)
-  mv a1, t0
-  lw t0, 20(sp)
-  mv a2, t0
-  slt a3, a2, a1
-  seqz a3, a3
-  bnez a3, while.body59
-  j while.end73
-
-while.body59:
-  lw t0, 4(sp)
-  mv a4, t0
-  lw t0, 16(sp)
-  mv a5, t0
-  mul a6, a4, a5
-  sw a6, 4(sp)
-  lw t0, 16(sp)
-  mv a7, t0
-  li t1, 2
-  rem t5, a7, t1
-  li t1, 0
-  sub t0, t5, t1
-  seqz t6, t0
-  bnez t6, if.then66
-  j if.else69
-
-if.then66:
-  lw t0, 16(sp)
-  mv t2, t0
-  li t1, 2
-  add s6, t2, t1
-  sw s6, 16(sp)
-  j if.end72
-
-if.else69:
-  lw t0, 16(sp)
-  mv s5, t0
-  li t1, 1
-  add s0, s5, t1
-  sw s0, 16(sp)
-  j if.end72
-
-if.end72:
-  j while.cond55
-
-while.end73:
-  li t0, 0
-  mv s0, t0
-  lw t0, 12(sp)
-  mv s5, t0
-  lw t0, 8(sp)
-  mv s6, t0
-  slt t2, s6, s5
-  bnez t2, if.then77
-  j if.else81
-
-if.then77:
-  lw t0, 4(sp)
-  mv t2, t0
-  lw t0, 0(sp)
-  mv s6, t0
-  sub s5, t2, s6
-  mv s0, s5
-  j if.end93
-
-if.else81:
-  lw t0, 12(sp)
-  mv s5, t0
-  lw t0, 8(sp)
-  mv s6, t0
-  slt t2, s5, s6
-  bnez t2, if.then85
-  j if.else89
-
-if.then85:
-  lw t0, 4(sp)
-  mv t2, t0
-  lw t0, 0(sp)
-  mv s6, t0
-  add s5, t2, s6
-  mv s0, s5
-  j if.end92
-
-if.else89:
-  lw t0, 0(sp)
-  mv s5, t0
-  li t1, 2
-  mul s6, s5, t1
-  mv s0, s6
-  j if.end92
-
-if.end92:
-  j if.end93
-
-if.end93:
-  j while.cond94
-
-while.cond94:
-  mv s6, s0
-  li t1, 0
-  slt s5, t1, s6
-  bnez s5, while.body97
-  j while.end116
-
-while.body97:
-  mv t2, s0
-  li t1, 3
-  rem t6, t2, t1
-  li t1, 0
-  sub t0, t6, t1
-  seqz t5, t0
-  bnez t5, if.then101
-  j if.else104
-
-if.then101:
-  mv a7, s0
-  li t1, 2
-  div a6, a7, t1
-  mv s0, a6
-  j if.end115
-
-if.else104:
-  mv a5, s0
-  li t1, 4
-  rem a4, a5, t1
-  li t1, 1
-  sub t0, a4, t1
-  seqz a3, t0
-  bnez a3, if.then108
-  j if.else111
-
-if.then108:
-  mv a2, s0
-  li t1, 5
-  sub a1, a2, t1
-  mv s0, a1
-  j if.end114
-
-if.else111:
-  mv s8, s0
-  li t1, 1
-  sub s7, s8, t1
-  mv s0, s7
-  j if.end114
-
-if.end114:
-  j if.end115
-
-if.end115:
-  j while.cond94
-
-while.end116:
-  mv s7, s0
-  mv a0, s7
+while.end:
+  mv s8, t2
+  mv s9, s8
+  mv s8, s9
+  mv a0, s8
 
 done:
-  addi sp, sp, 64
+  addi sp, sp, 0
   li a7, 93
   ecall
