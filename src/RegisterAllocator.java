@@ -183,7 +183,7 @@ public class RegisterAllocator {
 //            interval.register = String.format("%d(sp)", stackOffset);
 //            stackOffset += 4;
         }
-        for (LiveInterval interval : active) {
+        for (LiveInterval interval : intervals) {
             System.out.println("Active Interval: " + interval.variable + " [" + interval.start + ", " + interval.end + "] -> " + interval.register);
         }
         return (stackOffset + 15) / 16 * 16;
