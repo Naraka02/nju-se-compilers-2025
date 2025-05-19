@@ -319,7 +319,7 @@ while.end:
   lw t0, 440(sp)
   li t1, 0
   sub t0, t0, t1
-  snez t0, t0
+  seqz t0, t0
   sw t0, 444(sp)
   lw t0, 444(sp)
   bnez t0, if.then
