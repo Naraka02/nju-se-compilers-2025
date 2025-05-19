@@ -5,7 +5,7 @@ int main() {
 
         int i = 0;
         while (i < 5) {
-            x -= b;
+            x = x - b;
 
             if (x == -1) {
                 y = 3 + y;
