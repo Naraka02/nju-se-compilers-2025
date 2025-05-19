@@ -1,42 +1,30 @@
-int globalVar1 = 1;
-int globalVar2 = 2;
-int globalVar3 = 3;
-int globalVar4 = 4;
-int globalVar5 = 5;
-int globalVar6 = 6;
-int globalVar7 = 7;
-int globalVar8 = 8;
-int globalVar9 = 9;
-int globalVar10 = 10;
-int globalVar11 = 11;
-int globalVar12 = 12;
-int globalVar13 = 13;
-int globalVar14 = 14;
-int globalVar15 = 15;
-int globalVar16 = 16;
-int globalVar17 = 17;
-int globalVar18 = 18;
-int globalVar19 = 19;
-int globalVar20 = 20;
-
 int main() {
-    int localVar1 = 1, localVar2 = 2, localVar3 = 3, localVar4 = 4, localVar5 = 5;
-    int localVar6 = 6, localVar7 = 7, localVar8 = 8, localVar9 = 9, localVar10 = 10;
-    int localVar11 = 11, localVar12 = 12, localVar13 = 13, localVar14 = 14, localVar15 = 15;
-    int localVar16 = 16, localVar17 = 17, localVar18 = 18, localVar19 = 19, localVar20 = 20;
-    int localVar21 = 21, localVar22 = 22, localVar23 = 23, localVar24 = 24, localVar25 = 25;
-    int localVar26 = 26, localVar27 = 27, localVar28 = 28, localVar29 = 29, localVar30 = 30;
-    int localVar31 = 31, localVar32 = 32, localVar33 = 33, localVar34 = 34, localVar35 = 35;
-    int localVar36 = 36, localVar37 = 37, localVar38 = 38, localVar39 = 39, localVar40 = 40;
-    int localVar41 = 41, localVar42 = 42, localVar43 = 43, localVar44 = 44, localVar45 = 45;
-    int localVar46 = 46, localVar47 = 47, localVar48 = 48, localVar49 = 49, localVar50 = 50;
-
-    int sum = 0;
-    int i = 0;
-    while (i < 50) {
-        sum = sum + i + globalVar1 + localVar1;
-        i = i + 1;
-    }
-
-    return sum;
+    // Local variables
+    int x1 = 1;
+    int x2 = 2;
+    int x3 = 3;
+    int x4 = 4;
+    int x5 = 5;
+    int x6 = 6;
+    int x7 = 7;
+    int x8 = 8;
+    int x9 = 9;
+    int x10 = 10;
+    int x11 = 11;
+    int x12 = 12;
+    int x13 = 13;
+    int x14 = 14;
+    int x15 = 15;
+    int x16 = 16;
+    int x17 = 17;
+    int x18 = 18;
+    int x19 = 19;
+    int x20 = 20;
+    int x21 = 21;
+    int x22 = 22;
+    int x23 = 23;
+    int x24 = 24;
+    int x25 = 25;
+    return x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11 + x12 + x13 + x14 + x15 + x16 + x17 + x18 + x19 + x20
+    + x21 + x22 + x23 + x24 + x25;
 }
