@@ -1,27 +1,20 @@
 int main() {
-    int a = 10;
-    int b = 20000;
-    int sum = 0;
-    int i = 0;
-    while (i < a) {
-        int acc = i * 2;
-        while (acc < b) {
-            if (acc % 3 == 0) {
-                sum = acc +sum ;
-                if (sum > 1000) break;
-            } else {
-                if (b%2 == 0) {
-                    acc = acc + 1;
-                } else {
-                    acc = acc + 2;
-                }
-            }
-            if (i % 5 == 0) continue;
+    int x = 0;
+    int count = 0;
+    int threshold = x % 10;
+    while (count < 20) {
+        int delta = (x + count) % 5;
+        if (delta == 0) {
+            threshold += 2;   // 动态修改退出条件
+        } else if (delta == 1) {
+            if (threshold > 15) return -1; // 异常退出路径
         }
-        if (acc > 50) {
-            acc = 0;
+        count += delta;
+
+        if (count % 3 == 0) {
+            delta *= 2;       // 修改下次迭代参数
+            continue;         // 直接进入下次循环
         }
-        i = i + 1;
     }
-    return sum;
+    return threshold;
 }
