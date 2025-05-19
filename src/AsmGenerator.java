@@ -250,6 +250,7 @@ public class AsmGenerator {
                                 emit(String.format("  la a0, %s\n", op1Str));
                                 emit("  lw a0, 0(a0)\n");
                             }
+                            emit(" j done\n");
                         }
                         break;
                     case LLVMAdd:
