@@ -452,6 +452,7 @@ if.then:
   li t1, 1
   add t5, a5, t1
   mv a0, t5
+ j done
 
 if.else:
   lw t0, 104(sp)
@@ -459,9 +460,11 @@ if.else:
   li t1, 1
   sub a5, t5, t1
   mv a0, a5
+ j done
 
 if.end:
   li a0, 0
+ j done
 
 done:
   addi sp, sp, 128
