@@ -185,14 +185,14 @@ mainEntry:
   mv t4, t0
   li t0, 0
   mv t4, t0
-  li t0, 0
+  li t0, 50
   mv s0, t0
   j while.cond
 
 while.cond:
   mv s1, s0
-  li t1, 50
-  slt s2, s1, t1
+  li t1, 0
+  slt s2, t1, s1
   bnez s2, while.body
   j while.end
 
@@ -209,7 +209,7 @@ while.body:
   mv t4, s9
   mv s10, s0
   li t1, 1
-  add s11, s10, t1
+  sub s11, s10, t1
   mv s0, s11
   j while.cond
 

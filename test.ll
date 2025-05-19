@@ -127,12 +127,12 @@ mainEntry:
   %sum = alloca i32, align 4
   store i32 0, i32* %sum, align 4
   %i = alloca i32, align 4
-  store i32 0, i32* %i, align 4
+  store i32 50, i32* %i, align 4
   br label %while.cond
 
 while.cond:                                       ; preds = %while.body, %mainEntry
   %tmp_ = load i32, i32* %i, align 4
-  %cmp = icmp slt i32 %tmp_, 50
+  %cmp = icmp sgt i32 %tmp_, 0
   br i1 %cmp, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond
@@ -145,11 +145,11 @@ while.body:                                       ; preds = %while.cond
   %add6 = add nsw i32 %add4, %tmp_5
   store i32 %add6, i32* %sum, align 4
   %tmp_7 = load i32, i32* %i, align 4
-  %add8 = add nsw i32 %tmp_7, 1
-  store i32 %add8, i32* %i, align 4
+  %sub = sub nsw i32 %tmp_7, 1
+  store i32 %sub, i32* %i, align 4
   br label %while.cond
 
 while.end:                                        ; preds = %while.cond
-  %tmp_9 = load i32, i32* %sum, align 4
-  ret i32 %tmp_9
+  %tmp_8 = load i32, i32* %sum, align 4
+  ret i32 %tmp_8
 }

@@ -34,7 +34,7 @@ int main() {
 
     int sum = 0;
     int i = 50;
-    while (i > 0) {
+    while (i >= 0) {
         sum = sum + i + globalVar1 + localVar1;
         i = i - 1;
     }
