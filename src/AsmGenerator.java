@@ -260,7 +260,6 @@ public class AsmGenerator {
                         if (operandNum == 1) {
                             emit(String.format("  j %s\n", op1Str));
                         } else if (operandNum == 3) {
-                            System.out.println(op1Str + " " + op2Str + " " + op3Str);
                             op1Str = prepareOperand(op1Str, "t0");
                             emit(String.format("  bnez %s, %s\n", op1Str, op3Str));
                             emit(String.format("  j %s\n", op2Str));
@@ -270,7 +269,31 @@ public class AsmGenerator {
                         opIcmp(LLVMGetICmpPredicate(inst), destReg, op1Str, op2Str);
                         break;
                     case LLVMZExt:
-                        emit(String.format("  andi %s, %s, 1\n", destReg, op1Str));
+                        LLVMTypeRef srcType = LLVMTypeOf(op1);
+                        int srcBits = LLVMGetIntTypeWidth(srcType);
+                        String srcReg = prepareOperand(op1Str, "t0");
+                        switch (srcBits) {
+                            case 1:
+                                emit(String.format("  andi %s, %s, 1\n", destReg, srcReg));
+                                break;
+                            case 8:
+                                if (isOnStack(op1Str)) {
+                                    emit(String.format("  lbu %s, %s\n", destReg, op1Str));
+                                } else {
+                                    emit(String.format("  andi %s, %s, 0xFF\n", destReg, srcReg));
+                                }
+                                break;
+                            case 16:
+                                if (isOnStack(op1Str)) {
+                                    emit(String.format("  lhu %s, %s\n", destReg, op1Str));
+                                } else {
+                                    emit(String.format("  slli %s, %s, 16\n", destReg, srcReg));
+                                    emit(String.format("  srli %s, %s, 16\n", destReg, destReg));
+                                }
+                                break;
+                            default:
+                                throw new RuntimeException("Unsupported zext bit width: " + srcBits);
+                        }
                         break;
                     case LLVMXor:
                         emit(String.format("  seqz %s, %s\n", destReg, op1Str));
