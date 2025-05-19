@@ -5,7 +5,7 @@ main:
 mainEntry:
   li t0, 10
   sw t0, 0(sp)
-  li t0, 20
+  li t0, 2000
   sw t0, 4(sp)
   li t0, 0
   sw t0, 8(sp)

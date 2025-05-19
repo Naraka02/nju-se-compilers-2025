@@ -6,7 +6,7 @@ mainEntry:
   %a = alloca i32, align 4
   store i32 10, i32* %a, align 4
   %b = alloca i32, align 4
-  store i32 20, i32* %b, align 4
+  store i32 2000, i32* %b, align 4
   %sum = alloca i32, align 4
   store i32 0, i32* %sum, align 4
   %i = alloca i32, align 4
