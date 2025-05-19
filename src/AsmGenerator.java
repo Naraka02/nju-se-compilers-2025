@@ -32,8 +32,20 @@ public class AsmGenerator {
             emit(String.format("  li %s, %s\n", tempReg, operand));
             return tempReg;
         } else {
+            emit(String.format("  la %s, %s\n", "t2", operand));
+            emit(String.format("  lw %s, 0(t2)\n", tempReg));
+            return tempReg;
+        }
+    }
+
+    private String prepareAddress(String operand, String tempReg) {
+        if (isRegister(operand)) {
+            return operand;
+        } else if (isOnStack(operand)) {
+            emit(String.format("  lw %s, %s\n", tempReg, operand));
+            return tempReg;
+        } else {
             emit(String.format("  la %s, %s\n", tempReg, operand));
-            emit(String.format("  lw %s, 0(%s)\n", tempReg, tempReg));
             return tempReg;
         }
     }
@@ -63,25 +75,21 @@ public class AsmGenerator {
 
     public void opStore(String src, String dest) {
         String srcReg = prepareOperand(src, "t0");
-        if (isRegister(dest)) {
-            emit(String.format("  mv %s, %s\n", dest, srcReg));
-        } else if (isOnStack(dest)) {
-            emit(String.format("  sw %s, %s\n", srcReg, dest));
-        } else {
-            emit(String.format("  la %s, %s\n", srcReg, dest));
-            emit(String.format("  sw %s, 0(%s)\n", srcReg, srcReg));
-        }
+        String addrReg = prepareAddress(dest, "t1");
+        emit(String.format("  sw %s, 0(%s)\n", srcReg, addrReg));
     }
 
     public void opLoad(String dest, String src) {
-        String srcReg = prepareOperand(src, "t0");
+        String addrReg = prepareAddress(src, "t1");
+        String valueReg = "t0";
+        emit(String.format("  lw %s, 0(%s)\n", valueReg, addrReg));
         if (isRegister(dest)) {
-            emit(String.format("  mv %s, %s\n", dest, srcReg));
+            emit(String.format("  mv %s, %s\n", dest, valueReg));
         } else if (isOnStack(dest)) {
-            emit(String.format("  sw %s, %s\n", srcReg, dest));
+            emit(String.format("  sw %s, %s\n", valueReg, dest));
         } else {
-            emit(String.format("  la %s, %s\n", srcReg, dest));
-            emit(String.format("  sw %s, 0(%s)\n", srcReg, srcReg));
+            String addrDest = prepareAddress(dest, "t1");
+            emit(String.format("  sw %s, 0(%s)\n", valueReg, addrDest));
         }
     }
 
