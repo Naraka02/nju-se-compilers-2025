@@ -5,14 +5,14 @@ int main() {
     while (count < 20) {
         int delta = (x + count) % 5;
         if (delta == 0) {
-            threshold += 2;   // 动态修改退出条件
+            threshold = 2 + threshold;   // 动态修改退出条件
         } else if (delta == 1) {
             if (threshold > 15) return -1; // 异常退出路径
         }
-        count += delta;
+        count = delta + count; // 迭代更新
 
         if (count % 3 == 0) {
-            delta *= 2;       // 修改下次迭代参数
+            delta = delta * 2;      // 修改下次迭代参数
             continue;         // 直接进入下次循环
         }
     }
