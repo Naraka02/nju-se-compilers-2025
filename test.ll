@@ -163,7 +163,7 @@ while.end:                                        ; preds = %while.cond
   %tmp_71 = load i32, i32* %count, align 4
   %tmp_72 = load i32, i32* %i, align 4
   %add73 = add nsw i32 %tmp_71, %tmp_72
-  %cmp74 = icmp sge i32 %add73, 0
+  %cmp74 = icmp sle i32 %add73, 0
   br i1 %cmp74, label %if.then, label %if.else
 
 if.then:                                          ; preds = %while.end
