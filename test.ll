@@ -132,7 +132,7 @@ mainEntry:
 
 while.cond:                                       ; preds = %while.body, %mainEntry
   %tmp_ = load i32, i32* %i, align 4
-  %cmp = icmp sgt i32 %tmp_, 0
+  %cmp = icmp sge i32 %tmp_, 0
   br i1 %cmp, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond

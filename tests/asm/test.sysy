@@ -32,12 +32,29 @@ int main() {
     int localVar41 = 41, localVar42 = 42, localVar43 = 43, localVar44 = 44, localVar45 = 45;
     int localVar46 = 46, localVar47 = 47, localVar48 = 48, localVar49 = 49, localVar50 = 50;
 
-    int sum = 0;
-    int i = 50;
-    while (i >= 0) {
-        sum = sum + i + globalVar1 + localVar1;
-        i = i - 1;
+    int result = 0;
+
+    result = result + globalVar1 + globalVar2 + globalVar3 + globalVar4 + globalVar5;
+    result = result + globalVar6 + globalVar7 + globalVar8 + globalVar9 + globalVar10;
+    result = result + globalVar11 + globalVar12 + globalVar13 + globalVar14 + globalVar15;
+    result = result + globalVar16 + globalVar17 + globalVar18 + globalVar19 + globalVar20;
+
+    result = result + localVar1 + localVar2 + localVar3 + localVar4 + localVar5;
+    result = result + localVar6 + localVar7 + localVar8 + localVar9 + localVar10;
+    result = result + localVar11 + localVar12 + localVar13 + localVar14 + localVar15;
+    result = result + localVar16 + localVar17 + localVar18 + localVar19 + localVar20;
+    result = result + localVar21 + localVar22 + localVar23 + localVar24 + localVar25;
+    result = result + localVar26 + localVar27 + localVar28 + localVar29 + localVar30;
+    result = result + localVar31 + localVar32 + localVar33 + localVar34 + localVar35;
+    result = result + localVar36 + localVar37 + localVar38 + localVar39 + localVar40;
+    result = result + localVar41 + localVar42 + localVar43 + localVar44 + localVar45;
+    result = result + localVar46 + localVar47 + localVar48 + localVar49 + localVar50;
+
+    if (result % 2 == 0) {
+        return result + 1;
+    } else {
+        return result - 1;
     }
 
-    return sum;
+    return 0;
 }

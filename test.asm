@@ -192,7 +192,8 @@ mainEntry:
 while.cond:
   mv s1, s0
   li t1, 0
-  slt s2, t1, s1
+  slt s2, s1, t1
+  seqz s2, s2
   bnez s2, while.body
   j while.end
 
