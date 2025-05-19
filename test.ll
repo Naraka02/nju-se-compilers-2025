@@ -163,22 +163,22 @@ while.end:                                        ; preds = %while.cond
   %tmp_71 = load i32, i32* %count, align 4
   %tmp_72 = load i32, i32* %i, align 4
   %rem = srem i32 %tmp_71, %tmp_72
-  %cmp73 = icmp eq i32 %rem, 0
-  br i1 %cmp73, label %if.then, label %if.else
+  %tobool = icmp ne i32 %rem, 0
+  br i1 %tobool, label %if.then, label %if.else
 
 if.then:                                          ; preds = %while.end
-  %tmp_74 = load i32, i32* %count, align 4
-  %add75 = add nsw i32 %tmp_74, 1
-  store i32 %add75, i32* %count, align 4
+  %tmp_73 = load i32, i32* %count, align 4
+  %add74 = add nsw i32 %tmp_73, 1
+  store i32 %add74, i32* %count, align 4
   br label %if.end
 
 if.else:                                          ; preds = %while.end
-  %tmp_76 = load i32, i32* %count, align 4
-  %sub = sub nsw i32 %tmp_76, 1
+  %tmp_75 = load i32, i32* %count, align 4
+  %sub = sub nsw i32 %tmp_75, 1
   store i32 %sub, i32* %count, align 4
   br label %if.end
 
 if.end:                                           ; preds = %if.else, %if.then
-  %tmp_77 = load i32, i32* %count, align 4
-  ret i32 %tmp_77
+  %tmp_76 = load i32, i32* %count, align 4
+  ret i32 %tmp_76
 }
