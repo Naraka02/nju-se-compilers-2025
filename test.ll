@@ -60,119 +60,111 @@ mainEntry:
   store i32 0, i32* %count, align 4
   br label %while.cond
 
-while.cond:                                       ; preds = %if.end48, %if.then45, %mainEntry
+while.cond:                                       ; preds = %if.end40, %if.then37, %mainEntry
   %tmp_ = load i32, i32* %count, align 4
   %cmp = icmp slt i32 %tmp_, 8
   br i1 %cmp, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond
-  %tmp_1 = load i32, i32* %a, align 4
-  %tmp_2 = load i32, i32* %b, align 4
-  %mul = mul nsw i32 %tmp_1, %tmp_2
-  %tmp_3 = load i32, i32* %c, align 4
-  %tmp_4 = load i32, i32* %d, align 4
-  %rem = srem i32 %tmp_3, %tmp_4
-  %add = add nsw i32 %mul, %rem
-  %tmp_5 = load i32, i32* %e, align 4
-  %tmp_6 = load i32, i32* %f, align 4
-  %div = sdiv i32 %tmp_5, %tmp_6
-  %sub = sub nsw i32 %add, %div
+  %tmp_1 = load i32, i32* %e, align 4
+  %tmp_2 = load i32, i32* %f, align 4
+  %div = sdiv i32 %tmp_1, %tmp_2
+  %sub = sub nsw i32 5, %div
   store i32 %sub, i32* %tmp, align 4
-  %tmp_7 = load i32, i32* %tmp, align 4
-  %cmp8 = icmp sgt i32 %tmp_7, 50
-  br i1 %cmp8, label %if.then, label %if.else35
+  %tmp_3 = load i32, i32* %tmp, align 4
+  %cmp4 = icmp sgt i32 %tmp_3, 50
+  br i1 %cmp4, label %if.then, label %if.else27
 
 if.then:                                          ; preds = %while.body
-  %tmp_9 = load i32, i32* %tmp, align 4
-  %mul10 = mul nsw i32 %tmp_9, 13
-  %tmp_11 = load i32, i32* %i, align 4
-  %div12 = sdiv i32 %mul10, %tmp_11
-  store i32 %div12, i32* %tmp, align 4
-  %tmp_13 = load i32, i32* %tmp, align 4
-  %cmp14 = icmp slt i32 %tmp_13, 100
-  br i1 %cmp14, label %if.then15, label %if.else
+  %tmp_5 = load i32, i32* %tmp, align 4
+  %mul = mul nsw i32 %tmp_5, 13
+  %div6 = sdiv i32 %mul, 9
+  store i32 %div6, i32* %tmp, align 4
+  %tmp_7 = load i32, i32* %tmp, align 4
+  %cmp8 = icmp slt i32 %tmp_7, 100
+  br i1 %cmp8, label %if.then9, label %if.else
 
-if.then15:                                        ; preds = %if.then
-  %tmp_16 = load i32, i32* %j, align 4
-  %tmp_17 = load i32, i32* %k, align 4
-  %tmp_18 = load i32, i32* %l, align 4
-  %mul19 = mul nsw i32 %tmp_17, %tmp_18
-  %tmp_20 = load i32, i32* %m, align 4
-  %rem21 = srem i32 %mul19, %tmp_20
-  %add22 = add nsw i32 %tmp_16, %rem21
-  store i32 %add22, i32* %j, align 4
-  br label %if.end34
+if.then9:                                         ; preds = %if.then
+  %tmp_10 = load i32, i32* %j, align 4
+  %tmp_11 = load i32, i32* %k, align 4
+  %tmp_12 = load i32, i32* %l, align 4
+  %mul13 = mul nsw i32 %tmp_11, %tmp_12
+  %tmp_14 = load i32, i32* %m, align 4
+  %rem = srem i32 %mul13, %tmp_14
+  %add = add nsw i32 %tmp_10, %rem
+  store i32 %add, i32* %j, align 4
+  br label %if.end26
 
 if.else:                                          ; preds = %if.then
-  %tmp_23 = load i32, i32* %n, align 4
-  %tmp_24 = load i32, i32* %o, align 4
-  %tmp_25 = load i32, i32* %p, align 4
-  %mul26 = mul nsw i32 %tmp_24, %tmp_25
-  %tmp_27 = load i32, i32* %q, align 4
-  %div28 = sdiv i32 %mul26, %tmp_27
-  %sub29 = sub nsw i32 %tmp_23, %div28
-  store i32 %sub29, i32* %n, align 4
-  %tmp_30 = load i32, i32* %n, align 4
-  %cmp31 = icmp slt i32 %tmp_30, 0
-  br i1 %cmp31, label %if.then32, label %if.else33
+  %tmp_15 = load i32, i32* %n, align 4
+  %tmp_16 = load i32, i32* %o, align 4
+  %tmp_17 = load i32, i32* %p, align 4
+  %mul18 = mul nsw i32 %tmp_16, %tmp_17
+  %tmp_19 = load i32, i32* %q, align 4
+  %div20 = sdiv i32 %mul18, %tmp_19
+  %sub21 = sub nsw i32 %tmp_15, %div20
+  store i32 %sub21, i32* %n, align 4
+  %tmp_22 = load i32, i32* %n, align 4
+  %cmp23 = icmp slt i32 %tmp_22, 0
+  br i1 %cmp23, label %if.then24, label %if.else25
 
-if.then32:                                        ; preds = %if.else
+if.then24:                                        ; preds = %if.else
   br label %while.end
 
-if.else33:                                        ; preds = %if.else
+if.else25:                                        ; preds = %if.else
   br label %if.end
 
-if.end:                                           ; preds = %if.else33
-  br label %if.end34
+if.end:                                           ; preds = %if.else25
+  br label %if.end26
 
-if.end34:                                         ; preds = %if.end, %if.then15
-  br label %if.end48
+if.end26:                                         ; preds = %if.end, %if.then9
+  br label %if.end40
 
-if.else35:                                        ; preds = %while.body
-  %tmp_36 = load i32, i32* %r, align 4
-  %tmp_37 = load i32, i32* %s, align 4
-  %tmp_38 = load i32, i32* %t, align 4
-  %sub39 = sub nsw i32 %tmp_37, %tmp_38
-  %tmp_40 = load i32, i32* %u, align 4
-  %mul41 = mul nsw i32 %sub39, %tmp_40
-  %add42 = add nsw i32 %tmp_36, %mul41
-  store i32 %add42, i32* %r, align 4
-  %tmp_43 = load i32, i32* %r, align 4
-  %cmp44 = icmp sgt i32 %tmp_43, 200
-  br i1 %cmp44, label %if.then45, label %if.else46
+if.else27:                                        ; preds = %while.body
+  %tmp_28 = load i32, i32* %r, align 4
+  %tmp_29 = load i32, i32* %s, align 4
+  %tmp_30 = load i32, i32* %t, align 4
+  %sub31 = sub nsw i32 %tmp_29, %tmp_30
+  %tmp_32 = load i32, i32* %u, align 4
+  %mul33 = mul nsw i32 %sub31, %tmp_32
+  %add34 = add nsw i32 %tmp_28, %mul33
+  store i32 %add34, i32* %r, align 4
+  %tmp_35 = load i32, i32* %r, align 4
+  %cmp36 = icmp sgt i32 %tmp_35, 200
+  br i1 %cmp36, label %if.then37, label %if.else38
 
-if.then45:                                        ; preds = %if.else35
+if.then37:                                        ; preds = %if.else27
   br label %while.cond
 
-if.else46:                                        ; preds = %if.else35
-  br label %if.end47
+if.else38:                                        ; preds = %if.else27
+  br label %if.end39
 
-if.end47:                                         ; preds = %if.else46
-  br label %if.end48
+if.end39:                                         ; preds = %if.else38
+  br label %if.end40
 
-if.end48:                                         ; preds = %if.end47, %if.end34
-  %tmp_49 = load i32, i32* %w, align 4
-  %tmp_50 = load i32, i32* %x, align 4
-  %mul51 = mul nsw i32 %tmp_49, %tmp_50
-  %tmp_52 = load i32, i32* %y, align 4
-  %rem53 = srem i32 %mul51, %tmp_52
-  %tmp_54 = load i32, i32* %z, align 4
-  %add55 = add nsw i32 %rem53, %tmp_54
-  store i32 %add55, i32* %v, align 4
-  %tmp_56 = load i32, i32* %v, align 4
-  %div57 = sdiv i32 %tmp_56, 2
-  %tmp_58 = load i32, i32* %count, align 4
-  %rem59 = srem i32 %tmp_58, 3
-  %mul60 = mul nsw i32 %div57, %rem59
-  store i32 %mul60, i32* %z, align 4
-  %tmp_61 = load i32, i32* %count, align 4
-  %add62 = add nsw i32 %tmp_61, 1
-  store i32 %add62, i32* %count, align 4
+if.end40:                                         ; preds = %if.end39, %if.end26
+  %tmp_41 = load i32, i32* %w, align 4
+  %tmp_42 = load i32, i32* %x, align 4
+  %mul43 = mul nsw i32 %tmp_41, %tmp_42
+  %tmp_44 = load i32, i32* %y, align 4
+  %rem45 = srem i32 %mul43, %tmp_44
+  %tmp_46 = load i32, i32* %z, align 4
+  %add47 = add nsw i32 %rem45, %tmp_46
+  store i32 %add47, i32* %v, align 4
+  %tmp_48 = load i32, i32* %v, align 4
+  %div49 = sdiv i32 %tmp_48, 2
+  %tmp_50 = load i32, i32* %count, align 4
+  %rem51 = srem i32 %tmp_50, 3
+  %mul52 = mul nsw i32 %div49, %rem51
+  store i32 %mul52, i32* %z, align 4
+  %tmp_53 = load i32, i32* %count, align 4
+  %add54 = add nsw i32 %tmp_53, 1
+  store i32 %add54, i32* %count, align 4
   br label %while.cond
 
-while.end:                                        ; preds = %if.then32, %while.cond
-  %tmp_63 = load i32, i32* %tmp, align 4
-  %tmp_64 = load i32, i32* %z, align 4
-  %add65 = add nsw i32 %tmp_63, %tmp_64
-  ret i32 %add65
+while.end:                                        ; preds = %if.then24, %while.cond
+  %tmp_55 = load i32, i32* %tmp, align 4
+  %tmp_56 = load i32, i32* %z, align 4
+  %add57 = add nsw i32 %tmp_55, %tmp_56
+  ret i32 %add57
 }
