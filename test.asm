@@ -81,7 +81,7 @@ globalVar20:
   .text
   .globl main
 main:
-  addi sp, sp, -128
+  addi sp, sp, -112
 mainEntry:
   li t3, 1
   li t4, 2
@@ -104,275 +104,272 @@ mainEntry:
   li a4, 19
   li a5, 20
   li a6, 21
-  li t0, 22
-  sw t0, 116(sp)
-  li t0, 23
-  sw t0, 112(sp)
-  li t0, 24
-  sw t0, 108(sp)
+  li a7, 22
+  li t5, 23
+  li t6, 24
   li t0, 25
-  sw t0, 0(sp)
-  li t0, 26
-  sw t0, 4(sp)
-  li t0, 27
-  sw t0, 8(sp)
-  li t0, 28
-  sw t0, 12(sp)
-  li t0, 29
-  sw t0, 16(sp)
-  li t0, 30
-  sw t0, 20(sp)
-  li t0, 31
-  sw t0, 24(sp)
-  li t0, 32
-  sw t0, 28(sp)
-  li t0, 33
-  sw t0, 32(sp)
-  li t0, 34
-  sw t0, 36(sp)
-  li t0, 35
-  sw t0, 40(sp)
-  li t0, 36
-  sw t0, 44(sp)
-  li t0, 37
-  sw t0, 48(sp)
-  li t0, 38
-  sw t0, 52(sp)
-  li t0, 39
-  sw t0, 56(sp)
-  li t0, 40
-  sw t0, 60(sp)
-  li t0, 41
-  sw t0, 64(sp)
-  li t0, 42
-  sw t0, 68(sp)
-  li t0, 43
-  sw t0, 72(sp)
-  li t0, 44
-  sw t0, 76(sp)
-  li t0, 45
-  sw t0, 80(sp)
-  li t0, 46
-  sw t0, 84(sp)
-  li t0, 47
-  sw t0, 88(sp)
-  li t0, 48
-  sw t0, 92(sp)
-  li t0, 49
-  sw t0, 96(sp)
-  li t0, 50
-  sw t0, 100(sp)
-  li t0, 0
   sw t0, 104(sp)
-  lw t6, 104(sp)
+  li t0, 26
+  sw t0, 100(sp)
+  li t0, 27
+  sw t0, 96(sp)
+  li t0, 28
+  sw t0, 0(sp)
+  li t0, 29
+  sw t0, 4(sp)
+  li t0, 30
+  sw t0, 8(sp)
+  li t0, 31
+  sw t0, 12(sp)
+  li t0, 32
+  sw t0, 16(sp)
+  li t0, 33
+  sw t0, 20(sp)
+  li t0, 34
+  sw t0, 24(sp)
+  li t0, 35
+  sw t0, 28(sp)
+  li t0, 36
+  sw t0, 32(sp)
+  li t0, 37
+  sw t0, 36(sp)
+  li t0, 38
+  sw t0, 40(sp)
+  li t0, 39
+  sw t0, 44(sp)
+  li t0, 40
+  sw t0, 48(sp)
+  li t0, 41
+  sw t0, 52(sp)
+  li t0, 42
+  sw t0, 56(sp)
+  li t0, 43
+  sw t0, 60(sp)
+  li t0, 44
+  sw t0, 64(sp)
+  li t0, 45
+  sw t0, 68(sp)
+  li t0, 46
+  sw t0, 72(sp)
+  li t0, 47
+  sw t0, 76(sp)
+  li t0, 48
+  sw t0, 80(sp)
+  li t0, 49
+  sw t0, 84(sp)
+  li t0, 50
+  sw t0, 88(sp)
+  li t0, 0
+  sw t0, 92(sp)
+  lw tp, 92(sp)
   la t2, globalVar1
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar2
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar3
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar4
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar5
-  lw t5, 0(t2)
-  add a7, t6, t5
-  sw a7, 104(sp)
-  lw a7, 104(sp)
+  lw gp, 0(t2)
+  add ra, tp, gp
+  sw ra, 92(sp)
+  lw ra, 92(sp)
   la t2, globalVar6
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar7
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar8
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar9
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar10
-  lw t5, 0(t2)
-  add t6, a7, t5
-  sw t6, 104(sp)
-  lw t6, 104(sp)
+  lw gp, 0(t2)
+  add tp, ra, gp
+  sw tp, 92(sp)
+  lw tp, 92(sp)
   la t2, globalVar11
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar12
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar13
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar14
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar15
-  lw t5, 0(t2)
-  add a7, t6, t5
-  sw a7, 104(sp)
-  lw a7, 104(sp)
+  lw gp, 0(t2)
+  add ra, tp, gp
+  sw ra, 92(sp)
+  lw ra, 92(sp)
   la t2, globalVar16
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar17
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar18
-  lw t5, 0(t2)
-  add t6, a7, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
   la t2, globalVar19
-  lw t5, 0(t2)
-  add a7, t6, t5
+  lw gp, 0(t2)
+  add ra, tp, gp
   la t2, globalVar20
-  lw t5, 0(t2)
-  add t6, a7, t5
-  sw t6, 104(sp)
-  lw t6, 104(sp)
-  mv t5, t3
-  add t3, t6, t5
-  mv t5, t4
-  add t4, t3, t5
-  mv t5, s0
-  add s0, t4, t5
-  mv t5, s1
-  add s1, s0, t5
-  mv t5, s2
-  add s2, s1, t5
-  sw s2, 104(sp)
-  lw s2, 104(sp)
-  mv t5, s3
-  add s3, s2, t5
-  mv t5, s4
-  add s4, s3, t5
-  mv t5, s5
-  add s5, s4, t5
-  mv t5, s6
-  add s6, s5, t5
-  mv t5, s7
-  add s7, s6, t5
-  sw s7, 104(sp)
-  lw s7, 104(sp)
-  mv t5, s8
-  add s8, s7, t5
-  mv t5, s9
-  add s9, s8, t5
-  mv t5, s10
-  add s10, s9, t5
-  mv t5, s11
-  add s11, s10, t5
-  mv t5, a0
-  add a0, s11, t5
-  sw a0, 104(sp)
-  lw a0, 104(sp)
-  mv t5, a1
-  add a1, a0, t5
-  mv t5, a2
-  add a2, a1, t5
-  mv t5, a3
-  add a3, a2, t5
-  mv t5, a4
-  add a4, a3, t5
-  mv t5, a5
-  add a5, a4, t5
-  sw a5, 104(sp)
-  lw a5, 104(sp)
-  mv t5, a6
-  add a6, a5, t5
-  lw t5, 116(sp)
-  add a5, a6, t5
-  lw t5, 112(sp)
-  add a6, a5, t5
-  lw t5, 108(sp)
-  add a5, a6, t5
-  lw t5, 0(sp)
-  add a6, a5, t5
-  sw a6, 104(sp)
-  lw a6, 104(sp)
-  lw t5, 4(sp)
-  add a5, a6, t5
-  lw t5, 8(sp)
-  add a6, a5, t5
-  lw t5, 12(sp)
-  add a5, a6, t5
-  lw t5, 16(sp)
-  add a6, a5, t5
-  lw t5, 20(sp)
-  add a5, a6, t5
-  sw a5, 104(sp)
-  lw a5, 104(sp)
-  lw t5, 24(sp)
-  add a6, a5, t5
-  lw t5, 28(sp)
-  add a5, a6, t5
-  lw t5, 32(sp)
-  add a6, a5, t5
-  lw t5, 36(sp)
-  add a5, a6, t5
-  lw t5, 40(sp)
-  add a6, a5, t5
-  sw a6, 104(sp)
-  lw a6, 104(sp)
-  lw t5, 44(sp)
-  add a5, a6, t5
-  lw t5, 48(sp)
-  add a6, a5, t5
-  lw t5, 52(sp)
-  add a5, a6, t5
-  lw t5, 56(sp)
-  add a6, a5, t5
-  lw t5, 60(sp)
-  add a5, a6, t5
-  sw a5, 104(sp)
-  lw a5, 104(sp)
-  lw t5, 64(sp)
-  add a6, a5, t5
-  lw t5, 68(sp)
-  add a5, a6, t5
-  lw t5, 72(sp)
-  add a6, a5, t5
-  lw t5, 76(sp)
-  add a5, a6, t5
-  lw t5, 80(sp)
-  add a6, a5, t5
-  sw a6, 104(sp)
-  lw a6, 104(sp)
-  lw t5, 84(sp)
-  add a5, a6, t5
-  lw t5, 88(sp)
-  add a6, a5, t5
+  lw gp, 0(t2)
+  add tp, ra, gp
+  sw tp, 92(sp)
+  lw tp, 92(sp)
+  mv gp, t3
+  add t3, tp, gp
+  mv gp, t4
+  add t4, t3, gp
+  mv gp, s0
+  add s0, t4, gp
+  mv gp, s1
+  add s1, s0, gp
+  mv gp, s2
+  add s2, s1, gp
+  sw s2, 92(sp)
+  lw s2, 92(sp)
+  mv gp, s3
+  add s3, s2, gp
+  mv gp, s4
+  add s4, s3, gp
+  mv gp, s5
+  add s5, s4, gp
+  mv gp, s6
+  add s6, s5, gp
+  mv gp, s7
+  add s7, s6, gp
+  sw s7, 92(sp)
+  lw s7, 92(sp)
+  mv gp, s8
+  add s8, s7, gp
+  mv gp, s9
+  add s9, s8, gp
+  mv gp, s10
+  add s10, s9, gp
+  mv gp, s11
+  add s11, s10, gp
+  mv gp, a0
+  add a0, s11, gp
+  sw a0, 92(sp)
+  lw a0, 92(sp)
+  mv gp, a1
+  add a1, a0, gp
+  mv gp, a2
+  add a2, a1, gp
+  mv gp, a3
+  add a3, a2, gp
+  mv gp, a4
+  add a4, a3, gp
+  mv gp, a5
+  add a5, a4, gp
+  sw a5, 92(sp)
+  lw a5, 92(sp)
+  mv gp, a6
+  add a6, a5, gp
+  mv gp, a7
+  add a7, a6, gp
+  mv gp, t5
+  add t5, a7, gp
+  mv gp, t6
+  add t6, t5, gp
+  lw gp, 104(sp)
+  add t5, t6, gp
+  sw t5, 92(sp)
   lw t5, 92(sp)
-  add a5, a6, t5
-  lw t5, 96(sp)
-  add a6, a5, t5
-  lw t5, 100(sp)
-  add a5, a6, t5
-  sw a5, 104(sp)
-  lw a5, 104(sp)
+  lw gp, 100(sp)
+  add t6, t5, gp
+  lw gp, 96(sp)
+  add t5, t6, gp
+  lw gp, 0(sp)
+  add t6, t5, gp
+  lw gp, 4(sp)
+  add t5, t6, gp
+  lw gp, 8(sp)
+  add t6, t5, gp
+  sw t6, 92(sp)
+  lw t6, 92(sp)
+  lw gp, 12(sp)
+  add t5, t6, gp
+  lw gp, 16(sp)
+  add t6, t5, gp
+  lw gp, 20(sp)
+  add t5, t6, gp
+  lw gp, 24(sp)
+  add t6, t5, gp
+  lw gp, 28(sp)
+  add t5, t6, gp
+  sw t5, 92(sp)
+  lw t5, 92(sp)
+  lw gp, 32(sp)
+  add t6, t5, gp
+  lw gp, 36(sp)
+  add t5, t6, gp
+  lw gp, 40(sp)
+  add t6, t5, gp
+  lw gp, 44(sp)
+  add t5, t6, gp
+  lw gp, 48(sp)
+  add t6, t5, gp
+  sw t6, 92(sp)
+  lw t6, 92(sp)
+  lw gp, 52(sp)
+  add t5, t6, gp
+  lw gp, 56(sp)
+  add t6, t5, gp
+  lw gp, 60(sp)
+  add t5, t6, gp
+  lw gp, 64(sp)
+  add t6, t5, gp
+  lw gp, 68(sp)
+  add t5, t6, gp
+  sw t5, 92(sp)
+  lw t5, 92(sp)
+  lw gp, 72(sp)
+  add t6, t5, gp
+  lw gp, 76(sp)
+  add t5, t6, gp
+  lw gp, 80(sp)
+  add t6, t5, gp
+  lw gp, 84(sp)
+  add t5, t6, gp
+  lw gp, 88(sp)
+  add t6, t5, gp
+  sw t6, 92(sp)
+  lw t6, 92(sp)
   li t1, 2
-  rem t5, a5, t1
+  rem gp, t6, t1
   li t1, 0
-  sub t0, t5, t1
-  seqz a5, t0
-  bnez a5, if.then
+  sub t0, gp, t1
+  seqz t6, t0
+  bnez t6, if.then
   j if.else
 
 if.then:
-  lw a5, 104(sp)
+  lw t6, 92(sp)
   li t1, 1
-  add t5, a5, t1
-  mv a0, t5
+  add gp, t6, t1
+  mv a0, gp
   j done
 
 if.else:
-  lw t5, 104(sp)
+  lw gp, 92(sp)
   li t1, 1
-  sub a5, t5, t1
-  mv a0, a5
+  sub t6, gp, t1
+  mv a0, t6
   j done
 
 if.end:
@@ -380,6 +377,6 @@ if.end:
   j done
 
 done:
-  addi sp, sp, 128
+  addi sp, sp, 112
   li a7, 93
   ecall
