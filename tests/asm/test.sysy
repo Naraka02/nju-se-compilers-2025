@@ -6,7 +6,7 @@ int main() {
     int u=21, v=22, w=23, x=24, y=25;
     int z=26, tmp, count=0;
 
-
+    while (count < 8) {
         tmp = ((a * b) + (c % d)) - (e / f);
         if (tmp > 50) {
             tmp = tmp * (g + h) / i;
@@ -24,7 +24,7 @@ int main() {
         v = (w * x) % y + z;
         z = (v / 2) * (count % 3);
         count = count + 1;
-
+    }
 
     return tmp + z;
 }
