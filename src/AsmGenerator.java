@@ -131,17 +131,19 @@ public class AsmGenerator {
                 emit(String.format("  sw %s, %s\n", "t0", dest));
             }
         } else {
+            emit(String.format("  la t2, %s\n", dest));
             if (isRegister(src)) {
-                emit(String.format("  lw %s, %s\n", dest, src));
+                emit(String.format("  sw %s, 0(t2)\n", src));
             } else if (isOnStack(src)) {
                 emit(String.format("  lw %s, %s\n", "t0", src));
-                emit(String.format("  sw %s, %s\n", "t0", dest));
+                emit(String.format("  sw %s, 0(t2)\n", "t0"));
             } else if (isInteger(src)) {
                 emit(String.format("  li %s, %s\n", "t0", src));
-                emit(String.format("  sw %s, %s\n", "t0", dest));
+                emit(String.format("  sw %s, 0(t2)\n", "t0"));
             } else {
-                emit(String.format("  la %s, %s\n", "t2", src));
-                emit(String.format("  lw %s, 0(t2)\n", dest));
+                emit(String.format("  la %s, %s\n", "t1", src));
+                emit(String.format("  lw %s, 0(t1)\n", "t0"));
+                emit(String.format("  sw %s, 0(t2)\n", "t0"));
             }
         }
     }
