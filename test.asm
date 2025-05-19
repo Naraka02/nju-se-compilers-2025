@@ -1,104 +1,96 @@
   .text
   .globl main
 main:
-  addi sp, sp, 0
+  addi sp, sp, -16
 mainEntry:
-  li t0, 15
+  li t0, 6
   mv t2, t0
-  li t0, 3
-  mv t3, t0
-  mv s0, t2
-  mv s1, t3
-  add s2, s0, s1
-  mv t4, s2
-  mv s1, t2
-  mv s0, t3
-  sub s3, s1, s0
-  mv s2, s3
-  mv s0, t2
-  mv s1, t3
-  mul s4, s0, s1
-  mv s3, s4
-  mv s1, t2
-  mv s0, t3
-  div s5, s1, s0
-  mv s4, s5
-  mv s4, t2
-  mv s0, t3
-  rem s1, s4, s0
-  mv s5, s1
   li t0, 0
-  mv s1, t0
-  mv s5, t2
-  mv t2, t3
-  slt t3, t2, s5
-  bnez t3, if.then
-  j if.else
-
-if.then:
-  li t0, 1
-  mv s1, t0
-  j if.end
-
-if.else:
-  li t0, -1
-  mv s1, t0
-  j if.end
-
-if.end:
+  sw t0, 0(sp)
   li t0, 0
-  mv t3, t0
-  li t0, 0
-  mv t2, t0
+  mv t4, t0
   j while.cond
 
 while.cond:
-  mv s5, t2
-  li t1, 5
-  slt s0, s5, t1
-  bnez s0, while.body
-  j while.end
+  mv s0, t4
+  mv s1, t2
+  slt s2, s0, s1
+  bnez s2, while.body
+  j while.end23
 
 while.body:
-  mv s4, t3
+  mv s4, t4
+  mv s3, s4
+  j while.cond3
+
+while.cond3:
+  mv s5, s3
   mv s6, t2
-  add s7, s4, s6
-  mv t3, s7
-  mv s8, t2
+  slt s7, s5, s6
+  bnez s7, while.body7
+  j while.end
+
+while.body7:
+  mv s8, s3
+  mv s9, t2
   li t1, 1
-  add s9, s8, t1
-  mv t2, s9
-  j while.cond
+  sub s10, s9, t1
+  sub t0, s8, s10
+  seqz s11, t0
+  bnez s11, if.then
+  j if.else
+
+if.then:
+  j while.end
+
+if.else:
+  j if.end
+
+if.end:
+  mv a0, s3
+  li t1, 2
+  rem a1, a0, t1
+  li t1, 0
+  sub t0, a1, t1
+  seqz a2, t0
+  bnez a2, if.then13
+  j if.else15
+
+if.then13:
+  mv a3, s3
+  li t1, 1
+  add a4, a3, t1
+  mv s3, a4
+  j while.cond3
+
+if.else15:
+  j if.end16
+
+if.end16:
+  lw t0, 0(sp)
+  mv a5, t0
+  li t1, 1
+  add a6, a5, t1
+  sw a6, 0(sp)
+  mv a7, s3
+  li t1, 1
+  add t5, a7, t1
+  mv s3, t5
+  j while.cond3
 
 while.end:
-  li t0, 0
-  mv s9, t0
-  mv s8, t4
-  mv s9, s8
-  mv s7, s9
-  mv s8, s7
-  mv s7, t4
-  li t1, 18
-  sub t4, s7, t1
-  mv s7, s2
-  li t1, 12
-  sub s2, s7, t1
-  add s7, t4, s2
-  mv s2, s3
-  li t1, 45
-  sub s3, s2, t1
-  add s2, s7, s3
-  mv s3, t3
-  li t1, 10
-  sub t3, s3, t1
-  add s3, s2, t3
-  mv t3, s1
+  mv t6, t4
   li t1, 1
-  sub s1, t3, t1
-  add t3, s3, s1
+  add t3, t6, t1
+  mv t4, t3
+  j while.cond
+
+while.end23:
+  lw t0, 0(sp)
+  mv t3, t0
   mv a0, t3
 
 done:
-  addi sp, sp, 0
+  addi sp, sp, 16
   li a7, 93
   ecall
