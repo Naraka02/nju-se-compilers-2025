@@ -63,7 +63,7 @@ while.cond:
   lw t0, 12(sp)
   sw t0, 16(sp)
   lw t0, 16(sp)
-  li t1, 8
+  li t1, 1
   slt t0, t0, t1
   sw t0, 20(sp)
   lw t2, 20(sp)

@@ -62,7 +62,7 @@ mainEntry:
 
 while.cond:                                       ; preds = %if.end51, %if.then48, %mainEntry
   %tmp_ = load i32, i32* %count, align 4
-  %cmp = icmp slt i32 %tmp_, 8
+  %cmp = icmp slt i32 %tmp_, 1
   br i1 %cmp, label %while.body, label %while.end
 
 while.body:                                       ; preds = %while.cond
