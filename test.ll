@@ -24,6 +24,7 @@ while.body:                                       ; preds = %while.cond
   %tmp_1 = load i32, i32* %x, align 4
   %tmp_2 = load i32, i32* %b, align 4
   %sub = sub nsw i32 %tmp_1, %tmp_2
+  store i32 %sub, i32* %x, align 4
   %tmp_3 = load i32, i32* %x, align 4
   %cmp4 = icmp eq i32 %tmp_3, -1
   br i1 %cmp4, label %if.then, label %if.else
