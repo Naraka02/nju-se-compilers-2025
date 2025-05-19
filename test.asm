@@ -1,287 +1,381 @@
+  .data
+globalVar1:
+  .word 1
+
+  .data
+globalVar2:
+  .word 2
+
+  .data
+globalVar3:
+  .word 3
+
+  .data
+globalVar4:
+  .word 4
+
+  .data
+globalVar5:
+  .word 5
+
+  .data
+globalVar6:
+  .word 6
+
+  .data
+globalVar7:
+  .word 7
+
+  .data
+globalVar8:
+  .word 8
+
+  .data
+globalVar9:
+  .word 9
+
+  .data
+globalVar10:
+  .word 10
+
+  .data
+globalVar11:
+  .word 11
+
+  .data
+globalVar12:
+  .word 12
+
+  .data
+globalVar13:
+  .word 13
+
+  .data
+globalVar14:
+  .word 14
+
+  .data
+globalVar15:
+  .word 15
+
+  .data
+globalVar16:
+  .word 16
+
+  .data
+globalVar17:
+  .word 17
+
+  .data
+globalVar18:
+  .word 18
+
+  .data
+globalVar19:
+  .word 19
+
+  .data
+globalVar20:
+  .word 20
+
   .text
   .globl main
 main:
-  addi sp, sp, -320
+  addi sp, sp, -112
 mainEntry:
-  li t0, 0
-  sw t0, 4(sp)
-  li t4, 5
-  li t0, 0
-  sw t0, 0(sp)
-  j while.cond
-
-while.cond:
-  lw s1, 4(sp)
-  mv s2, t4
-  slt s3, s1, s2
-  bnez s3, while.body
-  j while.end
-
-while.body:
-  li s4, 10
-  li s5, 10
-  li s6, 10
+  li t3, 1
+  li t4, 2
+  li s0, 3
+  li s1, 4
+  li s2, 5
+  li s3, 6
+  li s4, 7
+  li s5, 8
+  li s6, 9
   li s7, 10
-  li s8, 10
-  li s9, 10
-  li s10, 10
-  li s11, 10
-  li a0, 10
-  li a1, 10
-  li a2, 10
-  li a3, 10
-  li a4, 10
-  li a5, 10
-  li a6, 10
-  li a7, 10
-  li t5, 10
-  li t6, 10
-  li t2, 10
-  li ra, 10
-  li gp, 10
-  li tp, 10
-  li s0, 10
-  li t3, 10
-  li t0, 10
-  sw t0, 8(sp)
-  li t0, 10
-  sw t0, 12(sp)
-  li t0, 10
-  sw t0, 16(sp)
-  li t0, 10
-  sw t0, 20(sp)
-  li t0, 10
-  sw t0, 24(sp)
-  li t0, 10
-  sw t0, 28(sp)
-  li t0, 10
-  sw t0, 32(sp)
-  li t0, 10
-  sw t0, 36(sp)
-  lw t0, 0(sp)
-  sw t0, 40(sp)
-  sw s4, 44(sp)
-  lw t0, 40(sp)
-  lw t1, 44(sp)
-  add t0, t0, t1
-  sw t0, 48(sp)
-  sw s5, 52(sp)
-  lw t0, 48(sp)
-  lw t1, 52(sp)
-  add t0, t0, t1
-  sw t0, 56(sp)
-  sw s6, 60(sp)
-  lw t0, 56(sp)
-  lw t1, 60(sp)
-  add t0, t0, t1
-  sw t0, 64(sp)
-  sw s7, 68(sp)
-  lw t0, 64(sp)
-  lw t1, 68(sp)
-  add t0, t0, t1
-  sw t0, 72(sp)
-  sw s8, 76(sp)
-  lw t0, 72(sp)
-  lw t1, 76(sp)
-  add t0, t0, t1
-  sw t0, 80(sp)
-  sw s9, 84(sp)
-  lw t0, 80(sp)
-  lw t1, 84(sp)
-  add t0, t0, t1
-  sw t0, 88(sp)
-  sw s10, 92(sp)
-  lw t0, 88(sp)
-  lw t1, 92(sp)
-  add t0, t0, t1
+  li s8, 11
+  li s9, 12
+  li s10, 13
+  li s11, 14
+  li a0, 15
+  li a1, 16
+  li a2, 17
+  li a3, 18
+  li a4, 19
+  li a5, 20
+  li a6, 21
+  li a7, 22
+  li t5, 23
+  li t6, 24
+  li t2, 25
+  li t0, 26
+  sw t0, 100(sp)
+  li t0, 27
   sw t0, 96(sp)
-  sw s11, 100(sp)
-  lw t0, 96(sp)
-  lw t1, 100(sp)
-  add t0, t0, t1
-  sw t0, 104(sp)
-  sw a0, 108(sp)
-  lw t0, 104(sp)
-  lw t1, 108(sp)
-  add t0, t0, t1
-  sw t0, 112(sp)
-  lw t0, 112(sp)
+  li t0, 28
+  sw t0, 92(sp)
+  li t0, 29
   sw t0, 0(sp)
-  lw t0, 0(sp)
-  sw t0, 116(sp)
-  sw a1, 120(sp)
-  lw t0, 116(sp)
-  lw t1, 120(sp)
-  add t0, t0, t1
-  sw t0, 124(sp)
-  sw a2, 128(sp)
-  lw t0, 124(sp)
-  lw t1, 128(sp)
-  add t0, t0, t1
-  sw t0, 132(sp)
-  sw a3, 136(sp)
-  lw t0, 132(sp)
-  lw t1, 136(sp)
-  add t0, t0, t1
-  sw t0, 140(sp)
-  sw a4, 144(sp)
-  lw t0, 140(sp)
-  lw t1, 144(sp)
-  add t0, t0, t1
-  sw t0, 148(sp)
-  sw a5, 152(sp)
-  lw t0, 148(sp)
-  lw t1, 152(sp)
-  add t0, t0, t1
-  sw t0, 156(sp)
-  sw a6, 160(sp)
-  lw t0, 156(sp)
-  lw t1, 160(sp)
-  add t0, t0, t1
-  sw t0, 164(sp)
-  sw a7, 168(sp)
-  lw t0, 164(sp)
-  lw t1, 168(sp)
-  add t0, t0, t1
-  sw t0, 172(sp)
-  sw t5, 176(sp)
-  lw t0, 172(sp)
-  lw t1, 176(sp)
-  add t0, t0, t1
-  sw t0, 180(sp)
-  sw t6, 184(sp)
-  lw t0, 180(sp)
-  lw t1, 184(sp)
-  add t0, t0, t1
-  sw t0, 188(sp)
-  sw t2, 192(sp)
-  lw t0, 188(sp)
-  lw t1, 192(sp)
-  add t0, t0, t1
-  sw t0, 196(sp)
-  lw t0, 196(sp)
-  sw t0, 0(sp)
-  lw t0, 0(sp)
-  sw t0, 200(sp)
-  sw ra, 204(sp)
-  lw t0, 200(sp)
-  lw t1, 204(sp)
-  add t0, t0, t1
-  sw t0, 208(sp)
-  sw gp, 212(sp)
-  lw t0, 208(sp)
-  lw t1, 212(sp)
-  add t0, t0, t1
-  sw t0, 216(sp)
-  sw tp, 220(sp)
-  lw t0, 216(sp)
-  lw t1, 220(sp)
-  add t0, t0, t1
-  sw t0, 224(sp)
-  sw s0, 228(sp)
-  lw t0, 224(sp)
-  lw t1, 228(sp)
-  add t0, t0, t1
-  sw t0, 232(sp)
-  sw t3, 236(sp)
-  lw t0, 232(sp)
-  lw t1, 236(sp)
-  add t0, t0, t1
-  sw t0, 240(sp)
-  lw t0, 8(sp)
-  sw t0, 244(sp)
-  lw t0, 240(sp)
-  lw t1, 244(sp)
-  add t0, t0, t1
-  sw t0, 248(sp)
-  lw t0, 12(sp)
-  sw t0, 252(sp)
-  lw t0, 248(sp)
-  lw t1, 252(sp)
-  add t0, t0, t1
-  sw t0, 256(sp)
-  lw t0, 16(sp)
-  sw t0, 260(sp)
-  lw t0, 256(sp)
-  lw t1, 260(sp)
-  add t0, t0, t1
-  sw t0, 264(sp)
-  lw t0, 20(sp)
-  sw t0, 268(sp)
-  lw t0, 264(sp)
-  lw t1, 268(sp)
-  add t0, t0, t1
-  sw t0, 272(sp)
-  lw t0, 24(sp)
-  sw t0, 276(sp)
-  lw t0, 272(sp)
-  lw t1, 276(sp)
-  add t0, t0, t1
-  sw t0, 280(sp)
-  lw t0, 280(sp)
-  sw t0, 0(sp)
-  lw t0, 0(sp)
-  sw t0, 284(sp)
-  lw t0, 28(sp)
-  sw t0, 288(sp)
-  lw t0, 284(sp)
-  lw t1, 288(sp)
-  add t0, t0, t1
-  sw t0, 292(sp)
-  lw t0, 32(sp)
-  sw t0, 296(sp)
-  lw t0, 292(sp)
-  lw t1, 296(sp)
-  add t0, t0, t1
-  sw t0, 300(sp)
-  lw t0, 36(sp)
-  sw t0, 304(sp)
-  lw t0, 300(sp)
-  lw t1, 304(sp)
-  add t0, t0, t1
-  sw t0, 308(sp)
-  lw t0, 308(sp)
-  sw t0, 0(sp)
-  lw t0, 4(sp)
-  sw t0, 312(sp)
-  lw t0, 312(sp)
-  li t1, 1
-  add t0, t0, t1
-  sw t0, 316(sp)
-  lw t0, 316(sp)
+  li t0, 30
   sw t0, 4(sp)
-  j while.cond
-
-while.end:
-  lw t3, 0(sp)
-  lw s0, 4(sp)
-  rem tp, t3, s0
+  li t0, 31
+  sw t0, 8(sp)
+  li t0, 32
+  sw t0, 12(sp)
+  li t0, 33
+  sw t0, 16(sp)
+  li t0, 34
+  sw t0, 20(sp)
+  li t0, 35
+  sw t0, 24(sp)
+  li t0, 36
+  sw t0, 28(sp)
+  li t0, 37
+  sw t0, 32(sp)
+  li t0, 38
+  sw t0, 36(sp)
+  li t0, 39
+  sw t0, 40(sp)
+  li t0, 40
+  sw t0, 44(sp)
+  li t0, 41
+  sw t0, 48(sp)
+  li t0, 42
+  sw t0, 52(sp)
+  li t0, 43
+  sw t0, 56(sp)
+  li t0, 44
+  sw t0, 60(sp)
+  li t0, 45
+  sw t0, 64(sp)
+  li t0, 46
+  sw t0, 68(sp)
+  li t0, 47
+  sw t0, 72(sp)
+  li t0, 48
+  sw t0, 76(sp)
+  li t0, 49
+  sw t0, 80(sp)
+  li t0, 50
+  sw t0, 84(sp)
+  li t0, 0
+  sw t0, 88(sp)
+  lw tp, 88(sp)
+  la t2, globalVar1
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar2
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar3
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar4
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar5
+  lw gp, 0(t2)
+  add ra, tp, gp
+  sw ra, 88(sp)
+  lw ra, 88(sp)
+  la t2, globalVar6
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar7
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar8
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar9
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar10
+  lw gp, 0(t2)
+  add tp, ra, gp
+  sw tp, 88(sp)
+  lw tp, 88(sp)
+  la t2, globalVar11
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar12
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar13
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar14
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar15
+  lw gp, 0(t2)
+  add ra, tp, gp
+  sw ra, 88(sp)
+  lw ra, 88(sp)
+  la t2, globalVar16
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar17
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar18
+  lw gp, 0(t2)
+  add tp, ra, gp
+  la t2, globalVar19
+  lw gp, 0(t2)
+  add ra, tp, gp
+  la t2, globalVar20
+  lw gp, 0(t2)
+  add tp, ra, gp
+  sw tp, 88(sp)
+  lw tp, 88(sp)
+  mv gp, t3
+  add t3, tp, gp
+  mv gp, t4
+  add t4, t3, gp
+  mv gp, s0
+  add s0, t4, gp
+  mv gp, s1
+  add s1, s0, gp
+  mv gp, s2
+  add s2, s1, gp
+  sw s2, 88(sp)
+  lw s2, 88(sp)
+  mv gp, s3
+  add s3, s2, gp
+  mv gp, s4
+  add s4, s3, gp
+  mv gp, s5
+  add s5, s4, gp
+  mv gp, s6
+  add s6, s5, gp
+  mv gp, s7
+  add s7, s6, gp
+  sw s7, 88(sp)
+  lw s7, 88(sp)
+  mv gp, s8
+  add s8, s7, gp
+  mv gp, s9
+  add s9, s8, gp
+  mv gp, s10
+  add s10, s9, gp
+  mv gp, s11
+  add s11, s10, gp
+  mv gp, a0
+  add a0, s11, gp
+  sw a0, 88(sp)
+  lw a0, 88(sp)
+  mv gp, a1
+  add a1, a0, gp
+  mv gp, a2
+  add a2, a1, gp
+  mv gp, a3
+  add a3, a2, gp
+  mv gp, a4
+  add a4, a3, gp
+  mv gp, a5
+  add a5, a4, gp
+  sw a5, 88(sp)
+  lw a5, 88(sp)
+  mv gp, a6
+  add a6, a5, gp
+  mv gp, a7
+  add a7, a6, gp
+  mv gp, t5
+  add t5, a7, gp
+  mv gp, t6
+  add t6, t5, gp
+  mv gp, t2
+  add t2, t6, gp
+  sw t2, 88(sp)
+  lw t2, 88(sp)
+  lw gp, 100(sp)
+  add t6, t2, gp
+  lw gp, 96(sp)
+  add t2, t6, gp
+  lw gp, 92(sp)
+  add t6, t2, gp
+  lw gp, 0(sp)
+  add t2, t6, gp
+  lw gp, 4(sp)
+  add t6, t2, gp
+  sw t6, 88(sp)
+  lw t6, 88(sp)
+  lw gp, 8(sp)
+  add t2, t6, gp
+  lw gp, 12(sp)
+  add t6, t2, gp
+  lw gp, 16(sp)
+  add t2, t6, gp
+  lw gp, 20(sp)
+  add t6, t2, gp
+  lw gp, 24(sp)
+  add t2, t6, gp
+  sw t2, 88(sp)
+  lw t2, 88(sp)
+  lw gp, 28(sp)
+  add t6, t2, gp
+  lw gp, 32(sp)
+  add t2, t6, gp
+  lw gp, 36(sp)
+  add t6, t2, gp
+  lw gp, 40(sp)
+  add t2, t6, gp
+  lw gp, 44(sp)
+  add t6, t2, gp
+  sw t6, 88(sp)
+  lw t6, 88(sp)
+  lw gp, 48(sp)
+  add t2, t6, gp
+  lw gp, 52(sp)
+  add t6, t2, gp
+  lw gp, 56(sp)
+  add t2, t6, gp
+  lw gp, 60(sp)
+  add t6, t2, gp
+  lw gp, 64(sp)
+  add t2, t6, gp
+  sw t2, 88(sp)
+  lw t2, 88(sp)
+  lw gp, 68(sp)
+  add t6, t2, gp
+  lw gp, 72(sp)
+  add t2, t6, gp
+  lw gp, 76(sp)
+  add t6, t2, gp
+  lw gp, 80(sp)
+  add t2, t6, gp
+  lw gp, 84(sp)
+  add t6, t2, gp
+  sw t6, 88(sp)
+  lw t6, 88(sp)
+  li t1, 2
+  rem gp, t6, t1
   li t1, 0
-  sub t0, tp, t1
-  snez s0, t0
-  bnez s0, if.then
+  sub t0, gp, t1
+  seqz t6, t0
+  bnez t6, if.then
   j if.else
 
 if.then:
-  lw s0, 0(sp)
+  lw t6, 88(sp)
   li t1, 1
-  add tp, s0, t1
-  sw tp, 0(sp)
-  j if.end
+  add gp, t6, t1
+  mv a0, gp
+  j done
 
 if.else:
-  lw tp, 0(sp)
+  lw gp, 88(sp)
   li t1, 1
-  sub s0, tp, t1
-  sw s0, 0(sp)
-  j if.end
+  sub t6, gp, t1
+  mv a0, t6
+  j done
 
 if.end:
-  lw s0, 0(sp)
-  mv a0, s0
+  li a0, 0
   j done
 
 done:
-  addi sp, sp, 320
+  addi sp, sp, 112
   li a7, 93
   ecall
