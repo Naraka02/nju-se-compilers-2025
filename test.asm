@@ -1,7 +1,7 @@
   .text
   .globl main
 main:
-  addi sp, sp, -336
+  addi sp, sp, -320
 mainEntry:
   li t0, 0
   sw t0, 4(sp)
@@ -39,6 +39,7 @@ while.body:
   li t2, 10
   li ra, 10
   li gp, 10
+  li tp, 10
   li s0, 10
   li t3, 10
   li t0, 10
@@ -57,209 +58,206 @@ while.body:
   sw t0, 32(sp)
   li t0, 10
   sw t0, 36(sp)
-  li t0, 10
+  lw t0, 0(sp)
   sw t0, 40(sp)
-  lw t0, 0(sp)
-  sw t0, 44(sp)
-  sw s4, 48(sp)
-  lw t0, 44(sp)
-  lw t1, 48(sp)
-  add t0, t0, t1
-  sw t0, 52(sp)
-  sw s5, 56(sp)
-  lw t0, 52(sp)
-  lw t1, 56(sp)
-  add t0, t0, t1
-  sw t0, 60(sp)
-  sw s6, 64(sp)
-  lw t0, 60(sp)
-  lw t1, 64(sp)
-  add t0, t0, t1
-  sw t0, 68(sp)
-  sw s7, 72(sp)
-  lw t0, 68(sp)
-  lw t1, 72(sp)
-  add t0, t0, t1
-  sw t0, 76(sp)
-  sw s8, 80(sp)
-  lw t0, 76(sp)
-  lw t1, 80(sp)
-  add t0, t0, t1
-  sw t0, 84(sp)
-  sw s9, 88(sp)
-  lw t0, 84(sp)
-  lw t1, 88(sp)
-  add t0, t0, t1
-  sw t0, 92(sp)
-  sw s10, 96(sp)
-  lw t0, 92(sp)
-  lw t1, 96(sp)
-  add t0, t0, t1
-  sw t0, 100(sp)
-  sw s11, 104(sp)
-  lw t0, 100(sp)
-  lw t1, 104(sp)
-  add t0, t0, t1
-  sw t0, 108(sp)
-  sw a0, 112(sp)
-  lw t0, 108(sp)
-  lw t1, 112(sp)
-  add t0, t0, t1
-  sw t0, 116(sp)
-  lw t0, 116(sp)
-  sw t0, 0(sp)
-  lw t0, 0(sp)
-  sw t0, 120(sp)
-  sw a1, 124(sp)
-  lw t0, 120(sp)
-  lw t1, 124(sp)
-  add t0, t0, t1
-  sw t0, 128(sp)
-  sw a2, 132(sp)
-  lw t0, 128(sp)
-  lw t1, 132(sp)
-  add t0, t0, t1
-  sw t0, 136(sp)
-  sw a3, 140(sp)
-  lw t0, 136(sp)
-  lw t1, 140(sp)
-  add t0, t0, t1
-  sw t0, 144(sp)
-  sw a4, 148(sp)
-  lw t0, 144(sp)
-  lw t1, 148(sp)
-  add t0, t0, t1
-  sw t0, 152(sp)
-  sw a5, 156(sp)
-  lw t0, 152(sp)
-  lw t1, 156(sp)
-  add t0, t0, t1
-  sw t0, 160(sp)
-  sw a6, 164(sp)
-  lw t0, 160(sp)
-  lw t1, 164(sp)
-  add t0, t0, t1
-  sw t0, 168(sp)
-  sw a7, 172(sp)
-  lw t0, 168(sp)
-  lw t1, 172(sp)
-  add t0, t0, t1
-  sw t0, 176(sp)
-  sw t5, 180(sp)
-  lw t0, 176(sp)
-  lw t1, 180(sp)
-  add t0, t0, t1
-  sw t0, 184(sp)
-  sw t6, 188(sp)
-  lw t0, 184(sp)
-  lw t1, 188(sp)
-  add t0, t0, t1
-  sw t0, 192(sp)
-  sw t2, 196(sp)
-  lw t0, 192(sp)
-  lw t1, 196(sp)
-  add t0, t0, t1
-  sw t0, 200(sp)
-  lw t0, 200(sp)
-  sw t0, 0(sp)
-  lw t0, 0(sp)
-  sw t0, 204(sp)
-  sw ra, 208(sp)
-  lw t0, 204(sp)
-  lw t1, 208(sp)
-  add t0, t0, t1
-  sw t0, 212(sp)
-  sw gp, 216(sp)
-  lw t0, 212(sp)
-  lw t1, 216(sp)
-  add t0, t0, t1
-  sw t0, 220(sp)
-  sw s0, 224(sp)
-  lw t0, 220(sp)
-  lw t1, 224(sp)
-  add t0, t0, t1
-  sw t0, 228(sp)
-  sw t3, 232(sp)
-  lw t0, 228(sp)
-  lw t1, 232(sp)
-  add t0, t0, t1
-  sw t0, 236(sp)
-  lw t0, 8(sp)
-  sw t0, 240(sp)
-  lw t0, 236(sp)
-  lw t1, 240(sp)
-  add t0, t0, t1
-  sw t0, 244(sp)
-  lw t0, 12(sp)
-  sw t0, 248(sp)
-  lw t0, 244(sp)
-  lw t1, 248(sp)
-  add t0, t0, t1
-  sw t0, 252(sp)
-  lw t0, 16(sp)
-  sw t0, 256(sp)
-  lw t0, 252(sp)
-  lw t1, 256(sp)
-  add t0, t0, t1
-  sw t0, 260(sp)
-  lw t0, 20(sp)
-  sw t0, 264(sp)
-  lw t0, 260(sp)
-  lw t1, 264(sp)
-  add t0, t0, t1
-  sw t0, 268(sp)
-  lw t0, 24(sp)
-  sw t0, 272(sp)
-  lw t0, 268(sp)
-  lw t1, 272(sp)
-  add t0, t0, t1
-  sw t0, 276(sp)
-  lw t0, 28(sp)
-  sw t0, 280(sp)
-  lw t0, 276(sp)
-  lw t1, 280(sp)
-  add t0, t0, t1
-  sw t0, 284(sp)
-  lw t0, 284(sp)
-  sw t0, 0(sp)
-  lw t0, 0(sp)
-  sw t0, 288(sp)
-  lw t0, 32(sp)
-  sw t0, 292(sp)
-  lw t0, 288(sp)
-  lw t1, 292(sp)
-  add t0, t0, t1
-  sw t0, 296(sp)
-  lw t0, 36(sp)
-  sw t0, 300(sp)
-  lw t0, 296(sp)
-  lw t1, 300(sp)
-  add t0, t0, t1
-  sw t0, 304(sp)
+  sw s4, 44(sp)
   lw t0, 40(sp)
-  sw t0, 308(sp)
-  lw t0, 304(sp)
-  lw t1, 308(sp)
+  lw t1, 44(sp)
   add t0, t0, t1
-  sw t0, 312(sp)
-  lw t0, 312(sp)
+  sw t0, 48(sp)
+  sw s5, 52(sp)
+  lw t0, 48(sp)
+  lw t1, 52(sp)
+  add t0, t0, t1
+  sw t0, 56(sp)
+  sw s6, 60(sp)
+  lw t0, 56(sp)
+  lw t1, 60(sp)
+  add t0, t0, t1
+  sw t0, 64(sp)
+  sw s7, 68(sp)
+  lw t0, 64(sp)
+  lw t1, 68(sp)
+  add t0, t0, t1
+  sw t0, 72(sp)
+  sw s8, 76(sp)
+  lw t0, 72(sp)
+  lw t1, 76(sp)
+  add t0, t0, t1
+  sw t0, 80(sp)
+  sw s9, 84(sp)
+  lw t0, 80(sp)
+  lw t1, 84(sp)
+  add t0, t0, t1
+  sw t0, 88(sp)
+  sw s10, 92(sp)
+  lw t0, 88(sp)
+  lw t1, 92(sp)
+  add t0, t0, t1
+  sw t0, 96(sp)
+  sw s11, 100(sp)
+  lw t0, 96(sp)
+  lw t1, 100(sp)
+  add t0, t0, t1
+  sw t0, 104(sp)
+  sw a0, 108(sp)
+  lw t0, 104(sp)
+  lw t1, 108(sp)
+  add t0, t0, t1
+  sw t0, 112(sp)
+  lw t0, 112(sp)
+  sw t0, 0(sp)
+  lw t0, 0(sp)
+  sw t0, 116(sp)
+  sw a1, 120(sp)
+  lw t0, 116(sp)
+  lw t1, 120(sp)
+  add t0, t0, t1
+  sw t0, 124(sp)
+  sw a2, 128(sp)
+  lw t0, 124(sp)
+  lw t1, 128(sp)
+  add t0, t0, t1
+  sw t0, 132(sp)
+  sw a3, 136(sp)
+  lw t0, 132(sp)
+  lw t1, 136(sp)
+  add t0, t0, t1
+  sw t0, 140(sp)
+  sw a4, 144(sp)
+  lw t0, 140(sp)
+  lw t1, 144(sp)
+  add t0, t0, t1
+  sw t0, 148(sp)
+  sw a5, 152(sp)
+  lw t0, 148(sp)
+  lw t1, 152(sp)
+  add t0, t0, t1
+  sw t0, 156(sp)
+  sw a6, 160(sp)
+  lw t0, 156(sp)
+  lw t1, 160(sp)
+  add t0, t0, t1
+  sw t0, 164(sp)
+  sw a7, 168(sp)
+  lw t0, 164(sp)
+  lw t1, 168(sp)
+  add t0, t0, t1
+  sw t0, 172(sp)
+  sw t5, 176(sp)
+  lw t0, 172(sp)
+  lw t1, 176(sp)
+  add t0, t0, t1
+  sw t0, 180(sp)
+  sw t6, 184(sp)
+  lw t0, 180(sp)
+  lw t1, 184(sp)
+  add t0, t0, t1
+  sw t0, 188(sp)
+  sw t2, 192(sp)
+  lw t0, 188(sp)
+  lw t1, 192(sp)
+  add t0, t0, t1
+  sw t0, 196(sp)
+  lw t0, 196(sp)
+  sw t0, 0(sp)
+  lw t0, 0(sp)
+  sw t0, 200(sp)
+  sw ra, 204(sp)
+  lw t0, 200(sp)
+  lw t1, 204(sp)
+  add t0, t0, t1
+  sw t0, 208(sp)
+  sw gp, 212(sp)
+  lw t0, 208(sp)
+  lw t1, 212(sp)
+  add t0, t0, t1
+  sw t0, 216(sp)
+  sw tp, 220(sp)
+  lw t0, 216(sp)
+  lw t1, 220(sp)
+  add t0, t0, t1
+  sw t0, 224(sp)
+  sw s0, 228(sp)
+  lw t0, 224(sp)
+  lw t1, 228(sp)
+  add t0, t0, t1
+  sw t0, 232(sp)
+  sw t3, 236(sp)
+  lw t0, 232(sp)
+  lw t1, 236(sp)
+  add t0, t0, t1
+  sw t0, 240(sp)
+  lw t0, 8(sp)
+  sw t0, 244(sp)
+  lw t0, 240(sp)
+  lw t1, 244(sp)
+  add t0, t0, t1
+  sw t0, 248(sp)
+  lw t0, 12(sp)
+  sw t0, 252(sp)
+  lw t0, 248(sp)
+  lw t1, 252(sp)
+  add t0, t0, t1
+  sw t0, 256(sp)
+  lw t0, 16(sp)
+  sw t0, 260(sp)
+  lw t0, 256(sp)
+  lw t1, 260(sp)
+  add t0, t0, t1
+  sw t0, 264(sp)
+  lw t0, 20(sp)
+  sw t0, 268(sp)
+  lw t0, 264(sp)
+  lw t1, 268(sp)
+  add t0, t0, t1
+  sw t0, 272(sp)
+  lw t0, 24(sp)
+  sw t0, 276(sp)
+  lw t0, 272(sp)
+  lw t1, 276(sp)
+  add t0, t0, t1
+  sw t0, 280(sp)
+  lw t0, 280(sp)
+  sw t0, 0(sp)
+  lw t0, 0(sp)
+  sw t0, 284(sp)
+  lw t0, 28(sp)
+  sw t0, 288(sp)
+  lw t0, 284(sp)
+  lw t1, 288(sp)
+  add t0, t0, t1
+  sw t0, 292(sp)
+  lw t0, 32(sp)
+  sw t0, 296(sp)
+  lw t0, 292(sp)
+  lw t1, 296(sp)
+  add t0, t0, t1
+  sw t0, 300(sp)
+  lw t0, 36(sp)
+  sw t0, 304(sp)
+  lw t0, 300(sp)
+  lw t1, 304(sp)
+  add t0, t0, t1
+  sw t0, 308(sp)
+  lw t0, 308(sp)
   sw t0, 0(sp)
   lw t0, 4(sp)
-  sw t0, 316(sp)
-  lw t0, 316(sp)
+  sw t0, 312(sp)
+  lw t0, 312(sp)
   li t1, 1
   add t0, t0, t1
-  sw t0, 320(sp)
-  lw t0, 320(sp)
+  sw t0, 316(sp)
+  lw t0, 316(sp)
   sw t0, 4(sp)
   j while.cond
 
 while.end:
   lw t3, 0(sp)
   lw s0, 4(sp)
-  rem gp, t3, s0
+  rem tp, t3, s0
   li t1, 0
-  sub t0, gp, t1
+  sub t0, tp, t1
   snez s0, t0
   bnez s0, if.then
   j if.else
@@ -267,14 +265,14 @@ while.end:
 if.then:
   lw s0, 0(sp)
   li t1, 1
-  add gp, s0, t1
-  sw gp, 0(sp)
+  add tp, s0, t1
+  sw tp, 0(sp)
   j if.end
 
 if.else:
-  lw gp, 0(sp)
+  lw tp, 0(sp)
   li t1, 1
-  sub s0, gp, t1
+  sub s0, tp, t1
   sw s0, 0(sp)
   j if.end
 
@@ -284,6 +282,6 @@ if.end:
   j done
 
 done:
-  addi sp, sp, 336
+  addi sp, sp, 320
   li a7, 93
   ecall
