@@ -314,7 +314,7 @@ while.end:
   sw t0, 436(sp)
   lw t0, 432(sp)
   lw t1, 436(sp)
-  mul t0, t0, t1
+  rem t0, t0, t1
   sw t0, 440(sp)
   lw t0, 440(sp)
   li t1, 0
