@@ -296,7 +296,13 @@ public class AsmGenerator {
                         }
                         break;
                     case LLVMXor:
-                        emit(String.format("  seqz %s, %s\n", destReg, op1Str));
+                        if (LLVMIsAConstantInt(op2) != null && LLVMConstIntGetZExtValue(op2) == 1) {
+                            emit(String.format("  xori %s, %s, 1\n", destReg, op1Str));
+                        } else {
+                            String reg1 = prepareOperand(op1Str, "t0");
+                            String reg2 = prepareOperand(op2Str, "t1");
+                            emit(String.format("  xor %s, %s, %s\n", destReg, reg1, reg2));
+                        }
                         break;
                     case LLVMAnd:
                         emit(String.format("  and %s, %s, %s\n", destReg, op1Str, op2Str));
