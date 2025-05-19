@@ -9,7 +9,7 @@ int main() {
     while (count < 8) {
         tmp = ((a * b) + (c % d)) - (e / f);
         if (tmp > 50) {
-            tmp = tmp * 13 / 9;
+            tmp = tmp * (g + h) / i;
             if (tmp < 100) {
                 j = j + (k * l) % m;
             } else {
