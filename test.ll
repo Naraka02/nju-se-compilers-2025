@@ -162,8 +162,8 @@ while.body:                                       ; preds = %while.cond
 while.end:                                        ; preds = %while.cond
   %tmp_71 = load i32, i32* %count, align 4
   %tmp_72 = load i32, i32* %i, align 4
-  %div = sdiv i32 %tmp_71, %tmp_72
-  %cmp73 = icmp eq i32 %div, 0
+  %mul = mul nsw i32 %tmp_71, %tmp_72
+  %cmp73 = icmp eq i32 %mul, 0
   br i1 %cmp73, label %if.then, label %if.else
 
 if.then:                                          ; preds = %while.end
