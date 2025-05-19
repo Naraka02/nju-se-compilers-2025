@@ -33,10 +33,10 @@ int main() {
     int localVar46 = 46, localVar47 = 47, localVar48 = 48, localVar49 = 49, localVar50 = 50;
 
     int sum = 0;
-    int i = 0;
-    while (i < 50) {
+    int i = 50;
+    while (i > 0) {
         sum = sum + i + globalVar1 + localVar1;
-        i = i + 1;
+        i = i - 1;
     }
 
     return sum;
