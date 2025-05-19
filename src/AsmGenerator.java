@@ -38,18 +38,6 @@ public class AsmGenerator {
         }
     }
 
-    private String prepareAddress(String operand, String tempReg) {
-        if (isRegister(operand)) {
-            return operand;
-        } else if (isOnStack(operand)) {
-            emit(String.format("  lw %s, %s\n", tempReg, operand));
-            return tempReg;
-        } else {
-            emit(String.format("  la %s, %s\n", tempReg, operand));
-            return tempReg;
-        }
-    }
-
     private boolean isInteger(String str) {
         try {
             Integer.parseInt(str);
@@ -250,7 +238,7 @@ public class AsmGenerator {
                                 emit(String.format("  la a0, %s\n", op1Str));
                                 emit("  lw a0, 0(a0)\n");
                             }
-                            emit(" j done\n");
+                            emit("  j done\n");
                         }
                         break;
                     case LLVMAdd:
