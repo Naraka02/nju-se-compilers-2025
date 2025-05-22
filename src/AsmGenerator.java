@@ -81,13 +81,13 @@ public class AsmGenerator {
         if (isRegister(dest)) {
             emit(String.format("  mv %s, %s\n", dest, srcReg));
         } else if (isOnStack(dest)) {
-            emit(String.format("  lw %s, %s\n", dest, srcReg));
+            emit(String.format("  sw %s, %s\n", srcReg, dest));
         } else if (isInteger(dest)) {
             emit(String.format("  li %s, %s\n", "t0", dest));
-            emit(String.format("  lw %s, 0(t0)\n", srcReg));
+            emit(String.format("  sw %s, 0(t0)\n", srcReg));
         } else {
             emit(String.format("  la %s, %s\n", "t2", dest));
-            emit(String.format("  lw %s, 0(t2)\n", srcReg));
+            emit(String.format("  sw %s, 0(t2)\n", srcReg));
         }
     }
 
