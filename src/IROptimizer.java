@@ -114,6 +114,7 @@ public class IROptimizer {
                     break;
                 }
             }
+            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Changed: " + changed);
             if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
@@ -130,7 +131,6 @@ public class IROptimizer {
                 continue;
             }
             Value outVal = out.get(inst).get(inst);
-            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Out Value: " + outVal.isUNDEF());
             if (outVal.isConst()) {
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
@@ -184,7 +184,6 @@ public class IROptimizer {
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 }
                 break;
-
         }
         vals.putIfAbsent(inst, Value.UNDEF);
         return vals;
