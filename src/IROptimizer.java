@@ -48,7 +48,7 @@ public class IROptimizer {
     private final Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     private final Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
     Map<LLVMValueRef, Map<LLVMValueRef, Value>> in = new HashMap<>();
-    Map<LLVMValueRef, Value> out = new HashMap<>();
+    Map<LLVMValueRef, Map<LLVMValueRef, Value>> out = new HashMap<>();
     private final List<LLVMValueRef> allInstructions = new ArrayList<>();
 
     public Module optimize(Module module) {
@@ -65,32 +65,46 @@ public class IROptimizer {
         for (LLVMValueRef inst : allInstructions) {
             int numOperands = LLVMGetNumOperands(inst);
             Map<LLVMValueRef, Value> inVals = new HashMap<>();
+            Map<LLVMValueRef, Value> outVals = new HashMap<>();
+            if (!LLVMGetValueName(inst).getString().isEmpty()) {
+                inVals.put(inst, Value.getUNDEF());
+                outVals.put(inst, Value.getUNDEF());
+            }
             for (int i = 0; i < numOperands; i++) {
                 LLVMValueRef operand = LLVMGetOperand(inst, i);
                 inVals.put(operand, Value.getUNDEF());
+                outVals.put(operand, Value.getUNDEF());
             }
             in.put(inst, inVals);
-            out.put(inst, Value.getUNDEF());
+            out.put(inst, outVals);
             worklist.add(inst);
         }
 
         while (!worklist.isEmpty()) {
             LLVMValueRef inst = worklist.poll();
-            Value oldOut = out.get(inst);
+            Map<LLVMValueRef, Value> oldOut = out.get(inst);
 
             Map<LLVMValueRef, Value> newIn = new HashMap<>();
             for (LLVMValueRef inVar: in.get(inst).keySet()) {
                 Value inVal = Value.getUNDEF();
                 for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
-                    inVal = meet(inVal, out.get(pred));
+                    Value outVal = out.get(pred).get(inVar);
+                    inVal = meet(inVal, outVal);
                 }
                 newIn.put(inVar, inVal);
             }
-            Value newOut = transfer(inst, newIn);
+            Map<LLVMValueRef, Value> newOut = transfer(inst, newIn);
 
             out.put(inst, newOut);
             in.put(inst, newIn);
-            if (!newOut.equals(oldOut)) {
+            boolean changed = false;
+            for (LLVMValueRef var : newOut.keySet()) {
+                if (!newOut.get(var).equals(oldOut.get(var))) {
+                    changed = true;
+                    break;
+                }
+            }
+            if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
                         worklist.add(succ);
@@ -105,7 +119,7 @@ public class IROptimizer {
             if (opcode == LLVMLoad || opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                 continue;
             }
-            Value outVal = out.get(inst);
+            Value outVal = out.get(inst).get(inst);
             if (outVal.isConst()) {
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
@@ -130,11 +144,10 @@ public class IROptimizer {
         return Value.getNAC();
     }
 
-    private Value transfer(LLVMValueRef inst, Map<LLVMValueRef, Value> inVals) {
+    private Map<LLVMValueRef, Value> transfer(LLVMValueRef inst, Map<LLVMValueRef, Value> inVals) {
         Map<LLVMValueRef, Value> vals = new HashMap<>(inVals);
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
-                System.out.println("Load instruction encountered: " + LLVMGetValueName(LLVMGetOperand(inst, 0)).getString());
                 if (LLVMIsAConstantInt(LLVMGetOperand(inst, 0)) != null) {
                     vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0))));
                 }
@@ -154,7 +167,7 @@ public class IROptimizer {
                 }
                 break;
         }
-        return vals.getOrDefault(inst, Value.UNDEF);
+        return vals;
     }
 
     private Value evaluateBinaryOp(LLVMValueRef inst, Value vx, Value vy) {
