@@ -99,9 +99,7 @@ public class IROptimizer {
                     }
                 }
             }
-            System.out.println(newIn.size());
             Map<LLVMValueRef, Value> newOut = transfer(inst, newIn);
-            System.out.println(newOut.size());
 
             out.put(inst, newOut);
             in.put(inst, newIn);
@@ -133,6 +131,7 @@ public class IROptimizer {
             }
             Value outVal = out.get(inst).get(inst);
             if (outVal.isConst()) {
+                System.out.println("Replacing " + LLVMGetValueName(inst).getString() + " with constant " + outVal.getConstant());
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
                 toRemove.add(inst);
