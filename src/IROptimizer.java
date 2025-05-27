@@ -95,6 +95,7 @@ public class IROptimizer {
                     }
                 }
             }
+            System.out.println(newIn.size());
             Map<LLVMValueRef, Value> newOut = transfer(inst, newIn);
 
             out.put(inst, newOut);
@@ -167,7 +168,6 @@ public class IROptimizer {
             case LLVMSDiv:
                 Value vx = vals.get(LLVMGetOperand(inst, 0));
                 Value vy = vals.get(LLVMGetOperand(inst, 1));
-                System.out.println("Evaluating binary operation: " + LLVMGetValueName(inst).getString());
                 if (vx.isConst() && vy.isConst()) {
                     vals.put(inst, evaluateBinaryOp(inst, vx, vy));
                 } else if (vx.isNAC() || vy.isNAC()) {
