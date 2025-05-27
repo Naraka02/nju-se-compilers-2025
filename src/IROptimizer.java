@@ -116,7 +116,7 @@ public class IROptimizer {
                     break;
                 }
             }
-
+            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Changed: " + changed);
             if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
@@ -155,9 +155,9 @@ public class IROptimizer {
         Map<LLVMValueRef, Value> vals = new HashMap<>(inVals);
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
-                System.out.println("Load instruction encountered: " + LLVMGetValueName(inst).getString());
-                if (vals.get(LLVMGetOperand(inst, 0)).isConst()) {
-                    vals.put(inst, new Value(vals.get(LLVMGetOperand(inst, 0)).getConstant()));
+                LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                if (vals.get(operand).isConst()) {
+                    vals.put(inst, new Value(vals.get(operand).getConstant()));
                 }
                 break;
             case LLVMAdd:
