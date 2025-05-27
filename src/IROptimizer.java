@@ -103,6 +103,7 @@ public class IROptimizer {
             }
         }
         for (LLVMValueRef inst : toRemove) {
+            System.out.println("Removing instruction: " + LLVMPrintValueToString(inst));
             LLVMInstructionEraseFromParent(inst);
         }
     }
