@@ -81,7 +81,6 @@ public class IROptimizer {
         }
 
         while (!worklist.isEmpty()) {
-            System.out.println("Worklist size: " + worklist.size());
             LLVMValueRef inst = worklist.poll();
             Map<LLVMValueRef, Value> oldOut = out.get(inst);
 
