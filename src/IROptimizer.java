@@ -91,6 +91,7 @@ public class IROptimizer {
 
         List<LLVMValueRef> toRemove = new ArrayList<>();
         for (LLVMValueRef inst : allInstructions) {
+            System.out.println("Processing instruction: " + LLVMPrintValueToString(inst));
             int opcode = LLVMGetInstructionOpcode(inst);
             if (opcode == LLVMLoad || opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                 continue;
@@ -103,7 +104,6 @@ public class IROptimizer {
             }
         }
         for (LLVMValueRef inst : toRemove) {
-            System.out.println("Removing instruction: " + LLVMPrintValueToString(inst));
             LLVMInstructionEraseFromParent(inst);
         }
     }
