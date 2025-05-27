@@ -181,9 +181,7 @@ public class IROptimizer {
             case LLVMStore:
                 LLVMValueRef op1 = LLVMGetOperand(inst, 0);
                 LLVMValueRef op2 = LLVMGetOperand(inst, 1);
-                System.out.println("Store: " + LLVMGetValueName(op1).getString() + " to " + LLVMGetValueName(op2).getString());
                 if (LLVMIsAConstantInt(op1) != null) {
-                    System.out.println("Storing constant: " + LLVMConstIntGetZExtValue(op1));
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 }
                 break;
