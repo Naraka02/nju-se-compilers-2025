@@ -101,6 +101,7 @@ public class IROptimizer {
             }
             System.out.println(newIn.size());
             Map<LLVMValueRef, Value> newOut = transfer(inst, newIn);
+            System.out.println(newOut.size());
 
             out.put(inst, newOut);
             in.put(inst, newIn);
