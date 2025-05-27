@@ -54,6 +54,7 @@ public class IROptimizer {
     public Module optimize(Module module) {
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
             constProp(func);
+            constProp(func);
         }
         return module;
     }
@@ -116,7 +117,6 @@ public class IROptimizer {
                     break;
                 }
             }
-            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Changed: " + changed);
             if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
