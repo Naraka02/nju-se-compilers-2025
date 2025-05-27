@@ -99,6 +99,7 @@ public class IROptimizer {
                     }
                 }
             }
+            newIn.putIfAbsent(inst, Value.getUNDEF());
             Map<LLVMValueRef, Value> newOut = transfer(inst, newIn);
 
             out.put(inst, newOut);
@@ -185,7 +186,6 @@ public class IROptimizer {
                 }
                 break;
         }
-        vals.putIfAbsent(inst, Value.UNDEF);
         return vals;
     }
 
