@@ -105,8 +105,8 @@ public class IROptimizer {
             out.put(inst, newOut);
             in.put(inst, newIn);
             boolean changed = false;
-            System.out.println(oldOut.size() + " vs " + newOut.size() + " for instruction: " + LLVMGetValueName(inst).getString());
-            for (LLVMValueRef var : newOut.keySet()) {
+
+            for (LLVMValueRef var : oldOut.keySet()) {
                 if (oldOut.get(var) == null) {
                     changed = true;
                     break;
@@ -145,15 +145,9 @@ public class IROptimizer {
     }
 
     private Value meet(Value a, Value b) {
-        if (a.equals(b)) {
-            return a;
-        }
-        if (a.isUNDEF()) {
-            return b;
-        }
-        if (b.isUNDEF()) {
-            return a;
-        }
+        if (a.equals(b)) return a;
+        if (a.isUNDEF()) return b;
+        if (b.isUNDEF()) return a;
         return Value.getNAC();
     }
 
