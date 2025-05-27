@@ -53,7 +53,7 @@ public class IROptimizer {
 
     public Module optimize(Module module) {
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
-            //constProp(func);
+            constProp(func);
         }
         return module;
     }
