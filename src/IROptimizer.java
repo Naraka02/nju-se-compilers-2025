@@ -105,14 +105,13 @@ public class IROptimizer {
             out.put(inst, newOut);
             in.put(inst, newIn);
             boolean changed = false;
+            System.out.println(oldOut.size() + " vs " + newOut.size() + " for instruction: " + LLVMGetValueName(inst).getString());
             for (LLVMValueRef var : newOut.keySet()) {
                 if (oldOut.get(var) == null) {
-                    System.out.println("New value for " + LLVMGetValueName(var).getString() + ": " + newOut.get(var).isUNDEF());
                     changed = true;
                     break;
                 }
                 if (!newOut.get(var).equals(oldOut.get(var))) {
-                    System.out.println("Value changed for " + LLVMGetValueName(var).getString() + ": " + oldOut.get(var) + " -> " + newOut.get(var));
                     changed = true;
                     break;
                 }
