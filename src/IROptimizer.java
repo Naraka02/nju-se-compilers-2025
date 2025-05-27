@@ -91,13 +91,13 @@ public class IROptimizer {
 
         List<LLVMValueRef> toRemove = new ArrayList<>();
         for (LLVMValueRef inst : allInstructions) {
-            System.out.println("Processing instruction: " + LLVMPrintValueToString(inst));
             int opcode = LLVMGetInstructionOpcode(inst);
             if (opcode == LLVMLoad || opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                 continue;
             }
             Value outVal = out.get(inst);
             if (outVal.isConst()) {
+                System.out.println("Replacing " + LLVMGetValueName(inst) + " with constant " + outVal.getConstant());
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
                 toRemove.add(inst);
