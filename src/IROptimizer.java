@@ -130,7 +130,7 @@ public class IROptimizer {
                 continue;
             }
             Value outVal = out.get(inst).get(inst);
-            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Out Value: " + outVal.getConstant());
+            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Out Value: " + outVal.isUNDEF());
             if (outVal.isConst()) {
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
