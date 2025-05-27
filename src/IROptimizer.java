@@ -134,6 +134,7 @@ public class IROptimizer {
         Map<LLVMValueRef, Value> vals = new HashMap<>(inVals);
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
+                System.out.println("Load instruction encountered: " + LLVMGetValueName(inst).getString());
                 if (LLVMIsAConstantInt(LLVMGetOperand(inst, 0)) != null) {
                     vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0))));
                 }
@@ -152,11 +153,6 @@ public class IROptimizer {
                     vals.put(inst, Value.UNDEF);
                 }
                 break;
-            case LLVMStore:
-                LLVMValueRef operand = LLVMGetOperand(inst, 0);
-                System.out.println("Store operation detected, operand: " + LLVMGetValueName(operand).getString());
-                break;
-
         }
         return vals.getOrDefault(inst, Value.UNDEF);
     }
