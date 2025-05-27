@@ -178,6 +178,13 @@ public class IROptimizer {
                     vals.put(inst, Value.UNDEF);
                 }
                 break;
+            case LLVMStore:
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+                if (LLVMIsAConstantInt(op1) != null) {
+                    vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
+                }
+
         }
         vals.putIfAbsent(inst, Value.UNDEF);
         return vals;
