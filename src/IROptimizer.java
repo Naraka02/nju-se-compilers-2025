@@ -111,6 +111,7 @@ public class IROptimizer {
                     break;
                 }
                 if (!newOut.get(var).equals(oldOut.get(var))) {
+                    System.out.println("Value changed for " + LLVMGetValueName(var).getString() + ": " + oldOut.get(var) + " -> " + newOut.get(var));
                     changed = true;
                     break;
                 }
