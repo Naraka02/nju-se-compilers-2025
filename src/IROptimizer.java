@@ -153,7 +153,10 @@ public class IROptimizer {
                 }
                 break;
             case LLVMStore:
-                System.out.println(LLVMGetValueName(inst) + " = " + LLVMGetValueName(LLVMGetOperand(inst, 1)));
+                for (LLVMValueRef operand : inVals.keySet()) {
+                    System.out.println("Store operand: " + LLVMGetValueName(operand));
+                }
+                break;
 
         }
         return vals.getOrDefault(inst, Value.UNDEF);
