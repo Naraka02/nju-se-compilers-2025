@@ -179,6 +179,7 @@ public class IROptimizer {
                 }
                 break;
         }
+        vals.putIfAbsent(inst, Value.UNDEF);
         return vals;
     }
 
