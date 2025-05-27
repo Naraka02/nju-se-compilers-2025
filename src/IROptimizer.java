@@ -152,6 +152,9 @@ public class IROptimizer {
                     vals.put(inst, Value.UNDEF);
                 }
                 break;
+            case LLVMStore:
+                System.out.println(LLVMGetOperand(inst, 0));
+
         }
         return vals.getOrDefault(inst, Value.UNDEF);
     }
@@ -173,19 +176,6 @@ public class IROptimizer {
             default:
                 return Value.UNDEF;
         }
-    }
-
-    private Value getValue(LLVMValueRef value) {
-        if (LLVMIsAConstant(value) != null) {
-            return new Value((int) LLVMConstIntGetZExtValue(value));
-        }
-
-        for (LLVMValueRef defInst : allInstructions) {
-            if (defInst == value) {
-                return out.get(defInst);
-            }
-        }
-        return Value.NAC;
     }
 
     private void buildCFG(LLVMValueRef func) {
