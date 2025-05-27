@@ -151,6 +151,7 @@ public class IROptimizer {
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                System.out.println("Loading from: " + LLVMGetValueName(operand).getString());
                 if (vals.get(operand).isConst()) {
                     vals.put(inst, new Value(vals.get(operand).getConstant()));
                 }
