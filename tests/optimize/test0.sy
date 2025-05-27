@@ -1,0 +1,15 @@
+int global_var = 1;
+
+
+
+int main() {
+
+    int num = 1;
+
+    int c = num;
+
+
+
+    return num * num + c;
+
+}
