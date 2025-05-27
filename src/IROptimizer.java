@@ -126,7 +126,7 @@ public class IROptimizer {
         List<LLVMValueRef> toRemove = new ArrayList<>();
         for (LLVMValueRef inst : allInstructions) {
             int opcode = LLVMGetInstructionOpcode(inst);
-            if (opcode == LLVMLoad || opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
+            if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                 continue;
             }
             Value outVal = out.get(inst).get(inst);
