@@ -108,10 +108,6 @@ public class IROptimizer {
             boolean changed = false;
 
             for (LLVMValueRef var : oldOut.keySet()) {
-                if (oldOut.get(var) == null) {
-                    changed = true;
-                    break;
-                }
                 if (!newOut.get(var).equals(oldOut.get(var))) {
                     changed = true;
                     break;
