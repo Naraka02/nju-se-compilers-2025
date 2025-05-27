@@ -63,7 +63,13 @@ public class IROptimizer {
 
         Queue<LLVMValueRef> worklist = new LinkedList<>();
         for (LLVMValueRef inst : allInstructions) {
-            in.put(inst, new HashMap<>());
+            int numOperands = LLVMGetNumOperands(inst);
+            Map<LLVMValueRef, Value> inVals = new HashMap<>();
+            for (int i = 0; i < numOperands; i++) {
+                LLVMValueRef operand = LLVMGetOperand(inst, i);
+                inVals.put(operand, Value.getUNDEF());
+            }
+            in.put(inst, inVals);
             out.put(inst, Value.getUNDEF());
             worklist.add(inst);
         }
