@@ -85,7 +85,7 @@ public class IROptimizer {
             Map<LLVMValueRef, Value> oldOut = out.get(inst);
 
             Map<LLVMValueRef, Value> newIn = new HashMap<>();
-            for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
+            for (LLVMValueRef pred : predecessors.get(inst)) {
                 if (newIn.isEmpty()) {
                     System.out.println(out.get(pred).size());
                     newIn.putAll(out.get(pred));
