@@ -124,7 +124,7 @@ public class IROptimizer {
         return Value.getNAC();
     }
 
-    private Map<LLVMValueRef, Value>  transfer(LLVMValueRef inst, Map<LLVMValueRef, Value> inVals) {
+    private Value transfer(LLVMValueRef inst, Map<LLVMValueRef, Value> inVals) {
         Map<LLVMValueRef, Value> vals = new HashMap<>(inVals);
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
@@ -147,7 +147,7 @@ public class IROptimizer {
                 }
                 break;
         }
-        return vals;
+        return vals.getOrDefault(inst, Value.UNDEF);
     }
 
     private Value evaluateBinaryOp(LLVMValueRef inst, Value vx, Value vy) {
