@@ -47,7 +47,7 @@ public class IROptimizer {
 
     private final Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     private final Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
-    Map<LLVMValueRef, Value> in = new HashMap<>();
+    Map<LLVMValueRef, Map<LLVMValueRef, Value>> in = new HashMap<>();
     Map<LLVMValueRef, Value> out = new HashMap<>();
     private final List<LLVMValueRef> allInstructions = new ArrayList<>();
 
@@ -63,7 +63,7 @@ public class IROptimizer {
 
         Queue<LLVMValueRef> worklist = new LinkedList<>();
         for (LLVMValueRef inst : allInstructions) {
-            in.put(inst, Value.getUNDEF());
+            in.put(inst, new HashMap<>());
             out.put(inst, Value.getUNDEF());
             worklist.add(inst);
         }
@@ -72,15 +72,19 @@ public class IROptimizer {
             LLVMValueRef inst = worklist.poll();
             Value oldOut = out.get(inst);
 
-            Value newIn = Value.getUNDEF();
-            for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
-                newIn = meet(newIn, in.get(pred));
+            Map<LLVMValueRef, Value> newIn = new HashMap<>();
+            for (LLVMValueRef inVar: in.get(inst).keySet()) {
+                Value inVal = Value.getUNDEF();
+                for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
+                    inVal = meet(inVal, out.get(pred));
+                }
+                newIn.put(inVar, inVal);
             }
             Value newOut = transfer(inst, newIn);
 
+            out.put(inst, newOut);
+            in.put(inst, newIn);
             if (!newOut.equals(oldOut)) {
-                out.put(inst, newOut);
-                in.put(inst, newIn);
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
                         worklist.add(succ);
@@ -120,47 +124,49 @@ public class IROptimizer {
         return Value.getNAC();
     }
 
-    private Value transfer(LLVMValueRef inst, Value inVal) {
-        Value val = inVal;
+    private Map<LLVMValueRef, Value>  transfer(LLVMValueRef inst, Map<LLVMValueRef, Value> inVals) {
+        Map<LLVMValueRef, Value> vals = new HashMap<>(inVals);
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 if (LLVMIsAConstantInt(LLVMGetOperand(inst, 0)) != null) {
-                    val = new Value((int) LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0)));
+                    vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0))));
                 }
                 break;
             case LLVMAdd:
             case LLVMSub:
             case LLVMMul:
             case LLVMSDiv:
-                return transferBinaryOp(inst, inVal);
-            case LLVMAlloca:
-                return Value.NAC;
-            default:
-                return inVal;
-        }
-        return val;
-    }
-
-    private Value transferBinaryOp(LLVMValueRef inst, Value inVal) {
-        LLVMValueRef lhs = LLVMGetOperand(inst, 0);
-        LLVMValueRef rhs = LLVMGetOperand(inst, 1);
-        Value lVal = getValue(lhs);
-        Value rVal = getValue(rhs);
-
-        if (lVal.isNAC() || rVal.isNAC()) return Value.NAC;
-        if (!lVal.isConst() || !rVal.isConst()) return Value.UNDEF;
-
-        long result = 0;
-        switch (LLVMGetInstructionOpcode(inst)) {
-            case LLVMAdd: result = lVal.getConstant() + rVal.getConstant(); break;
-            case LLVMSub: result = lVal.getConstant() - rVal.getConstant(); break;
-            case LLVMMul: result = (long) lVal.getConstant() * rVal.getConstant(); break;
-            case LLVMSDiv:
-                if (rVal.getConstant() == 0) return Value.NAC;
-                result = lVal.getConstant() / rVal.getConstant();
+                Value vx = vals.get(LLVMGetOperand(inst, 0));
+                Value vy = vals.get(LLVMGetOperand(inst, 1));
+                if (vx.isConst() && vy.isConst()) {
+                    vals.put(inst, evaluateBinaryOp(inst, vx, vy));
+                } else if (vx.isNAC() || vy.isNAC()) {
+                    vals.put(inst, Value.NAC);
+                } else {
+                    vals.put(inst, Value.UNDEF);
+                }
                 break;
         }
-        return new Value((int) result);
+        return vals;
+    }
+
+    private Value evaluateBinaryOp(LLVMValueRef inst, Value vx, Value vy) {
+        int opcode = LLVMGetInstructionOpcode(inst);
+        switch (opcode) {
+            case LLVMAdd:
+                return new Value(vx.getConstant() + vy.getConstant());
+            case LLVMSub:
+                return new Value(vx.getConstant() - vy.getConstant());
+            case LLVMMul:
+                return new Value(vx.getConstant() * vy.getConstant());
+            case LLVMSDiv:
+                if (vy.getConstant() == 0) {
+                    return Value.NAC;
+                }
+                return new Value(vx.getConstant() / vy.getConstant());
+            default:
+                return Value.UNDEF;
+        }
     }
 
     private Value getValue(LLVMValueRef value) {
