@@ -130,8 +130,8 @@ public class IROptimizer {
                 continue;
             }
             Value outVal = out.get(inst).get(inst);
+            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Out Value: " + outVal.getConstant());
             if (outVal.isConst()) {
-                System.out.println("Replacing " + LLVMGetValueName(inst).getString() + " with constant " + outVal.getConstant());
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
                 toRemove.add(inst);
