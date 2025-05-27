@@ -99,7 +99,11 @@ public class IROptimizer {
             if (outVal.isConst()) {
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
+                toRemove.add(inst);
             }
+        }
+        for (LLVMValueRef inst : toRemove) {
+            LLVMInstructionEraseFromParent(inst);
         }
     }
 
