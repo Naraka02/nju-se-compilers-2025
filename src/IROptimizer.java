@@ -99,7 +99,7 @@ public class IROptimizer {
             in.put(inst, newIn);
             boolean changed = false;
             for (LLVMValueRef var : newOut.keySet()) {
-                System.out.println("Checking " + LLVMGetValueName(var).getString() + " in " + LLVMGetValueName(inst).getString());
+                System.out.println(LLVMGetValueName(var).getString() + " = " + newOut.get(var));
                 if (oldOut.get(var) == null) {
                     changed = true;
                     break;
