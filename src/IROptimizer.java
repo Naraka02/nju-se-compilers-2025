@@ -54,7 +54,6 @@ public class IROptimizer {
     public Module optimize(Module module) {
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
             constProp(func);
-            constProp(func);
         }
         return module;
     }
@@ -82,6 +81,7 @@ public class IROptimizer {
         }
 
         while (!worklist.isEmpty()) {
+            System.out.println("Worklist size: " + worklist.size());
             LLVMValueRef inst = worklist.poll();
             Map<LLVMValueRef, Value> oldOut = out.get(inst);
 
