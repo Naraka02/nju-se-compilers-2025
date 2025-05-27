@@ -94,6 +94,9 @@ public class IROptimizer {
                 newIn.put(inVar, inVal);
             }
             Map<LLVMValueRef, Value> newOut = transfer(inst, newIn);
+            for (LLVMValueRef var : newOut.keySet()) {
+                System.out.println("Inst: " + LLVMGetValueName(inst).getString() + ", Var: " + LLVMGetValueName(var).getString() + ", Value: " + newOut.get(var).getConstant());
+            }
 
             out.put(inst, newOut);
             in.put(inst, newIn);
