@@ -97,7 +97,6 @@ public class IROptimizer {
             }
             Value outVal = out.get(inst);
             if (outVal.isConst()) {
-                System.out.println("Replacing " + LLVMGetValueName(inst) + " with constant " + outVal.getConstant());
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                 LLVMReplaceAllUsesWith(inst, constInst);
                 toRemove.add(inst);
@@ -128,6 +127,7 @@ public class IROptimizer {
                 if (LLVMIsAConstantInt(LLVMGetOperand(inst, 0)) != null) {
                     val = new Value((int) LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0)));
                 }
+                break;
             case LLVMAdd:
             case LLVMSub:
             case LLVMMul:
@@ -138,6 +138,7 @@ public class IROptimizer {
             default:
                 return inVal;
         }
+        return val;
     }
 
     private Value transferBinaryOp(LLVMValueRef inst, Value inVal) {
