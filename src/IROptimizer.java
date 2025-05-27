@@ -53,7 +53,7 @@ public class IROptimizer {
 
     public Module optimize(Module module) {
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
-            //constProp(func);
+            constProp(func);
         }
         return module;
     }
@@ -175,6 +175,8 @@ public class IROptimizer {
                 LLVMValueRef op2 = LLVMGetOperand(inst, 1);
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
+                } else if (vals.get(op1).isConst()) {
+                    vals.put(op2, new Value(vals.get(op1).getConstant()));
                 }
                 break;
         }
