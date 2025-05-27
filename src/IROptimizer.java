@@ -116,7 +116,7 @@ public class IROptimizer {
                     break;
                 }
             }
-            System.out.println("Instruction: " + LLVMGetValueName(inst).getString() + ", Changed: " + changed);
+
             if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
@@ -156,6 +156,7 @@ public class IROptimizer {
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 if (LLVMIsAConstantInt(LLVMGetOperand(inst, 0)) != null) {
+                    System.out.println(LLVMGetValueName(inst).getString() + LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0)));
                     vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0))));
                 }
                 break;
