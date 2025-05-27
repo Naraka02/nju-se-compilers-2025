@@ -156,7 +156,6 @@ public class IROptimizer {
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 if (LLVMIsAConstantInt(LLVMGetOperand(inst, 0)) != null) {
-                    System.out.println(LLVMGetValueName(inst).getString() + LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0)));
                     vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetOperand(inst, 0))));
                 }
                 break;
@@ -178,6 +177,7 @@ public class IROptimizer {
                 LLVMValueRef op1 = LLVMGetOperand(inst, 0);
                 LLVMValueRef op2 = LLVMGetOperand(inst, 1);
                 if (LLVMIsAConstantInt(op1) != null) {
+                    System.err.println("Warning: Storing a constant value " + LLVMConstIntGetZExtValue(op1) + " to " + LLVMGetValueName(op2).getString());
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 }
                 break;
