@@ -85,27 +85,26 @@ public class IROptimizer {
             Map<LLVMValueRef, Value> oldOut = out.get(inst);
 
             Map<LLVMValueRef, Value> newIn = new HashMap<>();
-            for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
-                if (newIn.isEmpty()) {
-                    System.out.println(predecessors.get(inst).size());
-                    newIn.putAll(out.get(pred));
-                } else {
-                    Map<LLVMValueRef, Value> predOut = out.get(pred);
-                    for (LLVMValueRef var : predOut.keySet()) {
-                        newIn.put(var, meet(newIn.get(var), predOut.get(var)));
+            if (predecessors.get(inst) == null ) {
+                newIn = in.get(inst);
+            } else {
+                for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
+                    if (newIn.isEmpty()) {
+                        newIn.putAll(out.get(pred));
+                    } else {
+                        Map<LLVMValueRef, Value> predOut = out.get(pred);
+                        for (LLVMValueRef var : predOut.keySet()) {
+                            newIn.put(var, meet(newIn.get(var), predOut.get(var)));
+                        }
                     }
                 }
             }
-            System.out.println(newIn.size());
             Map<LLVMValueRef, Value> newOut = transfer(inst, newIn);
 
             out.put(inst, newOut);
             in.put(inst, newIn);
             boolean changed = false;
             for (LLVMValueRef var : newOut.keySet()) {
-                if (newOut.get(var) == null) {
-                    System.err.println("Error: null value for " + LLVMGetValueName(var).getString());
-                }
                 if (oldOut.get(var) == null) {
                     changed = true;
                     break;
