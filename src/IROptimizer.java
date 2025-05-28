@@ -68,6 +68,7 @@ public class IROptimizer {
     private void handleGlobalVars(LLVMValueRef func) {
         for (LLVMValueRef var : globalVars) {
             if (getVarDefCount(var) == 0) {
+                System.out.println("Global variable " + LLVMGetValueName(var).getString() + " has no definitions, replacing with constant initializer.");
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
                 LLVMReplaceAllUsesWith(var, constInst);
             }
