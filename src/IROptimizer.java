@@ -63,7 +63,7 @@ public class IROptimizer {
             handleGlobalVars();
             constProp(func);
 
-            //collectAllVars(func);
+            collectAllVars(func);
             //removeUnusedVars(func);
         }
         return module;
