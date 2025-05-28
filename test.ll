@@ -5,8 +5,7 @@ define i32 @main() {
 mainEntry:
   %i = alloca i32, align 4
   store i32 0, i32* %i, align 4
-  %tobool = icmp ne i32 0, 0
-  br i1 %tobool, label %if.then, label %if.else
+  br i1 false, label %if.then, label %if.else
 
 if.then:                                          ; preds = %mainEntry
   br label %while.cond

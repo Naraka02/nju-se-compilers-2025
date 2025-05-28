@@ -246,6 +246,7 @@ public class IROptimizer {
                 break;
             case LLVMAlloca:
             case LLVMRet:
+            case LLVMBr:
                 break;
             default:
                 System.out.println("Unhandled instruction: " + LLVMGetValueName(inst).getString());
