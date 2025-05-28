@@ -121,10 +121,10 @@ public class IROptimizer {
             boolean changed = false;
 
             for (LLVMValueRef var : oldOut.keySet()) {
-                System.out.println("In[" + LLVMGetValueName(inst).getString() + "][" + LLVMGetValueName(var).getString() + "] = " + oldOut.get(var).getConstant());
+                System.out.println("old[" + LLVMGetValueName(inst).getString() + "][" + LLVMGetValueName(var).getString() + "] = " + oldOut.get(var).getConstant());
             }
             for (LLVMValueRef var : newOut.keySet()) {
-                System.out.println("Out[" + LLVMGetValueName(inst).getString() + "][" + LLVMGetValueName(var).getString() + "] = " + newOut.get(var).getConstant());
+                System.out.println("new[" + LLVMGetValueName(inst).getString() + "][" + LLVMGetValueName(var).getString() + "] = " + newOut.get(var).getConstant());
             }
             for (LLVMValueRef var : oldOut.keySet()) {
                 if (!newOut.get(var).equals(oldOut.get(var))) {
