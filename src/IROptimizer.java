@@ -101,11 +101,6 @@ public class IROptimizer {
             Map<LLVMValueRef, Value> newIn = new HashMap<>();
             if (predecessors.get(inst) == null) {
                 newIn = in.get(inst);
-                for (LLVMValueRef var : globalVars) {
-                    if (getVarDefCount(var) > 1) {
-                        newIn.put(var, Value.getUNDEF());
-                    }
-                }
             } else {
                 for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
                     if (newIn.isEmpty()) {
