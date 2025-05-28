@@ -163,6 +163,8 @@ public class IROptimizer {
                 System.out.println("Loading from: " + LLVMGetValueName(operand).getString());
                 if (vals.get(operand).isConst()) {
                     vals.put(inst, new Value(vals.get(operand).getConstant()));
+                } else if (LLVMIsAGlobalVariable(operand) != null && getVarDefCount(operand) == 1) {
+                    vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(operand))));
                 }
                 break;
             case LLVMAdd:
