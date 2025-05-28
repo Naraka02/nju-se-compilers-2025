@@ -121,6 +121,7 @@ public class IROptimizer {
             boolean changed = false;
 
             for (LLVMValueRef var : oldOut.keySet()) {
+                System.out.println("Checking variable: " + LLVMGetValueName(var).getString());
                 if (!newOut.get(var).equals(oldOut.get(var))) {
                     changed = true;
                     break;
