@@ -155,6 +155,8 @@ public class IROptimizer {
 
     private Map<LLVMValueRef, Value> transfer(LLVMValueRef inst, Map<LLVMValueRef, Value> inVals) {
         Map<LLVMValueRef, Value> vals = new HashMap<>(inVals);
+        LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+        LLVMValueRef op2 = LLVMGetOperand(inst, 1);
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 LLVMValueRef operand = LLVMGetOperand(inst, 0);
@@ -168,8 +170,6 @@ public class IROptimizer {
             case LLVMSub:
             case LLVMMul:
             case LLVMSDiv:
-                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
                 Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1);
                 Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2);
                 if (vx.isConst() && vy.isConst()) {
@@ -181,8 +181,6 @@ public class IROptimizer {
                 }
                 break;
             case LLVMStore:
-                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (vals.get(op1).isConst()) {
