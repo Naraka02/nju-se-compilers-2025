@@ -118,9 +118,8 @@ public class IROptimizer {
 
             out.put(inst, newOut);
             in.put(inst, newIn);
-            boolean changed = newOut.get(inst).equals(oldOut.get(inst));
 
-            if (changed) {
+            if (newOut.get(inst).equals(oldOut.get(inst))) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
                         worklist.add(succ);
@@ -189,6 +188,7 @@ public class IROptimizer {
                 }
                 break;
             case LLVMAlloca:
+            case LLVMRet:
                 break;
             default:
                 System.out.println("Unhandled instruction: " + LLVMGetValueName(inst).getString());
