@@ -161,8 +161,7 @@ public class IROptimizer {
             case LLVMLoad:
                 LLVMValueRef operand = LLVMGetOperand(inst, 0);
                 System.out.println("Loading from: " + LLVMGetValueName(operand).getString());
-                System.out.println("Def count: " + getVarDefCount(operand));
-                if (LLVMIsAGlobalVariable(operand) != null && getVarDefCount(operand) == 1) {
+                if (LLVMIsAGlobalVariable(operand) != null && getVarDefCount(operand) == 0) {
                     vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(operand))));
                 } else if (vals.get(operand).isConst()) {
                     vals.put(inst, new Value(vals.get(operand).getConstant()));
@@ -189,7 +188,7 @@ public class IROptimizer {
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (vals.get(op1).isConst()) {
                     vals.put(op2, new Value(vals.get(op1).getConstant()));
-                } else if (LLVMIsAGlobalVariable(op1) != null && getVarDefCount(op1) == 1) {
+                } else if (LLVMIsAGlobalVariable(op1) != null && getVarDefCount(op1) == 0) {
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1))));
                 }
                 break;
@@ -203,9 +202,7 @@ public class IROptimizer {
 
     private int getVarDefCount(LLVMValueRef var) {
         int count = 0;
-        System.out.println("Counting definitions for variable: " + LLVMGetValueName(var).getString());
         for (LLVMValueRef inst : allInstructions) {
-            System.out.println("Checking instruction: " + LLVMGetValueName(inst).getString());
             if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                 count++;
             }
