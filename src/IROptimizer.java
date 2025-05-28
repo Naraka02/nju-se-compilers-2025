@@ -64,7 +64,7 @@ public class IROptimizer {
         constProp();
 
         collectAllVars();
-        removeUnusedVars(func);
+        removeUnusedVars();
         return module;
     }
 
@@ -83,7 +83,7 @@ public class IROptimizer {
         }
     }
 
-    private void removeUnusedVars(LLVMValueRef func) {
+    private void removeUnusedVars() {
         List<LLVMValueRef> toRemove = new ArrayList<>();
 
         for (LLVMValueRef var : allVars) {
