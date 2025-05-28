@@ -92,7 +92,7 @@ public class IROptimizer {
             if (predecessors.get(inst) == null) {
                 newIn = in.get(inst);
                 for (LLVMValueRef var : globalVars) {
-                    if (getVarUseCount(var) > 0) {
+                    if (getVarDefCount(var) > 1) {
                         newIn.put(var, Value.getUNDEF());
                     }
                 }
