@@ -61,8 +61,20 @@ public class IROptimizer {
             buildCFG(func);
             handleGlobalVars();
             constProp(func);
+
+            removeUnusedVars(func);
         }
         return module;
+    }
+
+    private void removeUnusedVars(LLVMValueRef func) {
+        for (LLVMValueRef var : globalVars) {
+            if (getVarDefCount(var) == 0) {
+                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
+                LLVMReplaceAllUsesWith(var, constInst);
+                LLVMInstructionEraseFromParent(var);
+            }
+        }
     }
 
     private void handleGlobalVars() {
