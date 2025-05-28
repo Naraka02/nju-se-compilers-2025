@@ -50,17 +50,21 @@ public class IROptimizer {
     Map<LLVMValueRef, Map<LLVMValueRef, Value>> in = new HashMap<>();
     Map<LLVMValueRef, Map<LLVMValueRef, Value>> out = new HashMap<>();
     private final List<LLVMValueRef> allInstructions = new ArrayList<>();
+    private final Set<LLVMValueRef> globalVars = new HashSet<>();
 
     public Module optimize(Module module) {
+        for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
+            globalVars.add(value);
+        }
+
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
+            buildCFG(func);
             constProp(func);
         }
         return module;
     }
 
     private void constProp(LLVMValueRef func) {
-        buildCFG(func);
-
         Queue<LLVMValueRef> worklist = new LinkedList<>();
         for (LLVMValueRef inst : allInstructions) {
             int numOperands = LLVMGetNumOperands(inst);
@@ -87,6 +91,11 @@ public class IROptimizer {
             Map<LLVMValueRef, Value> newIn = new HashMap<>();
             if (predecessors.get(inst) == null) {
                 newIn = in.get(inst);
+                for (LLVMValueRef var : globalVars) {
+                    if (getVarUseCount(var) > 0) {
+                        newIn.put(var, Value.getUNDEF());
+                    }
+                }
             } else {
                 for (LLVMValueRef pred : predecessors.getOrDefault(inst, Collections.emptySet())) {
                     if (newIn.isEmpty()) {
@@ -177,6 +186,8 @@ public class IROptimizer {
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (vals.get(op1).isConst()) {
                     vals.put(op2, new Value(vals.get(op1).getConstant()));
+                } else if (LLVMIsAGlobalVariable(op1) != null && getVarDefCount(op1) == 1) {
+                    vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1))));
                 }
                 break;
             case LLVMAlloca:
@@ -185,6 +196,16 @@ public class IROptimizer {
                 System.out.println("Unhandled instruction: " + LLVMGetValueName(inst).getString());
         }
         return vals;
+    }
+
+    private int getVarDefCount(LLVMValueRef var) {
+        int count = 0;
+        for (LLVMValueRef inst : allInstructions) {
+            if (inst.equals(var)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private Value evaluateBinaryOp(LLVMValueRef inst, Value vx, Value vy) {
