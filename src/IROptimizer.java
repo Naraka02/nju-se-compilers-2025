@@ -59,16 +59,15 @@ public class IROptimizer {
 
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
             buildCFG(func);
-            handleGlobalVars(func);
-            constProp(func);
+            handleGlobalVars();
+            //constProp(func);
         }
         return module;
     }
 
-    private void handleGlobalVars(LLVMValueRef func) {
+    private void handleGlobalVars() {
         for (LLVMValueRef var : globalVars) {
             if (getVarDefCount(var) == 0) {
-                System.out.println("Global variable " + LLVMGetValueName(var).getString() + " has no definitions, replacing with constant initializer.");
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
                 LLVMReplaceAllUsesWith(var, constInst);
             }
