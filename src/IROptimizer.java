@@ -233,6 +233,17 @@ public class IROptimizer {
                     vals.put(op2, new Value(vals.get(op1).getConstant()));
                 }
                 break;
+            case LLVMICmp:
+                Value cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1);
+                Value cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2);
+                if (cmpX.isConst() && cmpY.isConst()) {
+                    vals.put(inst, evaluateIcmp(inst, cmpX, cmpY));
+                } else if (cmpX.isNAC() || cmpY.isNAC()) {
+                    vals.put(inst, Value.NAC);
+                } else {
+                    vals.put(inst, Value.UNDEF);
+                }
+                break;
             case LLVMAlloca:
             case LLVMRet:
                 break;
@@ -240,6 +251,26 @@ public class IROptimizer {
                 System.out.println("Unhandled instruction: " + LLVMGetValueName(inst).getString());
         }
         return vals;
+    }
+
+    private Value evaluateIcmp(LLVMValueRef inst, Value cmpX, Value cmpY) {
+        int opcode = LLVMGetICmpPredicate(inst);
+        switch (opcode) {
+            case LLVMIntEQ:
+                return new Value(cmpX.getConstant() == cmpY.getConstant() ? 1 : 0);
+            case LLVMIntNE:
+                return new Value(cmpX.getConstant() != cmpY.getConstant() ? 1 : 0);
+            case LLVMIntSGT:
+                return new Value(cmpX.getConstant() > cmpY.getConstant() ? 1 : 0);
+            case LLVMIntSGE:
+                return new Value(cmpX.getConstant() >= cmpY.getConstant() ? 1 : 0);
+            case LLVMIntSLT:
+                return new Value(cmpX.getConstant() < cmpY.getConstant() ? 1 : 0);
+            case LLVMIntSLE:
+                return new Value(cmpX.getConstant() <= cmpY.getConstant() ? 1 : 0);
+            default:
+                return Value.UNDEF;
+        }
     }
 
     private int getVarDefCount(LLVMValueRef var) {
