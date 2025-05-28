@@ -58,18 +58,17 @@ public class IROptimizer {
             globalVars.add(value);
         }
 
-        for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
-            buildCFG(func);
-            handleGlobalVars();
-            constProp(func);
+        LLVMValueRef mainFunc = LLVMGetFirstFunction(module.getRef());
+        buildCFG(mainFunc);
+        handleGlobalVars();
+        constProp();
 
-            collectAllVars(func);
-            //removeUnusedVars(func);
-        }
+        collectAllVars();
+        removeUnusedVars(func);
         return module;
     }
 
-    private void collectAllVars(LLVMValueRef func) {
+    private void collectAllVars() {
         for (LLVMValueRef inst : allInstructions) {
             int numOperands = LLVMGetNumOperands(inst);
             if (!LLVMGetValueName(inst).getString().isEmpty()) {
@@ -106,9 +105,9 @@ public class IROptimizer {
 
             }
         }
-        for (LLVMValueRef inst : toRemove) {
-            LLVMInstructionEraseFromParent(inst);
-        }
+//        for (LLVMValueRef inst : toRemove) {
+//            LLVMInstructionEraseFromParent(inst);
+//        }
     }
 
     private void handleGlobalVars() {
@@ -120,7 +119,7 @@ public class IROptimizer {
         }
     }
 
-    private void constProp(LLVMValueRef func) {
+    private void constProp() {
         Queue<LLVMValueRef> worklist = new LinkedList<>();
         for (LLVMValueRef inst : allInstructions) {
             int numOperands = LLVMGetNumOperands(inst);
