@@ -59,9 +59,19 @@ public class IROptimizer {
 
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
             buildCFG(func);
+            handleGlobalVars(func);
             constProp(func);
         }
         return module;
+    }
+
+    private void handleGlobalVars(LLVMValueRef func) {
+        for (LLVMValueRef var : globalVars) {
+            if (getVarDefCount(var) == 0) {
+                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
+                LLVMReplaceAllUsesWith(var, constInst);
+            }
+        }
     }
 
     private void constProp(LLVMValueRef func) {
@@ -116,7 +126,6 @@ public class IROptimizer {
             boolean changed = false;
 
             for (LLVMValueRef var : oldOut.keySet()) {
-                System.out.println("Checking variable: " + LLVMGetValueName(var).getString());
                 if (!newOut.get(var).equals(oldOut.get(var))) {
                     changed = true;
                     break;
