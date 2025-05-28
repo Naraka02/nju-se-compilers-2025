@@ -106,7 +106,7 @@ public class IROptimizer {
         }
         for (LLVMValueRef inst : toRemove) {
             System.out.println("Removing unused variable: " + LLVMGetInstructionOpcode(inst) + " " + LLVMGetValueName(inst).getString());
-            //LLVMInstructionEraseFromParent(inst);
+            LLVMInstructionEraseFromParent(inst);
         }
     }
 
