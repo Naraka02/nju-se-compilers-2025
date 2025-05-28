@@ -168,8 +168,10 @@ public class IROptimizer {
             case LLVMSub:
             case LLVMMul:
             case LLVMSDiv:
-                Value vx = vals.get(LLVMGetOperand(inst, 0));
-                Value vy = vals.get(LLVMGetOperand(inst, 1));
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+                Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1);
+                Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2);
                 if (vx.isConst() && vy.isConst()) {
                     vals.put(inst, evaluateBinaryOp(inst, vx, vy));
                 } else if (vx.isNAC() || vy.isNAC()) {
