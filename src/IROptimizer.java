@@ -51,6 +51,7 @@ public class IROptimizer {
     Map<LLVMValueRef, Map<LLVMValueRef, Value>> out = new HashMap<>();
     private final List<LLVMValueRef> allInstructions = new ArrayList<>();
     private final Set<LLVMValueRef> globalVars = new HashSet<>();
+    private final Set<LLVMValueRef> allVars = new HashSet<>();
 
     public Module optimize(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
@@ -62,18 +63,51 @@ public class IROptimizer {
             handleGlobalVars();
             constProp(func);
 
+            collectAllVars(func);
             removeUnusedVars(func);
         }
         return module;
     }
 
-    private void removeUnusedVars(LLVMValueRef func) {
-        for (LLVMValueRef var : globalVars) {
-            if (getVarDefCount(var) == 0) {
-                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
-                LLVMReplaceAllUsesWith(var, constInst);
-                LLVMInstructionEraseFromParent(var);
+    private void collectAllVars(LLVMValueRef func) {
+        for (LLVMValueRef inst : allInstructions) {
+            int numOperands = LLVMGetNumOperands(inst);
+            if (!LLVMGetValueName(inst).getString().isEmpty()) {
+                    allVars.add(inst);
             }
+            for (int i = 0; i < numOperands; i++) {
+                LLVMValueRef operand = LLVMGetOperand(inst, i);
+                if (LLVMIsAConstant(operand) == null) {
+                    allVars.add(operand);
+                }
+            }
+        }
+    }
+
+    private void removeUnusedVars(LLVMValueRef func) {
+        List<LLVMValueRef> toRemove = new ArrayList<>();
+
+        for (LLVMValueRef var : allVars) {
+            if (getVarUseCount(var) > 0) {
+                continue;
+            }
+            for (LLVMValueRef inst : allInstructions) {
+                int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMStore) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
+                        toRemove.add(var);
+                    }
+                } else if (opcode == LLVMAlloca) {
+                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
+                        toRemove.add(var);
+                    }
+                }
+
+            }
+        }
+        for (LLVMValueRef inst : toRemove) {
+            LLVMInstructionEraseFromParent(inst);
         }
     }
 
@@ -155,6 +189,7 @@ public class IROptimizer {
         }
         for (LLVMValueRef inst : toRemove) {
             LLVMInstructionEraseFromParent(inst);
+            allInstructions.remove(inst);
         }
     }
 
@@ -214,6 +249,24 @@ public class IROptimizer {
         for (LLVMValueRef inst : allInstructions) {
             if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                 count++;
+            }
+        }
+        return count;
+    }
+
+    private int getVarUseCount(LLVMValueRef var) {
+        int count = 0;
+        for (LLVMValueRef inst : allInstructions) {
+            int opcode = LLVMGetInstructionOpcode(inst);
+            if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
+                continue;
+            }
+            int numOperands = LLVMGetNumOperands(inst);
+            for (int i = 0; i < numOperands; i++) {
+                LLVMValueRef operand = LLVMGetOperand(inst, i);
+                if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
+                    count++;
+                }
             }
         }
         return count;
