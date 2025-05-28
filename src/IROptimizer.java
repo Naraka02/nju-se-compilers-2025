@@ -105,9 +105,9 @@ public class IROptimizer {
 
             }
         }
-//        for (LLVMValueRef inst : toRemove) {
-//            LLVMInstructionEraseFromParent(inst);
-//        }
+        for (LLVMValueRef inst : toRemove) {
+            LLVMInstructionEraseFromParent(inst);
+        }
     }
 
     private void handleGlobalVars() {
