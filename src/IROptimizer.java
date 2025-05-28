@@ -203,7 +203,9 @@ public class IROptimizer {
 
     private int getVarDefCount(LLVMValueRef var) {
         int count = 0;
+        System.out.println("Counting definitions for variable: " + LLVMGetValueName(var).getString());
         for (LLVMValueRef inst : allInstructions) {
+            System.out.println("Checking instruction: " + LLVMGetValueName(inst).getString());
             if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                 count++;
             }
