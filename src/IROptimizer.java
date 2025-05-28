@@ -60,7 +60,7 @@ public class IROptimizer {
         for (LLVMValueRef func = LLVMGetFirstFunction(module.getRef()); func != null; func = LLVMGetNextFunction(func)) {
             buildCFG(func);
             handleGlobalVars();
-            //constProp(func);
+            constProp(func);
         }
         return module;
     }
@@ -171,8 +171,8 @@ public class IROptimizer {
             case LLVMLoad:
                 LLVMValueRef operand = LLVMGetOperand(inst, 0);
                 System.out.println("Loading from: " + LLVMGetValueName(operand).getString());
-                if (LLVMIsAGlobalVariable(operand) != null && getVarDefCount(operand) == 0) {
-                    vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(operand))));
+                if (LLVMIsAConstantInt(operand) != null) {
+                    vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(operand)));
                 } else if (vals.get(operand).isConst()) {
                     vals.put(inst, new Value(vals.get(operand).getConstant()));
                 }
@@ -198,8 +198,6 @@ public class IROptimizer {
                     vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (vals.get(op1).isConst()) {
                     vals.put(op2, new Value(vals.get(op1).getConstant()));
-                } else if (LLVMIsAGlobalVariable(op1) != null && getVarDefCount(op1) == 0) {
-                    vals.put(op2, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1))));
                 }
                 break;
             case LLVMAlloca:
