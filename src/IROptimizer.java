@@ -179,6 +179,10 @@ public class IROptimizer {
                     vals.put(op2, new Value(vals.get(op1).getConstant()));
                 }
                 break;
+            case LLVMAlloca:
+                break;
+            default:
+                System.out.println("Unhandled instruction: " + LLVMGetValueName(inst).getString());
         }
         return vals;
     }
