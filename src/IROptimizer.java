@@ -95,11 +95,11 @@ public class IROptimizer {
                 if (opcode == LLVMStore) {
                     LLVMValueRef operand = LLVMGetOperand(inst, 0);
                     if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
-                        toRemove.add(var);
+                        toRemove.add(inst);
                     }
                 } else if (opcode == LLVMAlloca) {
                     if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
-                        toRemove.add(var);
+                        toRemove.add(inst);
                     }
                 }
 
