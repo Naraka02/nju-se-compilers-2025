@@ -118,23 +118,8 @@ public class IROptimizer {
 
             out.put(inst, newOut);
             in.put(inst, newIn);
-            boolean changed = false;
+            boolean changed = newOut.get(inst).equals(oldOut.get(inst));
 
-            for (LLVMValueRef var : oldOut.keySet()) {
-                System.out.println("old[" + LLVMGetValueName(inst).getString() + "][" + LLVMGetValueName(var).getString() + "] = " + oldOut.get(var).getConstant());
-            }
-            for (LLVMValueRef var : newOut.keySet()) {
-                System.out.println("new[" + LLVMGetValueName(inst).getString() + "][" + LLVMGetValueName(var).getString() + "] = " + newOut.get(var).getConstant());
-            }
-            for (LLVMValueRef var : oldOut.keySet()) {
-                if (!newOut.containsKey(var)) {
-                    newOut.put(var, Value.getUNDEF());
-                }
-                if (!newOut.get(var).equals(oldOut.get(var))) {
-                    changed = true;
-                    break;
-                }
-            }
             if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
