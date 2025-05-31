@@ -198,7 +198,7 @@ public class ConstProp {
                     if (opcode == LLVMBr) {
                         LLVMValueRef op = LLVMGetOperand(inst, 0);
                         String opName = LLVMGetValueName(op).getString();
-                        System.out.println(firstVals.get(inst).get(opName));
+                        System.out.println(firstVals.get(inst);
                     }
                 }
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
