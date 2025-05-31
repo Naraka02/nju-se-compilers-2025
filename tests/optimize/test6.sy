@@ -18,30 +18,7 @@ int main() {
     int fact_counter = 1;
     
     // 第一层循环：质数筛选
-    while (current_num < max_check) {
-        int is_prime = 1;
-        int divisor = 2;
-        
-        // 质数判断循环
-        while (divisor * divisor <= current_num) {
-            if (current_num % divisor == 0) {
-                is_prime = 0;
-                break;
-            }
-            divisor = divisor + 1;
-        }
-        
-        // 条件分支处理
-        if (is_prime == 1) {
-            total_primes = total_primes + current_num;
-            if (current_num > 10) {
-                prime_counter = prime_counter + 1;
-            }
-        } else {
-            prime_counter = prime_counter - 1;
-        }
-        current_num = current_num + 1;
-    }
+
     
     // 第二层循环：斐波那契计算
     while (fib_count < 15) {
