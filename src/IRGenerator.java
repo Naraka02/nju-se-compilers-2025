@@ -148,6 +148,14 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
     }
 
     @Override
+    public Value visitBlockItem(SysYParser.BlockItemContext ctx) {
+        if (blockTerminatorMap.get(currentBlockStack.peek())) {
+            return null;
+        }
+        return visitChildren(ctx);
+    }
+
+    @Override
     public Value visitConstDef(SysYParser.ConstDefContext ctx) {
         String name = ctx.IDENT().getText();
         Value init = visit(ctx.constInitVal());
@@ -169,7 +177,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitStmt(SysYParser.StmtContext ctx) {
-
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
