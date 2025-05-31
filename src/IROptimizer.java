@@ -26,6 +26,7 @@ public class IROptimizer {
         UnusedVar unusedVar = new UnusedVar(mainFunc);
         DeadCode deadCode = new DeadCode(mainFunc);
 
+        int counter = 0;
         optimized = false;
         do {
             constProp.run();
@@ -33,7 +34,8 @@ public class IROptimizer {
             unusedVar.run();
             deadCode.run();
             optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
-        } while (optimized);
+            counter++;
+        } while (optimized && counter < 10000);
         return module;
     }
 
