@@ -26,46 +26,6 @@ public class DeadCode {
         markUnreachableBlocks();
         removeUnreachableBlocks();
         removeRedundantBranches();
-        connectOneWayBranch();
-    }
-
-    private void connectOneWayBranch() {
-        Map<LLVMBasicBlockRef, Integer> predCount = new HashMap<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator != null) {
-                int numSucc = LLVMGetNumSuccessors(terminator);
-                for (int i = 0; i < numSucc; i++) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
-                    predCount.put(succ, predCount.getOrDefault(succ, 0) + 1);
-                }
-            }
-        }
-
-        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
-        queue.add(LLVMGetEntryBasicBlock(mainFunc));
-
-        while (!queue.isEmpty()) {
-            LLVMBasicBlockRef bb = queue.poll();
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            int numOperands = LLVMGetNumOperands(terminator);
-            if (numOperands == 1) {
-                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                if (predCount.getOrDefault(target, 0) == 1) {
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, bb);
-                    LLVMInstructionEraseFromParent(terminator);
-                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                        instructionsToMove.add(inst);
-                    }
-                    for (LLVMValueRef inst : instructionsToMove) {
-                        LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilder(builder, inst);
-                    }
-                }
-            }
-        }
     }
 
     private void markUnreachableBlocks() {
@@ -117,7 +77,10 @@ public class DeadCode {
         }
 
         for (LLVMBasicBlockRef block : blocksToRemove) {
-            LLVMDeleteBasicBlock(block);
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                LLVMInstructionEraseFromParent(inst);
+            }
+            LLVMRemoveBasicBlockFromParent(block);
             optimized = true;
         }
     }
@@ -125,28 +88,28 @@ public class DeadCode {
     private void removeRedundantBranches() {
         Deque<LLVMBasicBlockRef> queue = new LinkedList<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
-        Map<LLVMBasicBlockRef, Boolean> visited = new HashMap<>();
+        Set<String> visited = new HashSet<>();
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef bb = queue.poll();
-            if (visited.getOrDefault(bb, false)) {
+            String name = LLVMGetBasicBlockName(bb).getString();
+            if (visited.contains(name)) {
                 continue;
             }
-            visited.put(bb, true);
+            visited.add(name);
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
                 if (numSuccessors == 1) {
                     LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
-                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                        LLVMBasicBlockRef nextTarget = LLVMGetSuccessor(firstInst, 0);
-                        LLVMSetSuccessor(terminator, 0, nextTarget);
+                    if (firstInst != null && LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
                         queue.add(bb);
-                        visited.put(bb, false);
+                        visited.remove(name);
                         optimized = true;
                     } else {
-                        queue.add(LLVMGetSuccessor(terminator, 0));
+                        queue.add(target);
                     }
                 } else if (numSuccessors == 2) {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
