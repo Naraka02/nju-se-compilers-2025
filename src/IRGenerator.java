@@ -247,13 +247,32 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
             Value rhs = visit(ctx.cond(1));
             String op = ctx.getChild(1).getText();
             IntPredicate predicate = null;
+            String name = null;
             switch (op) {
-                case "<": predicate = IntPredicate.SignedLessThan; break;
-                case "<=": predicate = IntPredicate.SignedLessEqual; break;
-                case ">": predicate = IntPredicate.SignedGreaterThan; break;
-                case ">=": predicate = IntPredicate.SignedGreaterEqual; break;
-                case "==": predicate = IntPredicate.Equal; break;
-                case "!=": predicate = IntPredicate.NotEqual; break;
+                case "<":
+                    name = "LT";
+                    predicate = IntPredicate.SignedLessThan;
+                    break;
+                case ">":
+                    name = "GT";
+                    predicate = IntPredicate.SignedGreaterThan;
+                    break;
+                case "<=":
+                    name = "LE";
+                    predicate = IntPredicate.SignedLessEqual;
+                    break;
+                case ">=":
+                    name = "GE";
+                    predicate = IntPredicate.SignedGreaterEqual;
+                    break;
+                case "==":
+                    name = "Eq";
+                    predicate = IntPredicate.Equal;
+                    break;
+                case "!=":
+                    name = "Neq";
+                    predicate = IntPredicate.NotEqual;
+                    break;
                 default: throw new RuntimeException("Unknown comparison operator: " + op);
             }
             if (lhs.getType().getRef().equals(i1.getRef())) {
@@ -262,7 +281,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
             if (rhs.getType().getRef().equals(i1.getRef())) {
                 rhs = builder.buildZeroExt(rhs, i32, Option.of("conv"));
             }
-            return builder.buildIntCompare(predicate, lhs, rhs, Option.of("cmp"));
+            return builder.buildIntCompare(predicate, lhs, rhs, Option.of(name));
         }
     }
 
