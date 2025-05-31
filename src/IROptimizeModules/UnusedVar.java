@@ -101,6 +101,9 @@ public class UnusedVar {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMStore || opcode == LLVMAlloca) {
+                    continue;
+                }
                 int numOperands = LLVMGetNumOperands(inst);
                 for (int i = 0; i < numOperands; i++) {
                     LLVMValueRef operand = LLVMGetOperand(inst, i);
