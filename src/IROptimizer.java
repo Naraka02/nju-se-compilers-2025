@@ -23,12 +23,13 @@ public class IROptimizer {
 
         ConstProp constProp = new ConstProp(mainFunc);
         constProp.run();
+        constProp.checkCFG();
 
         UnusedVar unusedVar = new UnusedVar(mainFunc);
-        unusedVar.run();
+        //unusedVar.run();
 
         DeadCode deadCode = new DeadCode(mainFunc);
-        deadCode.run();
+        //deadCode.run();
 
         return module;
     }
