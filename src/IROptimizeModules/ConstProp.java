@@ -200,6 +200,7 @@ public class ConstProp {
                         String opName = LLVMGetValueName(op).getString();
                         if (firstVals.get(inst).containsKey(opName)) {
                             if (firstVals.get(inst).get(opName) == 0) {
+                                System.out.println(opName);
 //                                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(op), 0, 0);
 //                                LLVMReplaceAllUsesWith(op, constInst);
                             }
