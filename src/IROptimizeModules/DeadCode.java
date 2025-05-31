@@ -42,30 +42,29 @@ public class DeadCode {
             }
         }
 
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; ) {
-            LLVMBasicBlockRef next = LLVMGetNextBasicBlock(bb);
-            if (predCount.getOrDefault(bb, 0) == 1) {
-                LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
-                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-                if (firstInst == terminator && terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr && LLVMGetNumSuccessors(terminator) == 1) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, 0);
-                    // 找到唯一前驱
-                    for (LLVMBasicBlockRef pred = LLVMGetFirstBasicBlock(mainFunc); pred != null; pred = LLVMGetNextBasicBlock(pred)) {
-                        LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(pred);
-                        if (predTerm != null) {
-                            int numSucc = LLVMGetNumSuccessors(predTerm);
-                            for (int i = 0; i < numSucc; i++) {
-                                if (LLVMGetSuccessor(predTerm, i).equals(bb)) {
-                                    LLVMSetSuccessor(predTerm, i, succ);
-                                    optimized = true;
-                                }
-                            }
-                        }
+        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        queue.add(LLVMGetEntryBasicBlock(mainFunc));
+
+        while (!queue.isEmpty()) {
+            LLVMBasicBlockRef bb = queue.poll();
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            int numOperands = LLVMGetNumOperands(terminator);
+            if (numOperands == 1) {
+                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                if (predCount.getOrDefault(target, 0) == 1) {
+                    LLVMBuilderRef builder = new LLVMBuilderRef();
+                    LLVMPositionBuilderAtEnd(builder, bb);
+                    LLVMInstructionEraseFromParent(terminator);
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
                     }
-                    LLVMDeleteBasicBlock(bb);
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilder(builder, inst);
+                    }
                 }
             }
-            bb = next;
         }
     }
 
