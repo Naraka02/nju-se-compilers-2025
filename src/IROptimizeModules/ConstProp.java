@@ -131,7 +131,6 @@ public class ConstProp {
             String instName = LLVMGetValueName(inst).getString();
 
             Map<String, Value> newIn = new HashMap<>();
-            Map<String, Integer> firstVal = firstVals.get(inst);
             if (predecessors.get(inst) == null) {
                 newIn = in.get(inst);
             } else {
@@ -142,11 +141,12 @@ public class ConstProp {
                             newIn.put(var, predOut.get(var));
                         }
                         newIn.put(var, meet(newIn.get(var), predOut.get(var)));
-                        if (firstVals.containsKey(inst)) {
-                            if (!firstVals.get(inst).containsKey(var)) {
-                                if (newIn.get(var).isConst()) {
-                                    firstVals.get(inst).put(var, newIn.get(var).getConstant());
-                                }
+                        if (!firstVals.containsKey(inst)) {
+                            firstVals.put(inst, new HashMap<>());
+                        }
+                        if (!firstVals.get(inst).containsKey(var)) {
+                            if (newIn.get(var).isConst()) {
+                                firstVals.get(inst).put(var, newIn.get(var).getConstant());
                             }
                         }
                     }
@@ -198,7 +198,7 @@ public class ConstProp {
                     if (opcode == LLVMBr) {
                         LLVMValueRef op = LLVMGetOperand(inst, 0);
                         String opName = LLVMGetValueName(op).getString();
-                        System.out.println(firstVals.get(inst);
+                        System.out.println(firstVals.get(inst).get(opName));
                     }
                 }
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
