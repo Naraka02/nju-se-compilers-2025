@@ -26,6 +26,48 @@ public class DeadCode {
         markUnreachableBlocks();
         removeUnreachableBlocks();
         removeRedundantBranches();
+        connectOneWayBranch();
+    }
+
+    private void connectOneWayBranch() {
+        Map<LLVMBasicBlockRef, Integer> predCount = new HashMap<>();
+        // 统计每个块的前驱数
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null) {
+                int numSucc = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                    predCount.put(succ, predCount.getOrDefault(succ, 0) + 1);
+                }
+            }
+        }
+        // 合并只有一个前驱和一个后继的块
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; ) {
+            LLVMBasicBlockRef next = LLVMGetNextBasicBlock(bb);
+            if (predCount.getOrDefault(bb, 0) == 1) {
+                LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
+                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+                if (firstInst == terminator && terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr && LLVMGetNumSuccessors(terminator) == 1) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, 0);
+                    // 找到唯一前驱
+                    for (LLVMBasicBlockRef pred = LLVMGetFirstBasicBlock(mainFunc); pred != null; pred = LLVMGetNextBasicBlock(pred)) {
+                        LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(pred);
+                        if (predTerm != null) {
+                            int numSucc = LLVMGetNumSuccessors(predTerm);
+                            for (int i = 0; i < numSucc; i++) {
+                                if (LLVMGetSuccessor(predTerm, i).equals(bb)) {
+                                    LLVMSetSuccessor(predTerm, i, succ);
+                                    optimized = true;
+                                }
+                            }
+                        }
+                    }
+                    LLVMDeleteBasicBlock(bb);
+                }
+            }
+            bb = next;
+        }
     }
 
     private void markUnreachableBlocks() {
