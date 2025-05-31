@@ -126,19 +126,15 @@ public class DeadCode {
                 } else if (numSuccessors == 2) {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
-                    if (preds.get(trueBlock).size() == 1) {
-                        LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
-                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                            LLVMRemoveBasicBlockFromParent(trueBlock);
-                        }
+                    LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        LLVMRemoveBasicBlockFromParent(trueBlock);
                     }
-                    if (preds.get(falseBlock).size() == 1) {
-                        LLVMValueRef firstInst = LLVMGetFirstInstruction(falseBlock);
-                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                            LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
-                            LLVMRemoveBasicBlockFromParent(falseBlock);
-                        }
+                    firstInst = LLVMGetFirstInstruction(falseBlock);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
+                        LLVMRemoveBasicBlockFromParent(falseBlock);
                     }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
