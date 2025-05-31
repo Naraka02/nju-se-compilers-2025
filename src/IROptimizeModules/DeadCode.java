@@ -126,6 +126,7 @@ public class DeadCode {
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                             System.out.println(LLVMPrintValueToString(terminator).getString());
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                            System.out.println(LLVMPrintValueToString(terminator).getString());
                             toRemove.add(target);
                         }
                         queue.add(LLVMGetSuccessor(terminator, 0));
