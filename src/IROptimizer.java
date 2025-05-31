@@ -110,19 +110,19 @@ public class IROptimizer {
                     LLVMValueRef newInst = LLVMBuildBr(builder, target);
 
                     LLVMPositionBuilderAtEnd(builder, getCurrentBasicBlock(inst));
-                    LLVMInstructionRemoveFromParent(newInst);
-                    LLVMInsertIntoBuilder(builder, newInst);
+//                    LLVMInstructionRemoveFromParent(newInst);
+//                    LLVMInsertIntoBuilder(builder, newInst);
                 }
             }
         }
     }
 
     private LLVMBasicBlockRef getBasicBlock(String name) {
-//        for (LLVMBasicBlockRef bb : allBlocks) {
-//            if (LLVMGetBasicBlockName(bb).getString().equals(name)) {
-//                return bb;
-//            }
-//        }
+        for (LLVMBasicBlockRef bb : allBlocks) {
+            if (LLVMGetBasicBlockName(bb).getString().equals(name)) {
+                return bb;
+            }
+        }
         return null;
     }
 
