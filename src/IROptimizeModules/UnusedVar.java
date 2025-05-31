@@ -24,6 +24,7 @@ public class UnusedVar {
     }
 
     public void run() {
+        optimized = false;
         initialize();
         collectAllVars();
         removeUnusedVars();

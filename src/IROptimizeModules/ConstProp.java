@@ -71,6 +71,7 @@ public class ConstProp {
     }
 
     private void initialize() {
+        optimized = false;
         in.clear();
         out.clear();
         predecessors.clear();

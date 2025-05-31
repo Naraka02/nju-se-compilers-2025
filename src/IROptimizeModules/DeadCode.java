@@ -23,6 +23,7 @@ public class DeadCode {
     }
 
     public void run() {
+        optimized = false;
         preds.clear();
         markUnreachableBlocks();
         removeUnreachableBlocks();
