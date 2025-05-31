@@ -162,7 +162,7 @@ public class DeadCode {
                 List<LLVMBasicBlockRef> pred = preds.get(bb);
                 for (LLVMBasicBlockRef predBlock : pred) {
                     LLVMValueRef lastInst = LLVMGetLastInstruction(predBlock);
-                    LLVMSetSuccessor(lastInst, 0, LLVMGetSuccessor(firstInst, 0));
+                    LLVMSetSuccessor(lastInst, 1, LLVMGetSuccessor(firstInst, 0));
                 }
             }
         }
