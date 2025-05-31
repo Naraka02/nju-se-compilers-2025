@@ -152,7 +152,6 @@ public class ConstProp {
             in.put(inst, newIn);
 
             boolean changed = false;
-            System.out.println(LLVMPrintValueToString(inst).getString());
             for (String var : newOut.keySet()) {
                 Value oldValue = oldOut.get(var);
                 Value newValue = newOut.get(var);
