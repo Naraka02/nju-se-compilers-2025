@@ -27,7 +27,7 @@ public class IROptimizer {
         DeadCode deadCode = new DeadCode(mainFunc);
 
         do {
-            constProp.run();
+            //constProp.run();
             //constProp.checkInOut();
             //unusedVar.run();
             deadCode.run();
