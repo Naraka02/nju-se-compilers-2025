@@ -107,11 +107,11 @@ public class IROptimizer {
                     LLVMBasicBlockRef falseBlock = getBasicBlock(LLVMGetValueName(LLVMGetOperand(inst, 2)).getString());
                     LLVMBasicBlockRef target = condVal ? trueBlock : falseBlock;
                     LLVMBuilderRef builder = LLVMCreateBuilder();
-//                    LLVMValueRef newInst = LLVMBuildBr(builder, target);
-//
-//                    LLVMPositionBuilderAtEnd(builder, getCurrentBasicBlock(inst));
-//                    LLVMInstructionRemoveFromParent(newInst);
-//                    LLVMInsertIntoBuilder(builder, newInst);
+                    LLVMValueRef newInst = LLVMBuildBr(builder, target);
+
+                    LLVMPositionBuilderAtEnd(builder, getCurrentBasicBlock(inst));
+                    LLVMInstructionRemoveFromParent(newInst);
+                    LLVMInsertIntoBuilder(builder, newInst);
                 }
             }
         }
