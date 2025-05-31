@@ -105,10 +105,11 @@ public class UnusedVar {
                     continue;
                 }
                 if (opcode == LLVMStore) {
-                    LLVMValueRef operand = LLVMGetOperand(inst, 1);
+                    LLVMValueRef operand = LLVMGetOperand(inst, 0);
                     if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
                         count++;
                     }
+                    continue;
                 }
                 int numOperands = LLVMGetNumOperands(inst);
                 for (int i = 0; i < numOperands; i++) {
