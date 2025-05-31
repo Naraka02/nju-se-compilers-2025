@@ -77,6 +77,7 @@ public class IROptimizer {
     }
 
     private void removeUnreachableBlocks() {
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
@@ -94,9 +95,12 @@ public class IROptimizer {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
+                    blocksToRemove.add(target);
                 } else if (numSuccessors == 2 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
                     int condValue = (int) LLVMConstIntGetZExtValue(LLVMGetOperand(terminator, 0));
-                    LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, condValue == 0 ? 1 : 0);
+                    LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
+                    LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
+                    LLVMBasicBlockRef target = (condValue != 0) ? trueBlock : falseBlock;
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
@@ -108,8 +112,14 @@ public class IROptimizer {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
+                    blocksToRemove.add(falseBlock);
+                    blocksToRemove.add(trueBlock);
                 }
             }
+        }
+
+        for (LLVMBasicBlockRef block : blocksToRemove) {
+            LLVMRemoveBasicBlockFromParent(block);
         }
     }
 
