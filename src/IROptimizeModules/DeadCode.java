@@ -133,15 +133,18 @@ public class DeadCode {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
-//                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-//                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-//                        optimized = true;
-//                    }
-//                    firstInst = LLVMGetFirstInstruction(falseBlock);
-//                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-//                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
-//                        optimized = true;
-//                    }
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        optimized = true;
+                    }
+                    firstInst = LLVMGetFirstInstruction(falseBlock);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
+                        optimized = true;
+                    }
+                    if (LLVMGetSuccessor(terminator, 0).equals(LLVMGetSuccessor(terminator, 1))) {
+                        System.out.println("hi");
+                    }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
                 }
