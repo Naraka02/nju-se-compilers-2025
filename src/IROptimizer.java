@@ -75,7 +75,7 @@ public class IROptimizer {
     private void removeDeadCode() {
         removeUnreachableBlocks();
 
-        removeRedundantBranches();
+        //removeRedundantBranches();
     }
 
     private void removeUnreachableBlocks() {
@@ -157,7 +157,7 @@ public class IROptimizer {
         }
 
         for (LLVMBasicBlockRef block : blocksToRemove) {
-            //LLVMRemoveBasicBlockFromParent(block);
+            LLVMRemoveBasicBlockFromParent(block);
         }
     }
 
