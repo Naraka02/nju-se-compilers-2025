@@ -12,7 +12,5 @@ while.body:                                       ; preds = %while.cond
   br label %while.cond
 
 while.end:                                        ; preds = %while.cond
-  %lnot = xor i1 true, true
-  %zext = zext i1 %lnot to i32
-  ret i32 %zext
+  ret i32 0
 }
