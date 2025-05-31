@@ -452,6 +452,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         }
 
         int intValue = (int) value;
+        System.out.println("Converted number: " + intValue);
         return i32.getConstant(intValue, false);
     }
 
