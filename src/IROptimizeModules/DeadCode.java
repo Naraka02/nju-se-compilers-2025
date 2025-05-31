@@ -161,7 +161,7 @@ public class DeadCode {
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
             if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                 System.out.println(LLVMGetBasicBlockName(bb).getString());
-                List<LLVMBasicBlockRef> pred = preds.get(bb);
+                Set<LLVMBasicBlockRef> pred = preds.get(bb);
                 for (LLVMBasicBlockRef predBlock : pred) {
                     LLVMValueRef lastInst = LLVMGetLastInstruction(predBlock);
                     LLVMSetSuccessor(lastInst, 0, LLVMGetSuccessor(firstInst, 0));
@@ -183,7 +183,7 @@ public class DeadCode {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
                 for (int i = 0; i < numSuccessors; i++) {
                     LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
-                    preds.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                    preds.computeIfAbsent(succ, k -> new HashSet<>()).add(bb);
                 }
             }
         }
