@@ -157,6 +157,12 @@ public class IROptimizer {
                     } else {
                         Map<LLVMValueRef, Value> predOut = out.get(pred);
                         for (LLVMValueRef var : predOut.keySet()) {
+                            System.out.println("Merging " + LLVMGetValueName(var).getString() + " from predecessor " + LLVMGetValueName(pred).getString());
+                        }
+                        for (LLVMValueRef var : newIn.keySet()) {
+                            System.out.println("Current value for " + LLVMGetValueName(var).getString() + ": " + newIn.get(var).getConstant());
+                        }
+                        for (LLVMValueRef var : predOut.keySet()) {
                             newIn.put(var, meet(newIn.get(var), predOut.get(var)));
                         }
                     }
@@ -197,7 +203,6 @@ public class IROptimizer {
     }
 
     private Value meet(Value a, Value b) {
-        System.out.println("Meet: " + a + " and " + b);
         if (a.equals(b)) return a;
         if (a.isUNDEF()) return b;
         if (b.isUNDEF()) return a;
