@@ -36,8 +36,14 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  br label %WhileLoop
+  br label %WhileCond
 
-WhileLoop:                                        ; preds = %WhileLoop, %mainEntry
-  br label %WhileLoop
+WhileCond:                                        ; preds = %WhileLoop, %mainEntry
+  br i1 true, label %WhileLoop, label %WhileMerge
+
+WhileLoop:                                        ; preds = %WhileCond
+  br label %WhileCond
+
+WhileMerge:                                       ; preds = %WhileCond
+  ret i32 0
 }

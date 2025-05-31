@@ -359,13 +359,14 @@ public class ConstProp {
             case LLVMStore: {
                 LLVMValueRef op1 = LLVMGetOperand(inst, 0);
                 LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+                String op1Name = LLVMGetValueName(op1).getString();
                 String op2Name = LLVMGetValueName(op2).getString();
 
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(op1)));
-                } else if (inVals.containsKey(op2Name) && inVals.get(op2Name).isConst()) {
-                    vals.put(op2Name, new Value(inVals.get(op2Name).getConstant()));
-                } else if (inVals.containsKey(op2Name) && inVals.get(op2Name).isNAC()) {
+                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isConst()) {
+                    vals.put(op2Name, new Value(inVals.get(op1Name).getConstant()));
+                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isNAC()) {
                     vals.put(op2Name, Value.NAC);
                 } else {
                     vals.put(op2Name, Value.UNDEF);
