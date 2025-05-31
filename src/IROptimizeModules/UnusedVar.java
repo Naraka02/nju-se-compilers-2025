@@ -73,6 +73,10 @@ public class UnusedVar {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int numOperands = LLVMGetNumOperands(inst);
+                int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMBr) {
+                    continue;
+                }
                 if (!LLVMGetValueName(inst).getString().isEmpty()) {
                     allVars.add(inst);
                 }
