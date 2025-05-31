@@ -381,8 +381,10 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
             Value lVal = visit(ctx.lVal());
             return builder.buildLoad(lVal, Option.of("tmp_"));
         } else if (ctx.unaryOp() != null) {
+            if (ctx.getText().equals("-2147483648")) {
+                return i32.getConstant(Integer.MIN_VALUE, false);
+            }
             Value operand = visit(ctx.exp(0));
-            System.out.println("Unary operation: " + ctx.getText());
             switch (ctx.unaryOp().getText()) {
                 case "-": return builder.buildIntSub(
                         i32.getConstant(0, false),
