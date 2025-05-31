@@ -1,20 +1,12 @@
+int global = 10;
+
 int main() {
-    const int a = 5;
-    int b = a * 2;  // b=10
-    int c = b + 3;  // c=13
+    const int N = 100;
+    int sum = 0;
 
-    // 首次条件为假的循环
-    while (c < 10) {
-        b = b + 1;
+    while (global < 15) {
+        global = global + 1;
     }
 
-    // 未使用的计算结果
-    int d = b * c;
-
-    // 条件永远为真的分支
-    if (a * 2 == b) {
-        return d - d;  // 总是返回0
-    } else {
-        return 1;  // 死代码
-    }
+    return sum * 0;  // 总是返回0
 }
