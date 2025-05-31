@@ -14,7 +14,6 @@ public class ConstProp {
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
     Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> cfg = new HashMap<>();
-    Map<LLVMValueRef, Map<String, Integer>> firstVals = new HashMap<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -141,14 +140,6 @@ public class ConstProp {
                             newIn.put(var, predOut.get(var));
                         }
                         newIn.put(var, meet(newIn.get(var), predOut.get(var)));
-                        if (!firstVals.containsKey(inst)) {
-                            firstVals.put(inst, new HashMap<>());
-                        }
-                        if (!firstVals.get(inst).containsKey(var)) {
-                            if (newIn.get(var).isConst()) {
-                                firstVals.get(inst).put(var, newIn.get(var).getConstant());
-                            }
-                        }
                     }
                 }
             }
@@ -194,19 +185,6 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
-                if (LLVMGetBasicBlockName(bb).getString().startsWith("while.cond")) {
-                    if (opcode == LLVMBr) {
-                        LLVMValueRef op = LLVMGetOperand(inst, 0);
-                        String opName = LLVMGetValueName(op).getString();
-                        if (firstVals.get(inst).containsKey(opName)) {
-                            if (firstVals.get(inst).get(opName) == 0) {
-                                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(op), 0, 0);
-                                LLVMReplaceAllUsesWith(op, constInst);
-
-                            }
-                        }
-                    }
-                }
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                     continue;
                 }
