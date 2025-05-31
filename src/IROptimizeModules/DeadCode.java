@@ -104,10 +104,12 @@ public class DeadCode {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        queue.add(bb);
+                        visited.put(bb, false);
                         optimized = true;
+                    } else {
+                        queue.add(target);
                     }
-                    queue.add(bb);
-                    visited.put(bb, false);
                 } else if (numSuccessors == 2) {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
