@@ -137,7 +137,7 @@ public class ConstProp {
 
             // 添加所有前驱（直到header）
             for (LLVMBasicBlockRef pred : getPredecessors(current)) {
-                if (!loopBody.contains(pred) {
+                if (!loopBody.contains(pred)) {
                     queue.add(pred);
                 }
             }
