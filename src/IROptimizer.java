@@ -97,6 +97,7 @@ public class IROptimizer {
                     LLVMInstructionEraseFromParent(terminator);
                 }
             }
+            System.out.println("Basic Block: " + LLVMGetBasicBlockName(bb).getString());
         }
     }
 
