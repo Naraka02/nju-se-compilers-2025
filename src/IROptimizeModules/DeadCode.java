@@ -155,26 +155,6 @@ public class DeadCode {
             }
         }
 
-        getPreds();
-        List<LLVMBasicBlockRef> toRemove = new ArrayList<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            getPreds();
-            LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
-            if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                System.out.println(LLVMGetBasicBlockName(bb).getString());
-                Set<LLVMBasicBlockRef> pred = preds.get(bb);
-                for (LLVMBasicBlockRef predBlock : pred) {
-                    LLVMValueRef lastInst = LLVMGetLastInstruction(predBlock);
-                    LLVMSetSuccessor(lastInst, 0, LLVMGetSuccessor(firstInst, 0));
-                    System.out.println(LLVMGetBasicBlockName(predBlock).getString());
-                }
-                toRemove.add(bb);
-                System.out.println();
-            }
-        }
-        for (LLVMBasicBlockRef bb : toRemove) {
-            LLVMRemoveBasicBlockFromParent(bb);
-        }
 
     }
 
