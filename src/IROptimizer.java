@@ -103,8 +103,12 @@ public class IROptimizer {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
 
-                    System.out.println("Condition value: " + condValue);
-                    System.out.println("True block: " + LLVMGetBasicBlockName(trueBlock).getString());
+                    LLVMBasicBlockRef targetBlock = (condValue != 0) ? trueBlock : falseBlock;
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMValueRef inst = LLVMBuildBr(builder, targetBlock);
+                    LLVMPositionBuilderAtEnd(builder, bb);
+                    LLVMInstructionRemoveFromParent(inst);
+                    LLVMInsertIntoBuilder(builder, inst);
 
                 }
             }
