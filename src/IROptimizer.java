@@ -26,10 +26,10 @@ public class IROptimizer {
         //constProp.checkInOut();
 
         UnusedVar unusedVar = new UnusedVar(mainFunc);
-        //unusedVar.run();
+        unusedVar.run();
 
         DeadCode deadCode = new DeadCode(mainFunc);
-        //deadCode.run();
+        deadCode.run();
 
         return module;
     }
