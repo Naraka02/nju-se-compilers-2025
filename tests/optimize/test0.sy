@@ -1,30 +1,31 @@
 int main() {
-    const int N = 100;
-    int counter = 0;
-    int unused = 0;
+    const int a = 5;
+    int b = a * 2;  // 10
+    int c = b - 3;  // 7
 
-    int i = 0;
-    int j = 0;
-    while (i < N) {
-        // 内层死循环
-        while(j < i) {
-            // 条件永远为假
-            if (0) {
-                counter = i * j + counter;
-            }
-            unused = unused + 1;
-            j = j + 1;
+    // 条件分支1
+    if (b > 8) {  // 10>8 -> 真
+        int d = c * 2;  // 14
+        int e = d + a;  // 19
+
+        // 条件分支2 (嵌套)
+        if (e < 20) {  // 19<20 -> 真
+            int f = e - c;  // 12
+            int g = f * 2;  // 24
+
+            // 未使用的计算结果
+            int h = g * f;  // 24*12=288
+        } else {
+            // 死代码
+            int i = e * 100;
         }
-
-        // 未使用的结果
-        int temp = i * i;
-        i = i + 1;
-    }
-
-    // 死代码：依赖未修改的变量
-    if (counter == 0) {
-        return unused * 0;  // 总是返回0
     } else {
-        return counter;  // 不可达
+        // 不可达分支
+        int j = b * 10;
     }
+
+    // 未使用的最终结果
+    int k = c + b;
+
+    return 0;
 }
