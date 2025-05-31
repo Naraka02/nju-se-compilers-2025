@@ -98,8 +98,8 @@ public class IROptimizer {
                 }
             }
             System.out.println("Basic Block: " + LLVMGetBasicBlockName(bb).getString());
-            System.out.println("  Terminator: " + (LLVMGetBasicBlockTerminator(bb) != null ? LLVMGetValueName(LLVMGetBasicBlockTerminator(bb)).getString() : "None"));
         }
+        System.out.println("Dead code removal complete.");
     }
 
     private void removeUnreachableBlocks() {
