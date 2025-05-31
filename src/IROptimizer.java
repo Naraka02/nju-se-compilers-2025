@@ -54,7 +54,7 @@ public class IROptimizer {
             }
             if (count == 0) {
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
-                //LLVMReplaceAllUsesWith(var, constInst);
+                LLVMReplaceAllUsesWith(var, constInst);
             }
         }
     }
