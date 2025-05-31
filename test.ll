@@ -3,10 +3,6 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  %N = alloca i32, align 4
-  store i32 100, i32* %N, align 4
-  %counter = alloca i32, align 4
-  store i32 0, i32* %counter, align 4
   %unused = alloca i32, align 4
   store i32 0, i32* %unused, align 4
   %i = alloca i32, align 4
@@ -36,11 +32,6 @@ IfFalse:                                          ; preds = %WhileCond2
   br label %WhileCond2
 
 WhileMerge:                                       ; preds = %WhileCond2
-  %temp = alloca i32, align 4
-  %AccessLoad14 = load i32, i32* %i, align 4
-  %AccessLoad15 = load i32, i32* %i, align 4
-  %Mul16 = mul i32 %AccessLoad14, %AccessLoad15
-  store i32 %Mul16, i32* %temp, align 4
   %AccessLoad17 = load i32, i32* %i, align 4
   %Add18 = add i32 %AccessLoad17, 1
   store i32 %Add18, i32* %i, align 4

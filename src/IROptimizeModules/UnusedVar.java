@@ -38,8 +38,8 @@ public class UnusedVar {
         List<LLVMValueRef> toRemove = new ArrayList<>();
 
         for (LLVMValueRef var : allVars) {
-            System.out.println(LLVMGetValueName(var).getString());
-            System.out.println(getVarUseCount(var));
+//            System.out.println(LLVMGetValueName(var).getString());
+//            System.out.println(getVarUseCount(var));
             if (getVarUseCount(var) > 0) {
                 continue;
             }
@@ -106,6 +106,7 @@ public class UnusedVar {
                 }
                 if (opcode == LLVMStore) {
                     LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                    System.out.println(LLVMGetValueName(operand).getString());
                     if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
                         count++;
                     }
