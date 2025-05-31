@@ -54,7 +54,7 @@ public class IROptimizer {
     private final Set<LLVMValueRef> globalVars = new HashSet<>();
     private final Set<LLVMValueRef> allVars = new HashSet<>();
     private final Set<LLVMBasicBlockRef> allBlocks = new HashSet<>();
-    private final Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> cfg = new HashMap<>();
+    private Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> cfg = new HashMap<>();
 
     public Module optimize(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
@@ -79,10 +79,40 @@ public class IROptimizer {
     }
 
     private void removeDeadCode(LLVMValueRef func) {
-        removeUnreachableBlocks(func);
+        boolean changed;
+        do {
+            changed = removeUnreachableBlocks(func);
+        } while (changed);
+        optimizeBranch();
+        buildCFG(func);
+        for (LLVMBasicBlockRef bb : allBlocks) {
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                allInstructions.add(inst);
+            }
+        }
     }
 
-    private void removeUnreachableBlocks(LLVMValueRef func) {
+    private void optimizeBranch() {
+        for (LLVMBasicBlockRef bb : allBlocks) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                if (numSuccessors == 3 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
+                    LLVMValueRef cond = LLVMGetOperand(terminator, 0);
+                    int condValue = (int) LLVMConstIntGetZExtValue(cond);
+                    LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
+                    LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
+                    LLVMBasicBlockRef nextBlock = LLVMGetSuccessor(terminator, 2);
+
+                    System.out.println("Condition value: " + condValue);
+                    System.out.println("True block: " + LLVMGetBasicBlockName(trueBlock).getString());
+
+                }
+            }
+        }
+    }
+
+    private boolean removeUnreachableBlocks(LLVMValueRef func) {
         Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
         LLVMBasicBlockRef entryBlock = LLVMGetEntryBasicBlock(func);
@@ -114,6 +144,7 @@ public class IROptimizer {
                 allInstructions.remove(inst);
             }
         }
+        return !toRemove.isEmpty();
     }
 
     private void collectAllVars() {
@@ -391,6 +422,7 @@ public class IROptimizer {
     }
 
     private void buildCFG(LLVMValueRef func) {
+        cfg = new HashMap<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
