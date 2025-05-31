@@ -124,6 +124,7 @@ public class DeadCode {
                     } else {
                         LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                            System.out.println(LLVMPrintValueToString(terminator).getString());
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
                             toRemove.add(target);
                         }
