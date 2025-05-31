@@ -133,6 +133,9 @@ public class ConstProp {
             if (predecessors.get(inst) == null) {
                 newIn = in.get(inst);
             } else {
+                if (instName.equals("cmp14")) {
+                    System.out.println("Processing cmp14: " + instName);
+                }
                 for (LLVMValueRef pred : predecessors.get(inst)) {
                     Map<String, Value> predOut = out.get(pred);
                     for (String var : predOut.keySet()) {
