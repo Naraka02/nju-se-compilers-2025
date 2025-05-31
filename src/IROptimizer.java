@@ -197,6 +197,7 @@ public class IROptimizer {
     }
 
     private Value meet(Value a, Value b) {
+        System.out.println("Meet: " + a + " and " + b);
         if (a.equals(b)) return a;
         if (a.isUNDEF()) return b;
         if (b.isUNDEF()) return a;
