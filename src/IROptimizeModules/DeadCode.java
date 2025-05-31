@@ -31,7 +31,6 @@ public class DeadCode {
 
     private void connectOneWayBranch() {
         Map<LLVMBasicBlockRef, Integer> predCount = new HashMap<>();
-        // 统计每个块的前驱数
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
@@ -42,7 +41,7 @@ public class DeadCode {
                 }
             }
         }
-        // 合并只有一个前驱和一个后继的块
+
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; ) {
             LLVMBasicBlockRef next = LLVMGetNextBasicBlock(bb);
             if (predCount.getOrDefault(bb, 0) == 1) {
