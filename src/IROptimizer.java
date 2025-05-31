@@ -224,6 +224,7 @@ public class IROptimizer {
             case LLVMMul:
             case LLVMSDiv:
             case LLVMSRem:
+            case LLVMXor:
                 Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1);
                 Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2);
                 if (vx.isConst() && vy.isConst()) {
@@ -248,6 +249,15 @@ public class IROptimizer {
                     vals.put(inst, evaluateIcmp(inst, cmpX, cmpY));
                 } else if (cmpX.isNAC() || cmpY.isNAC()) {
                     vals.put(inst, Value.NAC);
+                } else {
+                    vals.put(inst, Value.UNDEF);
+                }
+                break;
+            case LLVMZExt:
+            case LLVMSExt:
+                Value extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1);
+                if (extVal.isConst()) {
+                    vals.put(inst, new Value(extVal.getConstant()));
                 } else {
                     vals.put(inst, Value.UNDEF);
                 }
@@ -329,6 +339,8 @@ public class IROptimizer {
                     return Value.NAC;
                 }
                 return new Value(vx.getConstant() % vy.getConstant());
+            case LLVMXor:
+                return new Value(vx.getConstant() ^ vy.getConstant());
             default:
                 return Value.UNDEF;
         }
