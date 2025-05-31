@@ -7,19 +7,6 @@ mainEntry:
   store i32 0, i32* %i, align 4
   br label %if.else
 
-if.then:                                          ; No predecessors!
-  br label %while.cond
-
-while.cond:                                       ; preds = %while.body, %if.then
-  br label %while.body
-
-while.body:                                       ; preds = %while.cond
-  br label %while.cond
-
-while.end:                                        ; No predecessors!
-  store i32 20, i32* %i, align 4
-  br label %if.end
-
 if.else:                                          ; preds = %mainEntry
   store i32 10, i32* %i, align 4
   br label %if.end
