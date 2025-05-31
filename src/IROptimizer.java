@@ -30,6 +30,8 @@ public class IROptimizer {
 
         DeadCode deadCode = new DeadCode(mainFunc);
         deadCode.run();
+
+        constProp.run(); // Run ConstProp again to catch any new constants created by previous optimizations
         return module;
     }
 
