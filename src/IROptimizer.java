@@ -61,7 +61,7 @@ public class IROptimizer {
         LLVMValueRef mainFunc = LLVMGetFirstFunction(module.getRef());
         buildCFG(mainFunc);
         handleGlobalVars();
-        constProp();
+        //constProp();
 
         collectAllVars();
         removeUnusedVars();
