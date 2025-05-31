@@ -1,15 +1,20 @@
-int global_c = 0;
 int main() {
-    global_c = 15;
-    int i = 0;
-    while (i < 5) {
-        global_c = global_c + i;
-        i = i + 1;
+    const int a = 5;
+    int b = a * 2;  // b=10
+    int c = b + 3;  // c=13
+
+    // 首次条件为假的循环
+    while (c < 10) {
+        b = b + 1;
     }
-    if (global_c > 20) {
-        return 1;
+
+    // 未使用的计算结果
+    int d = b * c;
+
+    // 条件永远为真的分支
+    if (a * 2 == b) {
+        return d - d;  // 总是返回0
     } else {
-        global_c = 0;
+        return 1;  // 死代码
     }
-    int i = 0;
 }
