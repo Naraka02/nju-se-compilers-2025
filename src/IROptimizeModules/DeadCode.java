@@ -127,7 +127,7 @@ public class DeadCode {
                             System.out.println(LLVMPrintValueToString(firstInst).getString());
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
                             System.out.println(LLVMPrintValueToString(terminator).getString());
-                            optimized = true;
+                            //optimized = true;
                         }
                         queue.add(LLVMGetSuccessor(terminator, 0));
                     }
