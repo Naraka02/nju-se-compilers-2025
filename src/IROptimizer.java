@@ -119,7 +119,7 @@ public class IROptimizer {
         }
 
         for (LLVMBasicBlockRef block : blocksToRemove) {
-            LLVMRemoveBasicBlockFromParent(block);
+            //LLVMRemoveBasicBlockFromParent(block);
         }
     }
 
