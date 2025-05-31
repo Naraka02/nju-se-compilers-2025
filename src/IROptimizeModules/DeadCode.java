@@ -161,7 +161,7 @@ public class DeadCode {
             if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                 List<LLVMBasicBlockRef> pred = preds.get(bb);
                 for (LLVMBasicBlockRef predBlock : pred) {
-                    LLVMValueRef lastInst = LLVMGetLastInstruction(bb);
+                    LLVMValueRef lastInst = LLVMGetLastInstruction(predBlock);
                     LLVMSetSuccessor(lastInst, 0, LLVMGetSuccessor(firstInst, 0));
                 }
             }
