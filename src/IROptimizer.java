@@ -97,8 +97,7 @@ public class IROptimizer {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
-                System.out.println(numSuccessors);
-                if (numSuccessors == 3 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
+                if (numSuccessors == 2 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
                     LLVMValueRef cond = LLVMGetOperand(terminator, 0);
                     int condValue = (int) LLVMConstIntGetZExtValue(cond);
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
