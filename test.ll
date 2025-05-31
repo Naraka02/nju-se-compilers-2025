@@ -34,7 +34,6 @@ IfFalse:                                          ; preds = %WhileCond2
 WhileMerge:                                       ; preds = %WhileCond2
   %AccessLoad14 = load i32, i32* %i, align 4
   %AccessLoad15 = load i32, i32* %i, align 4
-  %Mul16 = mul i32 %AccessLoad14, %AccessLoad15
   %AccessLoad17 = load i32, i32* %i, align 4
   %Add18 = add i32 %AccessLoad17, 1
   store i32 %Add18, i32* %i, align 4
