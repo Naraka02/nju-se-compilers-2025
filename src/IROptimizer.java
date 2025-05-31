@@ -12,6 +12,7 @@ import static org.bytedeco.llvm.global.LLVM.*;
 public class IROptimizer {
     private final Set<LLVMValueRef> globalVars = new HashSet<>();
     private LLVMValueRef mainFunc;
+    boolean optimized = false;
 
     public Module optimize(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
@@ -22,16 +23,15 @@ public class IROptimizer {
         handleGlobalVars();
 
         ConstProp constProp = new ConstProp(mainFunc);
-        constProp.run();
-        //constProp.checkInOut();
-
         UnusedVar unusedVar = new UnusedVar(mainFunc);
-        unusedVar.run();
-
         DeadCode deadCode = new DeadCode(mainFunc);
-        deadCode.run();
-        constProp.run();
-        unusedVar.run();
+
+        do {
+            constProp.run();
+            unusedVar.run();
+            deadCode.run();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+        } while (optimized);
         return module;
     }
 

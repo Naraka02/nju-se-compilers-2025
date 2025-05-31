@@ -12,6 +12,11 @@ import static org.bytedeco.llvm.global.LLVM.LLVMRemoveBasicBlockFromParent;
 public class DeadCode {
     private final LLVMValueRef mainFunc;
     private final Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> preds = new HashMap<>();
+    private boolean optimized = false;
+
+    public boolean isOptimized() {
+        return optimized;
+    }
 
     public DeadCode(LLVMValueRef mainFunc) {
         this.mainFunc = mainFunc;
@@ -38,6 +43,7 @@ public class DeadCode {
                     LLVMPositionBuilderAtEnd(builder, bb);
                     LLVMBuildBr(builder, target);
                     LLVMInstructionEraseFromParent(terminator);
+                    optimized = true;
                 }
             }
         }
@@ -76,6 +82,7 @@ public class DeadCode {
                 LLVMInstructionEraseFromParent(inst);
             }
             LLVMRemoveBasicBlockFromParent(block);
+            optimized = true;
         }
     }
 
@@ -111,6 +118,7 @@ public class DeadCode {
                         }
                         queue.add(bb);
                         visited.put(bb, false);
+                        optimized = true;
                     } else {
                         queue.add(target);
                     }

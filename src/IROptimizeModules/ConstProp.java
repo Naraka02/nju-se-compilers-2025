@@ -14,6 +14,11 @@ public class ConstProp {
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
     Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> cfg = new HashMap<>();
+    private boolean optimized = false;
+
+    public boolean isOptimized() {
+        return optimized;
+    }
 
     public ConstProp(LLVMValueRef mainFunc) {
         this.mainFunc = mainFunc;
@@ -195,6 +200,7 @@ public class ConstProp {
             }
         }
         for (LLVMValueRef inst : toRemove) {
+            optimized = true;
             LLVMInstructionEraseFromParent(inst);
         }
     }

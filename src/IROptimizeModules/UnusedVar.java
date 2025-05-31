@@ -13,6 +13,11 @@ import static org.bytedeco.llvm.global.LLVM.*;
 public class UnusedVar {
     private final LLVMValueRef mainFunc;
     private final Set<LLVMValueRef> allVars = new HashSet<>();
+    private boolean optimized = false;
+
+    public boolean isOptimized() {
+        return optimized;
+    }
 
     public UnusedVar(LLVMValueRef mainFunc) {
         this.mainFunc = mainFunc;
@@ -53,6 +58,7 @@ public class UnusedVar {
         }
         for (LLVMValueRef inst : toRemove) {
             LLVMInstructionEraseFromParent(inst);
+            optimized = true;
         }
     }
 
