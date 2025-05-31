@@ -147,6 +147,8 @@ public class DeadCode {
                         LLVMInstructionEraseFromParent(terminator);
                         LLVMPositionBuilderAtEnd(builder, bb);
                         LLVMBuildBr(builder, LLVMGetSuccessor(terminator, 0));
+                        queue.add(LLVMGetSuccessor(terminator, 0));
+                        continue;
                     }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
