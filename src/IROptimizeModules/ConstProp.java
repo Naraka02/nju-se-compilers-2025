@@ -165,7 +165,7 @@ public class ConstProp {
         }
 
         replaceConstants();
-        removeDeadLoops(); // 直接删除无效循环
+        //removeDeadLoops(); // 直接删除无效循环
     }
 
     // 新增：直接删除无效的while循环
