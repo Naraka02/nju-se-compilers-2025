@@ -9,7 +9,15 @@ mainEntry:
   store i32 0, i32* %counter, align 4
   %temp = alloca i32, align 4
   store i32 0, i32* %temp, align 4
+  br label %if.else
+
+if.else:                                          ; preds = %mainEntry
+  br label %if.then7
+
+if.then7:                                         ; preds = %if.else
   store i32 10, i32* %result, align 4
+  store i32 5, i32* %temp, align 4
+  br label %if.end
 
 if.end:                                           ; preds = %if.else12, %if.then7
   br label %if.end13
