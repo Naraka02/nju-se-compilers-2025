@@ -10,14 +10,10 @@ mainEntry:
   %temp = alloca i32, align 4
   store i32 0, i32* %temp, align 4
   store i32 10, i32* %result, align 4
-
-if.end:                                           ; preds = %if.then7
-  br label %if.end13
-
-if.end13:                                         ; preds = %if.end, %if.then
+  store i32 5, i32* %temp, align 4
   br label %while.cond
 
-while.cond:                                       ; preds = %if.end30, %if.end13
+while.cond:                                       ; preds = %if.end30, %mainEntry
   %tmp_14 = load i32, i32* %counter, align 4
   %cmp16 = icmp slt i32 %tmp_14, 3
   br i1 %cmp16, label %while.body, label %while.end
