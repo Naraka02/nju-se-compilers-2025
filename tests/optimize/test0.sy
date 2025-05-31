@@ -1,25 +1,8 @@
 int main() {
-    const int start = 5;
-    int current = start;
-    int count = 0;
-
-    // 条件永远为真的循环（但可优化）
-    while (count < 10) {
-        // 递归计算
-        current = (current * 2) - start;  // 5→5, 5→5, ...
-        count = count + 1;
-
-        // 复杂条件（可简化为常量）
-        if (current == start) {
-            int temp = count * 10;  // 10,20,...,100
-        } else {
-            // 死代码
-            int temp = current * 100;
-        }
+    int i = 10;
+    // 首次条件即为false
+    while (i < 5) {
+        i = i + 1;
     }
-
-    // 未使用的最终结果
-    int result = current;
-
     return 0;
 }
