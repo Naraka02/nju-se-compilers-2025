@@ -354,9 +354,10 @@ public class IROptimizer {
                 prevInst = inst;
 
                 if (inst == LLVMGetBasicBlockTerminator(bb)) {
+                    System.out.println("Adding edge from " + LLVMGetValueName(inst).getString() + " to " + LLVMGetValueName(firstSuccInst).getString());
                     for (LLVMBasicBlockRef succ : bbSuccs.getOrDefault(bb, Collections.emptySet())) {
                         LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succ);
-                        System.out.println("Adding edge from " + LLVMGetValueName(inst).getString() + " to " + LLVMGetValueName(firstSuccInst).getString());
+
                         if (firstSuccInst != null) {
                             addEdge(inst, firstSuccInst);
                         }
