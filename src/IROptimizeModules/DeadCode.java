@@ -25,7 +25,7 @@ public class DeadCode {
         optimized = false;
         markUnreachableBlocks();
         removeUnreachableBlocks();
-        removeRedundantBranches();
+        //removeRedundantBranches();
         connectOneWayBranch();
     }
 
