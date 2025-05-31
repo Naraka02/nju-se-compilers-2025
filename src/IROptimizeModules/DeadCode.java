@@ -93,6 +93,7 @@ public class DeadCode {
         Deque<LLVMBasicBlockRef> queue = new LinkedList<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
         Map<LLVMBasicBlockRef, Boolean> visited = new HashMap<>();
+        List<LLVMBasicBlockRef> toRemove = new ArrayList<>();
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef bb = queue.poll();
@@ -124,7 +125,7 @@ public class DeadCode {
                         LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                            LLVMRemoveBasicBlockFromParent(target);
+                            toRemove.add(target);
                         }
                         queue.add(LLVMGetSuccessor(terminator, 0));
                     }
@@ -134,17 +135,21 @@ public class DeadCode {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                        LLVMRemoveBasicBlockFromParent(trueBlock);
+                        toRemove.add(trueBlock);
                     }
                     firstInst = LLVMGetFirstInstruction(falseBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
-                        LLVMRemoveBasicBlockFromParent(falseBlock);
+                        toRemove.add(falseBlock);
                     }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
                 }
             }
+        }
+
+        for (LLVMBasicBlockRef bb : toRemove) {
+            LLVMRemoveBasicBlockFromParent(bb);
         }
     }
 
