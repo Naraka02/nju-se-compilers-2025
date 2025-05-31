@@ -76,7 +76,6 @@ public class IROptimizer {
         removeUnusedVars();
 
         removeDeadCode(mainFunc);
-        constProp();
         return module;
     }
 
@@ -88,6 +87,23 @@ public class IROptimizer {
         optimizeBranch();
         buildCFG(func);
         removeUnreachableBlocks(func);
+        removeRedundantBranch();
+    }
+
+    private void removeRedundantBranch() {
+        for (LLVMBasicBlockRef bb : allBlocks) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                if (numSuccessors == 1) {
+                    LLVMBasicBlockRef singleSuccessor = LLVMGetSuccessor(terminator, 0);
+                    LLVMInstructionEraseFromParent(terminator);
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(singleSuccessor); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        LLVMInsertIntoBuilder(LLVMCreateBuilder(), inst);
+                    }
+                }
+            }
+        }
     }
 
     private void optimizeBranch() {
