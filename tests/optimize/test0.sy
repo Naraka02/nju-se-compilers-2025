@@ -9,7 +9,7 @@ int main() {
         // 内层死循环
         while(j < i) {
             // 条件永远为假
-            if (j > i) {
+            if (0) {
                 counter = i * j + counter;
             }
             unused = unused + 1;
