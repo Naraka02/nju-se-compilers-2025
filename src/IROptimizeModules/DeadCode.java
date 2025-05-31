@@ -86,50 +86,48 @@ public class DeadCode {
     }
 
     private void removeRedundantBranches() {
-        Set<LLVMBasicBlockRef> visited = new HashSet<>();
-        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        Deque<LLVMBasicBlockRef> queue = new LinkedList<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
+        Map<LLVMBasicBlockRef, Boolean> visited = new HashMap<>();
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef bb = queue.poll();
-            if (!visited.add(bb)) continue;
-
+            if (visited.getOrDefault(bb, false)) {
+                continue;
+            }
+            visited.put(bb, true);
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
-
                 if (numSuccessors == 1) {
                     LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
-                    if (firstInst != null && LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
                         optimized = true;
                     }
-                    queue.add(LLVMGetSuccessor(terminator, 0));
+                    queue.add(bb);
+                    visited.put(bb, false);
                 } else if (numSuccessors == 2) {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
-
-                    if (trueBlock.equals(falseBlock)) {
+                    LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        optimized = true;
+                    }
+                    firstInst = LLVMGetFirstInstruction(falseBlock);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
+                        optimized = true;
+                    }
+                    if (LLVMGetSuccessor(terminator, 0).equals(LLVMGetSuccessor(terminator, 1))) {
                         LLVMBuilderRef builder = LLVMCreateBuilder();
-                        LLVMPositionBuilderAtEnd(builder, bb);
-                        LLVMBuildBr(builder, trueBlock);
                         LLVMInstructionEraseFromParent(terminator);
-                        LLVMDisposeBuilder(builder);
-                        optimized = true;
-                        queue.add(trueBlock);
+                        LLVMPositionBuilderAtEnd(builder, bb);
+                        LLVMBuildBr(builder, LLVMGetSuccessor(terminator, 0));
+                        queue.add(LLVMGetSuccessor(terminator, 0));
                         continue;
-                    }
-
-                    LLVMValueRef firstInstTrue = LLVMGetFirstInstruction(trueBlock);
-                    if (firstInstTrue != null && LLVMGetInstructionOpcode(firstInstTrue) == LLVMBr && LLVMGetNumSuccessors(firstInstTrue) == 1) {
-                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInstTrue, 0));
-                        optimized = true;
-                    }
-                    LLVMValueRef firstInstFalse = LLVMGetFirstInstruction(falseBlock);
-                    if (firstInstFalse != null && LLVMGetInstructionOpcode(firstInstFalse) == LLVMBr && LLVMGetNumSuccessors(firstInstFalse) == 1) {
-                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInstFalse, 0));
-                        optimized = true;
                     }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
