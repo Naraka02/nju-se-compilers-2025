@@ -70,11 +70,13 @@ public class IROptimizer {
             allBlocks.add(bb);
         }
         handleGlobalVars();
+
         constProp();
 
         removeUnusedVars();
 
         removeDeadCode(mainFunc);
+        constProp();
         return module;
     }
 
@@ -86,11 +88,6 @@ public class IROptimizer {
         optimizeBranch();
         buildCFG(func);
         removeUnreachableBlocks(func);
-        for (LLVMBasicBlockRef bb : allBlocks) {
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                allInstructions.add(inst);
-            }
-        }
     }
 
     private void optimizeBranch() {
