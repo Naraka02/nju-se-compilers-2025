@@ -75,6 +75,12 @@ public class UnusedVar {
                 int numOperands = LLVMGetNumOperands(inst);
                 int opcode = LLVMGetInstructionOpcode(inst);
                 if (opcode == LLVMBr) {
+                    if (numOperands == 3) {
+                        LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                        if (LLVMIsAConstant(operand) == null) {
+                            allVars.add(operand);
+                        }
+                    }
                     continue;
                 }
                 if (!LLVMGetValueName(inst).getString().isEmpty()) {
