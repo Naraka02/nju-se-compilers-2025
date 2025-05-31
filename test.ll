@@ -11,5 +11,5 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  ret i32 10961
+  ret i32 10753
 }
