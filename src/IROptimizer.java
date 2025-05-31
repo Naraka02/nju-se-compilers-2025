@@ -28,7 +28,7 @@ public class IROptimizer {
         unusedVar.run();
 
         DeadCode deadCode = new DeadCode(mainFunc);
-        //deadCode.run();
+        deadCode.run();
 
         return module;
     }
