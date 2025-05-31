@@ -26,11 +26,52 @@ public class IROptimizer {
         UnusedVar unusedVar = new UnusedVar(mainFunc);
         DeadCode deadCode = new DeadCode(mainFunc);
 
+        optimized = false;
         do {
             constProp.run();
             //constProp.checkInOut();
             unusedVar.run();
             deadCode.run();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+        } while (optimized);
+
+        optimized = true;
+        do {
+            unusedVar.run();
+            constProp.run();
+            deadCode.run();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+        } while (optimized);
+
+        optimized = true;
+        do {
+            deadCode.run();
+            unusedVar.run();
+            constProp.run();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+        } while (optimized);
+
+        optimized = true;
+        do {
+            unusedVar.run();
+            deadCode.run();
+            constProp.run();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+        } while (optimized);
+
+        optimized = true;
+        do {
+            constProp.run();
+            deadCode.run();
+            unusedVar.run();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+        } while (optimized);
+
+        optimized = true;
+        do {
+            deadCode.run();
+            constProp.run();
+            unusedVar.run();
             optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
         } while (optimized);
         return module;
