@@ -8,6 +8,6 @@ mainEntry:
 IfFalse:                                          ; preds = %mainEntry
   br label %IfMerge
 
-IfMerge:                                          ; preds = %IfFalse, %WhileMerge
+IfMerge:                                          ; preds = %IfFalse
   ret i32 10
 }
