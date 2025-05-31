@@ -198,8 +198,13 @@ public class ConstProp {
                     if (opcode == LLVMBr) {
                         LLVMValueRef op = LLVMGetOperand(inst, 0);
                         String opName = LLVMGetValueName(op).getString();
-                        System.out.println(LLVMPrintValueToString(op).getString() + " = " + opName);
-                        System.out.println(firstVals.get(inst).get(opName));
+                        if (firstVals.get(inst).containsKey(opName)) {
+                            if (firstVals.get(inst).get(opName) == 0) {
+                                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(op), 0, 0);
+                                LLVMReplaceAllUsesWith(op, constInst);
+                                toRemove.add(inst);
+                            }
+                        }
                     }
                 }
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
