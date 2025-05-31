@@ -51,7 +51,12 @@ public class UnusedVar {
                         if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
                             toRemove.add(inst);
                         }
-                    } else if (!LLVMGetValueName(inst).getString().isEmpty()) {
+                    } else if (opcode == LLVMAlloca) {
+                        if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
+                            toRemove.add(inst);
+                        }
+                    } else if (opcode == LLVMMul || opcode == LLVMLoad || opcode == LLVMAdd ||
+                                opcode == LLVMSub || opcode == LLVMSDiv || opcode == LLVMSRem) {
                         if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                             toRemove.add(inst);
                         }
