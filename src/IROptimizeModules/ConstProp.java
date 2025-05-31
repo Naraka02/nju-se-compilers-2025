@@ -18,7 +18,6 @@ public class ConstProp {
     Map<LLVMValueRef, Map<String, Integer>> firstVals = new HashMap<>();
     private boolean optimized = false;
 
-    // 新增：存储循环信息
     private final Map<LLVMBasicBlockRef, LLVMBasicBlockRef> loopHeaders = new HashMap<>();
     private final Map<LLVMBasicBlockRef, LLVMBasicBlockRef> loopLatches = new HashMap<>();
     private final Set<LLVMBasicBlockRef> deadLoops = new HashSet<>();
@@ -74,9 +73,9 @@ public class ConstProp {
     public void run() {
         initialize();
         buildCFG();
-        identifyLoops(); // 新增：识别循环
+        identifyLoops();
         constProp();
-        removeDeadLoops(); // 新增：删除无效循环
+        removeDeadLoops();
     }
 
     private void initialize() {
@@ -91,9 +90,7 @@ public class ConstProp {
         deadLoops.clear();
     }
 
-    // 新增：识别循环结构
     private void identifyLoops() {
-        // 第一步：识别循环头和回边
         Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> backEdges = new HashMap<>();
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
@@ -104,7 +101,6 @@ public class ConstProp {
             for (int i = 0; i < numSuccessors; i++) {
                 LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
 
-                // 检查是否是回边（后继支配前驱）
                 if (isReachable(succ, bb)) {
                     backEdges.computeIfAbsent(bb, k -> new HashSet<>()).add(succ);
                     loopHeaders.put(succ, bb);
@@ -113,17 +109,14 @@ public class ConstProp {
             }
         }
 
-        // 第二步：识别循环体
         for (Map.Entry<LLVMBasicBlockRef, LLVMBasicBlockRef> entry : loopHeaders.entrySet()) {
             LLVMBasicBlockRef header = entry.getKey();
             LLVMBasicBlockRef latch = entry.getValue();
 
-            // 标记循环体（从header到latch的所有路径）
             markLoopBody(header, latch);
         }
     }
 
-    // 新增：标记循环体
     private void markLoopBody(LLVMBasicBlockRef header, LLVMBasicBlockRef latch) {
         Set<LLVMBasicBlockRef> loopBody = new HashSet<>();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
@@ -135,7 +128,6 @@ public class ConstProp {
 
             loopBody.add(current);
 
-            // 添加所有前驱（直到header）
             for (LLVMBasicBlockRef pred : getPredecessors(current)) {
                 if (!loopBody.contains(pred)) {
                     queue.add(pred);
@@ -143,11 +135,9 @@ public class ConstProp {
             }
         }
 
-        // 将循环体信息存储到cfg映射中
         cfg.put(header, loopBody);
     }
 
-    // 新增：获取基本块的前驱
     private Set<LLVMBasicBlockRef> getPredecessors(LLVMBasicBlockRef bb) {
         Set<LLVMBasicBlockRef> preds = new HashSet<>();
         for (LLVMBasicBlockRef pred = LLVMGetFirstBasicBlock(mainFunc); pred != null; pred = LLVMGetNextBasicBlock(pred)) {
@@ -164,7 +154,6 @@ public class ConstProp {
         return preds;
     }
 
-    // 新增：检查从start到end是否可达
     private boolean isReachable(LLVMBasicBlockRef start, LLVMBasicBlockRef end) {
         Set<LLVMBasicBlockRef> visited = new HashSet<>();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
@@ -300,24 +289,20 @@ public class ConstProp {
         replaceConstants();
     }
 
-    // 新增：删除无效的while循环
     private void removeDeadLoops() {
         for (LLVMBasicBlockRef header : loopHeaders.keySet()) {
             LLVMValueRef branch = LLVMGetBasicBlockTerminator(header);
             if (branch == null || LLVMGetInstructionOpcode(branch) != LLVMBr) continue;
 
-            // 检查条件分支
             if (LLVMGetNumOperands(branch) == 3) {
                 LLVMValueRef cond = LLVMGetOperand(branch, 0);
 
-                // 检查条件是否为常量false
                 if (LLVMIsAConstantInt(cond) != null) {
                     long condValue = LLVMConstIntGetZExtValue(cond);
                     if (condValue == 0) {
                         deadLoops.add(header);
                     }
                 } else {
-                    // 检查条件变量是否被确定为0
                     String condName = LLVMGetValueName(cond).getString();
                     if (condName != null && !condName.isEmpty()) {
                         for (LLVMValueRef inst : LLVMGetInstructions(header)) {
@@ -334,16 +319,13 @@ public class ConstProp {
             }
         }
 
-        // 删除标记为无效的循环
         for (LLVMBasicBlockRef header : deadLoops) {
             removeLoop(header);
             optimized = true;
         }
     }
 
-    // 新增：删除循环及其相关块
     private void removeLoop(LLVMBasicBlockRef header) {
-        // 1. 获取前驱块（循环前导块）
         LLVMBasicBlockRef preheader = null;
         for (LLVMBasicBlockRef pred : getPredecessors(header)) {
             if (!cfg.get(header).contains(pred)) {
@@ -354,16 +336,14 @@ public class ConstProp {
 
         if (preheader == null) return;
 
-        // 2. 获取后继块（循环退出块）
         LLVMBasicBlockRef exitBlock = null;
         LLVMValueRef headerBranch = LLVMGetBasicBlockTerminator(header);
         if (LLVMGetNumOperands(headerBranch) == 3) {
-            exitBlock = LLVMGetSuccessor(headerBranch, 1); // 假设false分支是退出块
+            exitBlock = LLVMGetSuccessor(headerBranch, 1);
         }
 
         if (exitBlock == null) return;
 
-        // 3. 修改前导块的分支指令
         LLVMValueRef preheaderBranch = LLVMGetBasicBlockTerminator(preheader);
         if (preheaderBranch != null) {
             LLVMInstructionEraseFromParent(preheaderBranch);
@@ -374,22 +354,17 @@ public class ConstProp {
         LLVMBuildBr(builder, exitBlock);
         LLVMDisposeBuilder(builder);
 
-        // 4. 删除循环体内的所有指令（安全删除）
         Set<LLVMBasicBlockRef> loopBlocks = cfg.get(header);
         for (LLVMBasicBlockRef block : loopBlocks) {
-            // 跳过头部块，因为它已被重定向
             if (block == header) continue;
 
-            // 删除块内所有指令
             LLVMValueRef inst = LLVMGetFirstInstruction(block);
             while (inst != null) {
                 LLVMValueRef next = LLVMGetNextInstruction(inst);
                 LLVMInstructionEraseFromParent(inst);
                 inst = next;
             }
-
-            // 删除块本身
-            LLVMDeleteBasicBlock(block);
+            LLVMRemoveBasicBlockFromParent(block);
         }
     }
 
