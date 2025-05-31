@@ -9,22 +9,19 @@ import static org.bytedeco.llvm.global.LLVM.*;
 
 public class ConstProp {
     private final LLVMValueRef mainFunc;
-    private final Set<LLVMValueRef> globalVars;
     Map<LLVMValueRef, Map<String, Value>> in = new HashMap<>();
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
     Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> cfg = new HashMap<>();
-
     private boolean optimized = false;
 
     public boolean isOptimized() {
         return optimized;
     }
 
-    public ConstProp(LLVMValueRef mainFunc, Set<LLVMValueRef> globalVars) {
+    public ConstProp(LLVMValueRef mainFunc) {
         this.mainFunc = mainFunc;
-        this.globalVars = globalVars;
     }
 
     static class Value {
@@ -69,7 +66,6 @@ public class ConstProp {
 
     public void run() {
         initialize();
-        handleGlobalVars();
         buildCFG();
         constProp();
     }
@@ -83,32 +79,7 @@ public class ConstProp {
         cfg.clear();
     }
 
-    private void handleGlobalVars() {
-        for (LLVMValueRef var : globalVars) {
-            int count = 0;
-            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
-                        count++;
-                    }
-                }
-            }
-            if (count == 0) {
-                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
-                LLVMReplaceAllUsesWith(var, constInst);
-            } else {
-                Map<String, Value> inVals = new HashMap<>();
-                Map<String, Value> outVals = new HashMap<>();
-                String varName = LLVMGetValueName(var).getString();
-                if (!varName.isEmpty()) {
-                    inVals.put(varName, Value.getUNDEF());
-                    outVals.put(varName, Value.getUNDEF());
-                }
-                in.put(var, inVals);
-                out.put(var, outVals);
-            }
-        }
-    }
+
 
     public void checkInOut() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
@@ -134,8 +105,8 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int numOperands = LLVMGetNumOperands(inst);
-                Map<String, Value> inVals = in.containsKey(inst) ? in.get(inst) : new HashMap<>();
-                Map<String, Value> outVals = out.containsKey(inst) ? out.get(inst) : new HashMap<>();
+                Map<String, Value> inVals = new HashMap<>();
+                Map<String, Value> outVals = new HashMap<>();
                 String instName = LLVMGetValueName(inst).getString();
                 if (!instName.isEmpty()) {
                     inVals.put(instName, Value.getUNDEF());

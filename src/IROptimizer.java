@@ -20,13 +20,14 @@ public class IROptimizer {
         }
 
         mainFunc = LLVMGetNamedFunction(module.getRef(), "main");
+        handleGlobalVars();
 
-        ConstProp constProp = new ConstProp(mainFunc, globalVars);
+        ConstProp constProp = new ConstProp(mainFunc);
         UnusedVar unusedVar = new UnusedVar(mainFunc);
         DeadCode deadCode = new DeadCode(mainFunc);
 
         do {
-            //constProp.run();
+            constProp.run();
             //constProp.checkInOut();
             unusedVar.run();
             deadCode.run();
@@ -35,4 +36,20 @@ public class IROptimizer {
         return module;
     }
 
+    private void handleGlobalVars() {
+        for (LLVMValueRef var : globalVars) {
+            int count = 0;
+            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
+                        count++;
+                    }
+                }
+            }
+            if (count == 0) {
+                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
+                LLVMReplaceAllUsesWith(var, constInst);
+            }
+        }
+    }
 }
