@@ -1,0 +1,139 @@
+package IROptimizeModules;
+
+import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
+import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
+import org.bytedeco.llvm.LLVM.LLVMValueRef;
+
+import java.util.*;
+
+import static org.bytedeco.llvm.global.LLVM.*;
+import static org.bytedeco.llvm.global.LLVM.LLVMRemoveBasicBlockFromParent;
+
+public class DeadCode {
+    private final LLVMValueRef mainFunc;
+    private final Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> preds = new HashMap<>();
+
+    public DeadCode(LLVMValueRef mainFunc) {
+        this.mainFunc = mainFunc;
+    }
+
+    public void run() {
+        preds.clear();
+        markUnreachableBlocks();
+        removeUnreachableBlocks();
+        removeRedundantBranches();
+    }
+
+    private void markUnreachableBlocks() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                if (numSuccessors == 2 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
+                    int condValue = (int) LLVMConstIntGetZExtValue(LLVMGetOperand(terminator, 0));
+                    LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
+                    LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
+                    LLVMBasicBlockRef target = (condValue != 0) ? trueBlock : falseBlock;
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, bb);
+                    LLVMBuildBr(builder, target);
+                    LLVMInstructionEraseFromParent(terminator);
+                }
+            }
+        }
+    }
+
+    private void removeUnreachableBlocks() {
+        Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
+        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        queue.add(LLVMGetEntryBasicBlock(mainFunc));
+        reachableBlocks.add(LLVMGetEntryBasicBlock(mainFunc));
+
+        while (!queue.isEmpty()) {
+            LLVMBasicBlockRef bb = queue.poll();
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSuccessors; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                    if (!reachableBlocks.contains(succ)) {
+                        reachableBlocks.add(succ);
+                        queue.add(succ);
+                    }
+                }
+            }
+        }
+
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (!reachableBlocks.contains(bb)) {
+                blocksToRemove.add(bb);
+            }
+        }
+
+        for (LLVMBasicBlockRef block : blocksToRemove) {
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(block); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                LLVMInstructionEraseFromParent(inst);
+            }
+            LLVMRemoveBasicBlockFromParent(block);
+        }
+    }
+
+    private void removeRedundantBranches() {
+        getPreds();
+
+        Deque<LLVMBasicBlockRef> queue = new LinkedList<>();
+        queue.add(LLVMGetEntryBasicBlock(mainFunc));
+        Map<LLVMBasicBlockRef, Boolean> visited = new HashMap<>();
+
+        while (!queue.isEmpty()) {
+            LLVMBasicBlockRef bb = queue.poll();
+            if (visited.getOrDefault(bb, false)) {
+                continue;
+            }
+            visited.put(bb, true);
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                if (numSuccessors == 1) {
+                    LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                    if (preds.get(target).size() == 1) {
+                        LLVMInstructionEraseFromParent(terminator);
+                        LLVMBuilderRef builder = LLVMCreateBuilder();
+                        LLVMPositionBuilderAtEnd(builder, bb);
+                        LLVMRemoveBasicBlockFromParent(target);
+                        List<LLVMValueRef> instToMove = new ArrayList<>();
+                        for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                            instToMove.add(inst);
+                        }
+                        for (LLVMValueRef inst : instToMove) {
+                            LLVMInsertIntoBuilder(builder, inst);
+                        }
+                        queue.add(bb);
+                        visited.put(bb, false);
+                    } else {
+                        queue.add(target);
+                    }
+                } else if (numSuccessors > 1) {
+                    for (int i = 0; i < numSuccessors; i++) {
+                        LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                        queue.add(succ);
+                    }
+                }
+            }
+        }
+    }
+
+    private void getPreds() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSuccessors; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                    preds.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                }
+            }
+        }
+    }
+}
