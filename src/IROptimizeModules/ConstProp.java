@@ -194,7 +194,7 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
-                if (LLVMGetBasicBlockName(bb).getString().startsWith("while.cond")) {
+                if (LLVMGetBasicBlockName(bb).getString().startsWith("WhileCond")) {
                     if (opcode == LLVMBr) {
                         LLVMValueRef op = LLVMGetOperand(inst, 0);
                         String opName = LLVMGetValueName(op).getString();
