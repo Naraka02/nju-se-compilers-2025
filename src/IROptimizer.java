@@ -103,8 +103,8 @@ public class IROptimizer {
                 LLVMValueRef cond = LLVMGetOperand(inst, 0);
                 if (LLVMIsAConstantInt(cond) != null) {
                     boolean condVal = LLVMConstIntGetZExtValue(cond) != 0;
-                    LLVMBasicBlockRef trueBlock = getBasicBlock(LLVMGetValueName(LLVMGetOperand(inst, 3)));
-                    LLVMBasicBlockRef falseBlock = getBasicBlock(LLVMGetValueName(LLVMGetOperand(inst, 2)));
+                    LLVMBasicBlockRef trueBlock = getBasicBlock(LLVMGetValueName(LLVMGetOperand(inst, 3)).getString());
+                    LLVMBasicBlockRef falseBlock = getBasicBlock(LLVMGetValueName(LLVMGetOperand(inst, 2)).getString());
                     LLVMBasicBlockRef target = condVal ? trueBlock : falseBlock;
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMValueRef newInst = LLVMBuildBr(builder, target);
