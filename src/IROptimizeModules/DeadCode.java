@@ -159,6 +159,7 @@ public class DeadCode {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
             if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                System.out.println(LLVMPrintValueToString(firstInst).getString());
                 List<LLVMBasicBlockRef> pred = preds.get(bb);
                 for (LLVMBasicBlockRef predBlock : pred) {
                     LLVMValueRef lastInst = LLVMGetLastInstruction(predBlock);
