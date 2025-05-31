@@ -60,7 +60,7 @@ IfTrue12:                                         ; preds = %WhileMerge
   store i32 %Add15, i32* %total_primes, align 4
   %AccessLoad16 = load i32, i32* %current_num, align 4
   %GT = icmp sgt i32 %AccessLoad16, 10
-  br i1 %GT, label %IfTrue17, label %IfMerge21
+  br i1 %GT, label %IfTrue17, label %IfMerge24
 
 IfTrue17:                                         ; preds = %IfTrue12
   %AccessLoad18 = load i32, i32* %prime_counter, align 4
@@ -68,16 +68,13 @@ IfTrue17:                                         ; preds = %IfTrue12
   store i32 %Add19, i32* %prime_counter, align 4
   br label %IfMerge21
 
-IfMerge21:                                        ; preds = %IfTrue12, %IfFalse20, %IfTrue17
-  br label %IfMerge24
-
 IfFalse22:                                        ; preds = %WhileMerge
   %AccessLoad23 = load i32, i32* %prime_counter, align 4
   %Sub = sub i32 %AccessLoad23, 1
   store i32 %Sub, i32* %prime_counter, align 4
   br label %IfMerge24
 
-IfMerge24:                                        ; preds = %IfFalse22, %IfMerge21
+IfMerge24:                                        ; preds = %IfTrue12, %IfFalse22, %IfMerge21
   %AccessLoad25 = load i32, i32* %current_num, align 4
   %Add26 = add i32 %AccessLoad25, 1
   store i32 %Add26, i32* %current_num, align 4

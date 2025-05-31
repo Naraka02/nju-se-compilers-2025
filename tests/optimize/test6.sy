@@ -43,7 +43,51 @@ int main() {
         current_num = current_num + 1;
     }
 
+    // 第二层循环：斐波那契计算
+    while (fib_count < 15) {
+        if (fib_a % 2 == 0) {
+            even_fib_sum = even_fib_sum + fib_a;
+        } else {
+            even_fib_sum = even_fib_sum - (fib_a / 2);
+        }
 
-    
-    return current_num;
+        // 生成下一个斐波那契数
+        fib_temp = fib_a + fib_b;
+        fib_a = fib_b;
+        fib_b = fib_temp;
+        fib_count = fib_count + 1;
+    }
+
+    // 第三层循环：阶乘计算
+    while (fact_counter <= fact_num) {
+        factorial = factorial * fact_counter;
+        if (fact_counter % 2 == 0) {
+            fact_counter = fact_counter + 2;
+        } else {
+            fact_counter = fact_counter + 1;
+        }
+    }
+
+    // 最终结果聚合
+    int final_result = 0;
+    if (total_primes > even_fib_sum) {
+        final_result = factorial - prime_counter;
+    } else if (total_primes < even_fib_sum) {
+        final_result = factorial + prime_counter;
+    } else {
+        final_result = prime_counter * 2;
+    }
+
+    // 条件嵌套验证
+    while (final_result > 0) {
+        if (final_result % 3 == 0) {
+            final_result = final_result / 2;
+        } else if (final_result % 4 == 1) {
+            final_result = final_result - 5;
+        } else {
+            final_result = final_result - 1;
+        }
+    }
+
+    return final_result;
 }
