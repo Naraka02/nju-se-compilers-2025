@@ -1,7 +1,7 @@
 int main() {
     int final_result = 0;
 
-    if (final_result > 0) {
+    while (final_result > 0) {
         if (final_result % 3 == 0) {
             final_result = final_result / 2;
         } else if (final_result % 4 == 1) {
