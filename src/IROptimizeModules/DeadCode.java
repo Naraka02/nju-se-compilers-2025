@@ -125,7 +125,7 @@ public class DeadCode {
                         LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                            //optimized = true;
+                            optimized = true;
                         }
                         queue.add(LLVMGetSuccessor(terminator, 0));
                     }
@@ -135,12 +135,12 @@ public class DeadCode {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                        //optimized = true;
+                        optimized = true;
                     }
                     firstInst = LLVMGetFirstInstruction(falseBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
-                        //optimized = true;
+                        optimized = true;
                     }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
