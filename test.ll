@@ -11,25 +11,6 @@ mainEntry:
   store i32 0, i32* %temp, align 4
   br label %if.else
 
-if.else:                                          ; preds = %mainEntry
-  br label %if.then7
-
-if.then7:                                         ; preds = %if.else
-  store i32 10, i32* %result, align 4
-  store i32 5, i32* %temp, align 4
-  br label %if.end
-
-if.end:                                           ; preds = %if.else12, %if.then7
-  br label %if.end13
-
-if.end13:                                         ; preds = %if.end, %if.then
-  br label %while.cond
-
-while.cond:                                       ; preds = %if.end30, %if.end13
-  %tmp_14 = load i32, i32* %counter, align 4
-  %cmp16 = icmp slt i32 %tmp_14, 3
-  br i1 %cmp16, label %while.body, label %while.end
-
 while.body:                                       ; preds = %while.cond
   br label %if.then19
 
