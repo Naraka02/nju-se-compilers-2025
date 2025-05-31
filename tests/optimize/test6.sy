@@ -68,6 +68,26 @@ int main() {
         }
     }
 
+    // 最终结果聚合
+    int final_result = 0;
+    if (total_primes > even_fib_sum) {
+        final_result = factorial - prime_counter;
+    } else if (total_primes < even_fib_sum) {
+        final_result = factorial + prime_counter;
+    } else {
+        final_result = prime_counter * 2;
+    }
 
-    return 0;
+    // 条件嵌套验证
+    while (final_result > 0) {
+        if (final_result % 3 == 0) {
+            final_result = final_result / 2;
+        } else if (final_result % 4 == 1) {
+            final_result = final_result - 5;
+        } else {
+            final_result = final_result - 1;
+        }
+    }
+
+    return final_result;
 }
