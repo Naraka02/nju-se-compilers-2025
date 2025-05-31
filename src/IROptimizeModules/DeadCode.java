@@ -136,7 +136,7 @@ public class DeadCode {
                     if (preds.get(falseBlock).size() == 1) {
                         LLVMValueRef firstInst = LLVMGetFirstInstruction(falseBlock);
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                            LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
                             LLVMRemoveBasicBlockFromParent(falseBlock);
                         }
                     }
