@@ -452,11 +452,11 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
             Value rhs = visit(ctx.exp(1));
             String op = ctx.getChild(1).getText();
             switch (op) {
-                case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.NoSigned, Option.of("mul"));
-                case "/": return builder.buildSignedDiv(lhs, rhs, false, Option.of("div"));
-                case "%": return builder.buildSignedRem(lhs, rhs, Option.of("rem"));
-                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.NoSigned, Option.of("add"));
-                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.NoSigned, Option.of("sub"));
+                case "*": return builder.buildIntMul(lhs, rhs, WrapSemantics.Unspecified, Option.of("Mul"));
+                case "/": return builder.buildSignedDiv(lhs, rhs, false, Option.of("Div"));
+                case "%": return builder.buildSignedRem(lhs, rhs, Option.of("Mod"));
+                case "+": return builder.buildIntAdd(lhs, rhs, WrapSemantics.Unspecified, Option.of("Add"));
+                case "-": return builder.buildIntSub(lhs, rhs, WrapSemantics.Unspecified, Option.of("Sub"));
                 default: throw new RuntimeException("Unknown operator: " + op);
             }
         } else if (ctx.number() != null) {
