@@ -116,7 +116,7 @@ public class DeadCode {
                             System.out.println("Moving instruction: " + LLVMPrintValueToString(inst).getString());
                         }
                         for (LLVMValueRef inst : instToMove) {
-                            LLVMInsertIntoBuilder(builder, inst);
+                            LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
                         }
                         queue.add(bb);
                         visited.put(bb, false);
