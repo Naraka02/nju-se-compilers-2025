@@ -40,9 +40,8 @@ if.end30:                                         ; preds = %if.else29, %if.then
   br label %while.cond
 
 while.end:                                        ; preds = %while.cond
-  %tmp_36 = load i32, i32* %result, align 4
   %tmp_37 = load i32, i32* %temp, align 4
-  %add38 = add nsw i32 %tmp_36, %tmp_37
+  %add38 = add nsw i32 10, %tmp_37
   %add40 = add nsw i32 %add38, 3
   ret i32 %add40
 }
