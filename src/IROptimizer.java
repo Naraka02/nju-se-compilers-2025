@@ -46,6 +46,7 @@ public class IROptimizer {
                     }
                 }
             }
+            System.out.println("Global variable " + LLVMGetValueName(var).getString() + " is used " + count + " times in main function.");
             if (count == 0) {
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
                 LLVMReplaceAllUsesWith(var, constInst);
