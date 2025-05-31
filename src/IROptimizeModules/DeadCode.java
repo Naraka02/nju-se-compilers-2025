@@ -11,7 +11,7 @@ import static org.bytedeco.llvm.global.LLVM.LLVMRemoveBasicBlockFromParent;
 
 public class DeadCode {
     private final LLVMValueRef mainFunc;
-    private final Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> preds = new HashMap<>();
+    private final Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> preds = new HashMap<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
