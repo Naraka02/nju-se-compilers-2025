@@ -28,7 +28,7 @@ IfFalse:                                          ; preds = %WhileLoop
 IfTrue7:                                          ; preds = %IfFalse
   ret i32 3
 
-IfMerge9:                                         ; preds = %IfFalse, %WhileLoop
+IfMerge9:                                         ; preds = %WhileLoop, %IfFalse
   store i32 2, i32* %i, align 4
   br label %WhileCond
 
