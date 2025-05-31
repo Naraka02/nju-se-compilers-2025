@@ -139,6 +139,8 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
                     init = builder.buildZeroExt(init, i32, Option.of("zext"));
                 }
                 builder.buildStore(alloc, init);
+            } else {
+                builder.buildStore(alloc, i32.getConstant(0, false));
             }
             addSymbol(name, alloc);
         }
