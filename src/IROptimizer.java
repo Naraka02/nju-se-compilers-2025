@@ -32,7 +32,7 @@ public class IROptimizer {
             //constProp.checkInOut();
             unusedVar.run();
             deadCode.run();
-            System.out.println("hi");
+            System.out.println(unusedVar.isOptimized());
             optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
         } while (optimized);
         return module;
