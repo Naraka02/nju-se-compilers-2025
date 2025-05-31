@@ -92,9 +92,8 @@ public class IROptimizer {
                     LLVMBasicBlockRef target = (condValue != 0) ? trueBlock : falseBlock;
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, bb);
-                    LLVMValueRef branchInst = LLVMBuildBr(builder, target);
-//                    LLVMInsertIntoBuilder(builder, branchInst);
-//                    LLVMInstructionEraseFromParent(terminator);
+                    LLVMBuildBr(builder, target);
+                    LLVMInstructionEraseFromParent(terminator);
                 }
             }
         }
