@@ -35,18 +35,4 @@ if.then:                                          ; preds = %while.end
 
 if.else:                                          ; preds = %while.end
   ret i32 0
-
-if.end:                                           ; No predecessors!
-  ret i32 0
-  %tmp_7 = load i32, i32* @global_c, align 4
-  %cmp8 = icmp sgt i32 %tmp_7, 20
-  br i1 %cmp8, label %if.then9, label %if.else10
-
-if.then9:                                         ; preds = %if.end
-  ret i32 1
-
-if.else10:                                        ; preds = %if.end
-  ret i32 0
-
-if.end11:                                         ; No predecessors!
 }
