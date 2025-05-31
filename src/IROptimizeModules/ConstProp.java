@@ -134,8 +134,8 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int numOperands = LLVMGetNumOperands(inst);
-                Map<String, Value> inVals = new HashMap<>();
-                Map<String, Value> outVals = new HashMap<>();
+                Map<String, Value> inVals = in.containsKey(inst) ? in.get(inst) : new HashMap<>();
+                Map<String, Value> outVals = out.containsKey(inst) ? out.get(inst) : new HashMap<>();
                 String instName = LLVMGetValueName(inst).getString();
                 if (!instName.isEmpty()) {
                     inVals.put(instName, Value.getUNDEF());
