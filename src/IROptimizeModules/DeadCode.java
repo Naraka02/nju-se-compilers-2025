@@ -25,7 +25,7 @@ public class DeadCode {
         optimized = false;
         markUnreachableBlocks();
         removeUnreachableBlocks();
-        //removeRedundantBranches();
+        removeRedundantBranches();
     }
 
     private void markUnreachableBlocks() {
@@ -104,10 +104,10 @@ public class DeadCode {
                     LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                     if (firstInst != null && LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                        queue.add(bb);
-                        visited.remove(name);
-                        optimized = true;
+//                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+//                        queue.add(bb);
+//                        visited.remove(name);
+//                        optimized = true;
                     } else {
                         queue.add(target);
                     }
