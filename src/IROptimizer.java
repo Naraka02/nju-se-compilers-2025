@@ -73,7 +73,7 @@ public class IROptimizer {
     }
 
     private void removeDeadCode() {
-        removeUnreachableBlocks();
+        //removeUnreachableBlocks();
     }
 
     private void removeUnreachableBlocks() {
@@ -101,6 +101,7 @@ public class IROptimizer {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
                     LLVMBasicBlockRef target = (condValue != 0) ? trueBlock : falseBlock;
+
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
