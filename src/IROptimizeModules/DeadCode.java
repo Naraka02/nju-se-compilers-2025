@@ -122,13 +122,7 @@ public class DeadCode {
                         visited.put(bb, false);
                         optimized = true;
                     } else {
-                        LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
-                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                            System.out.println(LLVMPrintValueToString(firstInst).getString());
-                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                            System.out.println(LLVMPrintValueToString(terminator).getString());
-                            //optimized = true;
-                        }
+
                         queue.add(LLVMGetSuccessor(terminator, 0));
                     }
                 } else if (numSuccessors == 2) {
