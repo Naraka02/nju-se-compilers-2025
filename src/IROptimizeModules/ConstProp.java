@@ -153,8 +153,7 @@ public class ConstProp {
 
             boolean changed = false;
             for (String var : newOut.keySet()) {
-                System.out.println(oldOut.size());
-                System.out.println(newOut.size());
+                System.out.println(oldOut == null);
                 Value oldValue = oldOut.get(var);
                 Value newValue = newOut.get(var);
                 if (oldValue == null || newValue == null) {
