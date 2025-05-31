@@ -103,10 +103,8 @@ public class DeadCode {
                     LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                        LLVMBasicBlockRef nextTarget = LLVMGetSuccessor(firstInst, 0);
-                        LLVMInstructionEraseFromParent(firstInst);
-                        System.out.println(LLVMGetBasicBlockName(target).getString());
-                        LLVMSetSuccessor(terminator, 0, nextTarget);
+//                        LLVMBasicBlockRef nextTarget = LLVMGetSuccessor(firstInst, 0);
+//                        LLVMSetSuccessor(terminator, 0, nextTarget);
                         queue.add(bb);
                         visited.put(bb, false);
                         optimized = true;
