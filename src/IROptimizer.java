@@ -95,6 +95,7 @@ public class IROptimizer {
     private void optimizeBranch() {
         for (LLVMBasicBlockRef bb : allBlocks) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            System.out.println("Processing block: " + LLVMGetBasicBlockName(bb).getString());
             if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
                 if (numSuccessors == 3 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
