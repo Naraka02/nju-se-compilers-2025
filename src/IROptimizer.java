@@ -60,8 +60,13 @@ public class IROptimizer {
 
         LLVMValueRef mainFunc = LLVMGetFirstFunction(module.getRef());
         buildCFG(mainFunc);
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                allInstructions.add(inst);
+            }
+        }
         handleGlobalVars();
-        //constProp();
+        constProp();
 
         collectAllVars();
         removeUnusedVars();
@@ -205,10 +210,6 @@ public class IROptimizer {
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 LLVMValueRef operand = LLVMGetOperand(inst, 0);
-                System.out.println("Loading value from: " + LLVMGetValueName(operand).getString());
-                for (LLVMValueRef var : vals.keySet()) {
-                    System.out.println("Variable: " + LLVMGetValueName(var).getString() + " = " + vals.get(var).getConstant());
-                }
                 if (LLVMIsAConstantInt(operand) != null) {
                     vals.put(inst, new Value((int) LLVMConstIntGetZExtValue(operand)));
                 } else if (vals.get(operand).isConst()) {
@@ -331,7 +332,6 @@ public class IROptimizer {
     }
 
     private void buildCFG(LLVMValueRef func) {
-        Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> bbPreds = new HashMap<>();
         Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> bbSuccs = new HashMap<>();
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
@@ -341,7 +341,6 @@ public class IROptimizer {
                 for (int i = 0; i < numSuccessors; i++) {
                     LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
                     bbSuccs.computeIfAbsent(bb, k -> new HashSet<>()).add(succ);
-                    bbPreds.computeIfAbsent(succ, k -> new HashSet<>()).add(bb);
                 }
             }
         }
@@ -349,7 +348,6 @@ public class IROptimizer {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef prevInst = null;
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                allInstructions.add(inst);
                 if (prevInst != null) {
                     addEdge(prevInst, inst);
                 }
@@ -358,6 +356,7 @@ public class IROptimizer {
                 if (inst == LLVMGetBasicBlockTerminator(bb)) {
                     for (LLVMBasicBlockRef succ : bbSuccs.getOrDefault(bb, Collections.emptySet())) {
                         LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succ);
+                        System.out.println("Adding edge from " + LLVMGetValueName(inst).getString() + " to " + LLVMGetValueName(firstSuccInst).getString());
                         if (firstSuccInst != null) {
                             addEdge(inst, firstSuccInst);
                         }
