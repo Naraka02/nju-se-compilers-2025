@@ -107,7 +107,7 @@ public class DeadCode {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
                         queue.add(bb);
                         visited.remove(name);
-                        optimized = true;
+                        //optimized = true;
                     } else {
                         queue.add(target);
                     }
