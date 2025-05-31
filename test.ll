@@ -14,6 +14,7 @@ mainEntry:
   %fib_b = alloca i32, align 4
   store i32 1, i32* %fib_b, align 4
   %fib_temp = alloca i32, align 4
+  store i32 0, i32* %fib_temp, align 4
   %fib_count = alloca i32, align 4
   store i32 1, i32* %fib_count, align 4
   %even_fib_sum = alloca i32, align 4
