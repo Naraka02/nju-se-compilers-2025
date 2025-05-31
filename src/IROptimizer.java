@@ -93,13 +93,11 @@ public class IROptimizer {
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, bb);
                     LLVMValueRef branchInst = LLVMBuildBr(builder, target);
-                    LLVMInsertIntoBuilder(builder, branchInst);
-                    LLVMInstructionEraseFromParent(terminator);
+//                    LLVMInsertIntoBuilder(builder, branchInst);
+//                    LLVMInstructionEraseFromParent(terminator);
                 }
             }
-            System.out.println("Basic Block: " + LLVMGetBasicBlockName(bb).getString());
         }
-        System.out.println("Dead code removal complete.");
     }
 
     private void removeUnreachableBlocks() {
