@@ -55,8 +55,7 @@ public class UnusedVar {
                         if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                             toRemove.add(inst);
                         }
-                    } else if (opcode == LLVMMul  || opcode == LLVMAdd ||
-                                opcode == LLVMSub || opcode == LLVMSDiv || opcode == LLVMSRem) {
+                    } else if (opcode == LLVMMul ) {
                         if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                             toRemove.add(inst);
                         }
