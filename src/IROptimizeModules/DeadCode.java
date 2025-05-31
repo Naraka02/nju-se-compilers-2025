@@ -93,7 +93,6 @@ public class DeadCode {
         Deque<LLVMBasicBlockRef> queue = new LinkedList<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
         Map<LLVMBasicBlockRef, Boolean> visited = new HashMap<>();
-        Set<LLVMBasicBlockRef> toRemove = new HashSet<>();
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef bb = queue.poll();
@@ -126,7 +125,6 @@ public class DeadCode {
                         LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                            toRemove.add(target);
                         }
                         queue.add(LLVMGetSuccessor(terminator, 0));
                     }
@@ -136,12 +134,10 @@ public class DeadCode {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                        toRemove.add(trueBlock);
                     }
                     firstInst = LLVMGetFirstInstruction(falseBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
-                        toRemove.add(falseBlock);
                     }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
@@ -149,9 +145,6 @@ public class DeadCode {
             }
         }
 
-        for (LLVMBasicBlockRef bb : toRemove) {
-            //LLVMRemoveBasicBlockFromParent(bb);
-        }
     }
 
     private void getPreds() {
