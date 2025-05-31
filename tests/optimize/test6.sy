@@ -59,7 +59,14 @@ int main() {
     }
     
     // 第三层循环：阶乘计算
-
+    while (fact_counter <= fact_num) {
+        factorial = factorial * fact_counter;
+        if (fact_counter % 2 == 0) {
+            fact_counter = fact_counter + 2;
+        } else {
+            fact_counter = fact_counter + 1;
+        }
+    }
     
     // 最终结果聚合
     int final_result = 0;
