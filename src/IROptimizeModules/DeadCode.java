@@ -125,6 +125,7 @@ public class DeadCode {
                         LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                            System.out.println(LLVMPrintValueToString(terminator).getString());
                             optimized = true;
                         }
                         queue.add(LLVMGetSuccessor(terminator, 0));
@@ -135,11 +136,13 @@ public class DeadCode {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        System.out.println(LLVMPrintValueToString(terminator).getString());
                         optimized = true;
                     }
                     firstInst = LLVMGetFirstInstruction(falseBlock);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
+                        System.out.println(LLVMPrintValueToString(terminator).getString());
                         optimized = true;
                     }
                     if (LLVMGetSuccessor(terminator, 0).equals(LLVMGetSuccessor(terminator, 1))) {
