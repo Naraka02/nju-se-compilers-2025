@@ -101,10 +101,15 @@ public class IROptimizer {
             }
         }
 
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (!reachableBlocks.contains(bb)) {
-                LLVMRemoveBasicBlockFromParent(bb);
+                blocksToRemove.add(bb);
             }
+        }
+
+        for (LLVMBasicBlockRef block : blocksToRemove) {
+            LLVMRemoveBasicBlockFromParent(block);
         }
     }
 
