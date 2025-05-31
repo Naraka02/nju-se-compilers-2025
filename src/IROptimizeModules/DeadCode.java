@@ -124,9 +124,7 @@ public class DeadCode {
                     } else {
                         LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                         if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                            System.out.println(LLVMPrintValueToString(terminator).getString());
                             LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                            System.out.println(LLVMPrintValueToString(terminator).getString());
                             toRemove.add(target);
                         }
                         queue.add(LLVMGetSuccessor(terminator, 0));
@@ -151,6 +149,9 @@ public class DeadCode {
         }
 
         for (LLVMBasicBlockRef bb : toRemove) {
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                LLVMInstructionEraseFromParent(inst);
+            }
             LLVMRemoveBasicBlockFromParent(bb);
         }
     }
