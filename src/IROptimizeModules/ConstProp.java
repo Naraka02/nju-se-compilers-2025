@@ -164,7 +164,7 @@ public class ConstProp {
         }
 
         replaceConstants();
-        removeDeadLoops();
+        //removeDeadLoops();
     }
 
     private void removeDeadLoops() {
@@ -302,7 +302,6 @@ public class ConstProp {
                 LLVMValueRef op1 = LLVMGetOperand(inst, 0);
                 String instName = LLVMGetValueName(inst).getString();
                 String op1Name = LLVMGetValueName(op1).getString();
-
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isConst()) {
@@ -344,7 +343,6 @@ public class ConstProp {
                 LLVMValueRef op1 = LLVMGetOperand(inst, 0);
                 LLVMValueRef op2 = LLVMGetOperand(inst, 1);
                 String op2Name = LLVMGetValueName(op2).getString();
-
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (inVals.containsKey(op2Name) && inVals.get(op2Name).isConst()) {
@@ -458,7 +456,6 @@ public class ConstProp {
                 prevInst = inst;
             }
 
-            // 处理基本块之间的边
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
