@@ -104,7 +104,6 @@ public class UnusedVar {
                 }
                 if (opcode == LLVMStore) {
                     LLVMValueRef operand = LLVMGetOperand(inst, 0);
-                    System.out.println(LLVMGetValueName(operand).getString());
                     if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
                         count++;
                     }
