@@ -113,6 +113,7 @@ public class DeadCode {
                         List<LLVMValueRef> instToMove = new ArrayList<>();
                         for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
                             instToMove.add(inst);
+                            System.out.println("Moving instruction: " + LLVMPrintValueToString(inst).getString());
                         }
                         for (LLVMValueRef inst : instToMove) {
                             LLVMInsertIntoBuilder(builder, inst);
