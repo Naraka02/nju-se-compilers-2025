@@ -149,9 +149,7 @@ public class DeadCode {
         }
 
         for (LLVMBasicBlockRef bb : toRemove) {
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                LLVMInstructionEraseFromParent(inst);
-            }
+
             LLVMRemoveBasicBlockFromParent(bb);
         }
     }
