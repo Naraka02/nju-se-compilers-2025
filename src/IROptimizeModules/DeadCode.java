@@ -109,14 +109,15 @@ public class DeadCode {
                         LLVMInstructionEraseFromParent(terminator);
                         LLVMBuilderRef builder = LLVMCreateBuilder();
                         LLVMPositionBuilderAtEnd(builder, bb);
-                        LLVMRemoveBasicBlockFromParent(target);
                         List<LLVMValueRef> instToMove = new ArrayList<>();
                         for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
                             instToMove.add(inst);
                         }
                         for (LLVMValueRef inst : instToMove) {
                             LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
+                            LLVMInstructionEraseFromParent(inst);
                         }
+                        LLVMRemoveBasicBlockFromParent(target);
                         queue.add(bb);
                         visited.put(bb, false);
                         optimized = true;
