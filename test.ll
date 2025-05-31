@@ -81,13 +81,7 @@ if.else23:                                        ; preds = %while.body
   br label %if.end25
 
 if.end25:                                         ; preds = %if.else23, %if.then19
-  br i1 false, label %if.then26, label %if.else29
-
-if.then26:                                        ; preds = %if.end25
-  %tmp_27 = load i32, i32* %result, align 4
-  %add28 = add nsw i32 %tmp_27, 2
-  store i32 %add28, i32* %result, align 4
-  br label %if.end30
+  br label %if.else29
 
 if.else29:                                        ; preds = %if.end25
   br label %if.end30
