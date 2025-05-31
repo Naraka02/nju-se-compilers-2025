@@ -165,6 +165,7 @@ public class DeadCode {
                     LLVMValueRef lastInst = LLVMGetLastInstruction(predBlock);
                     LLVMSetSuccessor(lastInst, 0, LLVMGetSuccessor(firstInst, 0));
                 }
+                LLVMRemoveBasicBlockFromParent(bb);
             }
         }
 
