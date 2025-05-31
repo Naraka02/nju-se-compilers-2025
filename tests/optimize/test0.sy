@@ -1,23 +1,25 @@
 int main() {
-    const int max = 10;
-    int i = 0;
-    int sum = 0;
+    const int start = 5;
+    int current = start;
+    int count = 0;
 
-    // 死循环（条件永远为假）
-    while (i > max) {
-        sum = sum + i;
-        i = i + 1;
+    // 条件永远为真的循环（但可优化）
+    while (count < 10) {
+        // 递归计算
+        current = (current * 2) - start;  // 5→5, 5→5, ...
+        count = count + 1;
+
+        // 复杂条件（可简化为常量）
+        if (current == start) {
+            int temp = count * 10;  // 10,20,...,100
+        } else {
+            // 死代码
+            int temp = current * 100;
+        }
     }
 
-    // 条件永远为假的分支
-    if (sum == 0) {
-        int result = 100 / (sum + 1);  // 100/1=100
-    } else {
-        int result = 100 / sum;  // 可能除零错误（但不会执行）
-    }
-
-    // 未使用的变量
-    int unused = i * 10;
+    // 未使用的最终结果
+    int result = current;
 
     return 0;
 }
