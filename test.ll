@@ -56,7 +56,7 @@ IfTrue:                                           ; preds = %WhileLoop6
   store i32 0, i32* %is_prime, align 4
   br label %WhileMerge
 
-IfMerge:                                          ; preds = %WhileLoop6
+IfMerge:                                          ; preds = %WhileLoop6, %IfFalse
   %AccessLoad9 = load i32, i32* %divisor, align 4
   %Add = add i32 %AccessLoad9, 1
   store i32 %Add, i32* %divisor, align 4
@@ -80,7 +80,7 @@ IfTrue17:                                         ; preds = %IfTrue12
   %AccessLoad18 = load i32, i32* %prime_counter, align 4
   %Add19 = add i32 %AccessLoad18, 1
   store i32 %Add19, i32* %prime_counter, align 4
-  br label %IfMerge24
+  br label %IfMerge21
 
 IfFalse22:                                        ; preds = %WhileMerge
   %AccessLoad23 = load i32, i32* %prime_counter, align 4
@@ -88,13 +88,13 @@ IfFalse22:                                        ; preds = %WhileMerge
   store i32 %Sub, i32* %prime_counter, align 4
   br label %IfMerge24
 
-IfMerge24:                                        ; preds = %IfTrue12, %IfTrue17, %IfFalse22
+IfMerge24:                                        ; preds = %IfTrue12, %IfFalse22, %IfMerge21
   %AccessLoad25 = load i32, i32* %current_num, align 4
   %Add26 = add i32 %AccessLoad25, 1
   store i32 %Add26, i32* %current_num, align 4
   br label %WhileCond
 
-WhileCond28:                                      ; preds = %WhileCond, %IfMerge43
+WhileCond28:                                      ; preds = %WhileCond, %IfMerge43, %WhileMerge27
   %AccessLoad29 = load i32, i32* %fib_count, align 4
   %LT30 = icmp slt i32 %AccessLoad29, 15
   br i1 %LT30, label %WhileLoop31, label %WhileCond52
@@ -134,7 +134,7 @@ IfMerge43:                                        ; preds = %IfFalse39, %IfTrue3
   store i32 %Add50, i32* %fib_count, align 4
   br label %WhileCond28
 
-WhileCond52:                                      ; preds = %IfFalse66, %IfTrue63, %WhileCond28
+WhileCond52:                                      ; preds = %WhileCond28, %IfMerge69, %WhileMerge51
   %AccessLoad53 = load i32, i32* %fact_counter, align 4
   %LE55 = icmp sle i32 %AccessLoad53, 5
   br i1 %LE55, label %WhileLoop56, label %WhileMerge70
@@ -153,12 +153,15 @@ IfTrue63:                                         ; preds = %WhileLoop56
   %AccessLoad64 = load i32, i32* %fact_counter, align 4
   %Add65 = add i32 %AccessLoad64, 2
   store i32 %Add65, i32* %fact_counter, align 4
-  br label %WhileCond52
+  br label %IfMerge69
 
 IfFalse66:                                        ; preds = %WhileLoop56
   %AccessLoad67 = load i32, i32* %fact_counter, align 4
   %Add68 = add i32 %AccessLoad67, 1
   store i32 %Add68, i32* %fact_counter, align 4
+  br label %IfMerge69
+
+IfMerge69:                                        ; preds = %IfFalse66, %IfTrue63
   br label %WhileCond52
 
 WhileMerge70:                                     ; preds = %WhileCond52
