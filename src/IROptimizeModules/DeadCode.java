@@ -121,11 +121,11 @@ public class DeadCode {
                         visited.put(bb, false);
                         optimized = true;
                     } else {
-//                        LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
-//                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-//                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-//                            optimized = true;
-//                        }
+                        LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
+                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                            optimized = true;
+                        }
                         queue.add(LLVMGetSuccessor(terminator, 0));
                     }
                 } else if (numSuccessors == 2) {
