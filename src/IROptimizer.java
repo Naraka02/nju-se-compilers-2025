@@ -75,7 +75,26 @@ public class IROptimizer {
     private void removeDeadCode() {
         removeUnreachableBlocks();
 
+        markUnreachableBlocks();
+
         //removeRedundantBranches();
+    }
+
+    private void markUnreachableBlocks() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                if (numSuccessors == 2 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
+                    int condValue = (int) LLVMConstIntGetZExtValue(LLVMGetOperand(terminator, 0));
+                    LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
+                    LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
+                    LLVMBasicBlockRef target = (condValue != 0) ? trueBlock : falseBlock;
+                    LLVMSetSuccessor(terminator, 0, target);
+                    LLVMSetSuccessor(terminator, 1, null);
+                }
+            }
+        }
     }
 
     private void removeUnreachableBlocks() {
