@@ -22,7 +22,7 @@ public class IROptimizer {
         handleGlobalVars();
 
         ConstProp constProp = new ConstProp(mainFunc);
-        constProp.run();
+        //constProp.run();
 
         UnusedVar unusedVar = new UnusedVar(mainFunc);
         unusedVar.run();
