@@ -166,7 +166,7 @@ public class DeadCode {
                 for (LLVMBasicBlockRef predBlock : pred) {
                     LLVMValueRef lastInst = LLVMGetLastInstruction(predBlock);
                     LLVMSetSuccessor(lastInst, 0, LLVMGetSuccessor(firstInst, 0));
-                    System.out.println(LLVMPrintValueToString(lastInst).getString());
+                    System.out.println(LLVMGetBasicBlockName(pred).getString());
                 }
                 toRemove.add(bb);
             }
