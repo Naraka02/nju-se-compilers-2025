@@ -202,7 +202,7 @@ public class ConstProp {
                             if (firstVals.get(inst).get(opName) == 0) {
                                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(op), 0, 0);
                                 LLVMReplaceAllUsesWith(op, constInst);
-                                toRemove.add(inst);
+                                //toRemove.add(inst);
                             }
                         }
                     }
