@@ -84,6 +84,7 @@ public class IROptimizer {
             changed = removeUnreachableBlocks(func);
         } while (changed);
         optimizeBranch();
+        removeUnreachableBlocks(func);
         buildCFG(func);
         for (LLVMBasicBlockRef bb : allBlocks) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
