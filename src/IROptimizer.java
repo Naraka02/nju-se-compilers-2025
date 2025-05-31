@@ -353,8 +353,8 @@ public class IROptimizer {
                 }
                 prevInst = inst;
 
-                if (inst == LLVMGetBasicBlockTerminator(bb)) {
-                    System.out.println("Terminator found: " + LLVMGetValueName(inst).getString());
+
+                if (LLVMGetNextInstruction(inst) == null) {
                     for (LLVMBasicBlockRef succ : bbSuccs.getOrDefault(bb, Collections.emptySet())) {
                         LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succ);
                         if (firstSuccInst != null) {
