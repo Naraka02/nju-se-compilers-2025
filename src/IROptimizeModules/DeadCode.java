@@ -52,7 +52,7 @@ public class DeadCode {
             if (numOperands == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 if (predCount.getOrDefault(target, 0) == 1) {
-                    LLVMBuilderRef builder = new LLVMBuilderRef();
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, bb);
                     LLVMInstructionEraseFromParent(terminator);
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
