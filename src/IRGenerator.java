@@ -389,7 +389,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
     public Value visitExp(SysYParser.ExpContext ctx) {
         if (ctx.lVal() != null) {
             Value lVal = visit(ctx.lVal());
-            return builder.buildLoad(lVal, Option.of("tmp_"));
+            return builder.buildLoad(lVal, Option.of("AccessLoad"));
         } else if (ctx.unaryOp() != null) {
             if (ctx.getText().equals("-2147483648")) {
                 return i32.getConstant(Integer.MIN_VALUE, false);
