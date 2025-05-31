@@ -93,7 +93,7 @@ public class DeadCode {
         Deque<LLVMBasicBlockRef> queue = new LinkedList<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
         Map<LLVMBasicBlockRef, Boolean> visited = new HashMap<>();
-        List<LLVMBasicBlockRef> toRemove = new ArrayList<>();
+        Set<LLVMBasicBlockRef> toRemove = new HashSet<>();
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef bb = queue.poll();
