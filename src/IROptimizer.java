@@ -73,10 +73,42 @@ public class IROptimizer {
     }
 
     private void removeDeadCode() {
-        //removeUnreachableBlocks();
+        removeUnreachableBlocks();
+
+        removeRedundantBranches();
     }
 
     private void removeUnreachableBlocks() {
+        Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
+        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        queue.add(LLVMGetEntryBasicBlock(mainFunc));
+        reachableBlocks.add(LLVMGetEntryBasicBlock(mainFunc));
+
+        while (!queue.isEmpty()) {
+            LLVMBasicBlockRef bb = queue.poll();
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+                if (terminator != null) {
+                    int numSuccessors = LLVMGetNumSuccessors(terminator);
+                    for (int i = 0; i < numSuccessors; i++) {
+                        LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                        if (!reachableBlocks.contains(succ)) {
+                            reachableBlocks.add(succ);
+                            queue.add(succ);
+                        }
+                    }
+                }
+            }
+        }
+
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (!reachableBlocks.contains(bb)) {
+                LLVMRemoveBasicBlockFromParent(bb);
+            }
+        }
+    }
+
+    private void removeRedundantBranches() {
         List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
@@ -120,7 +152,7 @@ public class IROptimizer {
         }
 
         for (LLVMBasicBlockRef block : blocksToRemove) {
-            //LLVMRemoveBasicBlockFromParent(block);
+            LLVMRemoveBasicBlockFromParent(block);
         }
     }
 
