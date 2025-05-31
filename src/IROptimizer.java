@@ -90,8 +90,11 @@ public class IROptimizer {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
                     LLVMBasicBlockRef target = (condValue != 0) ? trueBlock : falseBlock;
-                    LLVMSetSuccessor(terminator, 0, target);
-                    LLVMSetSuccessor(terminator, 1, null);
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, bb);
+                    LLVMValueRef branchInst = LLVMBuildBr(builder, target);
+                    LLVMInsertIntoBuilder(builder, branchInst);
+                    LLVMInstructionEraseFromParent(terminator);
                 }
             }
         }
