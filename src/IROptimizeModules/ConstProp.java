@@ -81,7 +81,6 @@ public class ConstProp {
         buildCFG();
         Queue<LLVMValueRef> worklist = new LinkedList<>();
 
-        // 初始化所有指令
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 Map<String, Value> inVals = new HashMap<>();
@@ -165,108 +164,6 @@ public class ConstProp {
         }
 
         replaceConstants();
-        //removeDeadLoops(); // 直接删除无效循环
-    }
-
-    // 新增：直接删除无效的while循环
-    private void removeDeadLoops() {
-        List<LLVMBasicBlockRef> blocksToDelete = new ArrayList<>();
-
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator == null) continue;
-
-            // 检查是否是条件分支（while循环的条件块）
-            if (LLVMGetInstructionOpcode(terminator) == LLVMBr &&
-                    LLVMGetNumOperands(terminator) == 3) {
-
-                LLVMValueRef cond = LLVMGetOperand(terminator, 0);
-                boolean isFalse = false;
-
-                // 情况1：条件本身是常量0
-                if (LLVMIsAConstantInt(cond) != null) {
-                    long condValue = LLVMConstIntGetZExtValue(cond);
-                    if (condValue == 0) {
-                        isFalse = true;
-                    }
-                }
-                // 情况2：条件变量被传播为常量0
-                else {
-                    String condName = LLVMGetValueName(cond).getString();
-                    if (condName != null && !condName.isEmpty()) {
-                        for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                            if (in.get(inst) != null && in.get(inst).containsKey(condName)) {
-                                Value val = in.get(inst).get(condName);
-                                if (val.isConst() && val.getConstant() == 0) {
-                                    isFalse = true;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (isFalse) {
-                    // 找到循环体的第一个块
-                    LLVMBasicBlockRef bodyBlock = LLVMGetSuccessor(terminator, 1);
-
-                    // 找到循环退出块
-                    LLVMBasicBlockRef exitBlock = LLVMGetSuccessor(terminator, 2);
-
-                    // 修改前导块直接跳转到退出块
-                    LLVMBasicBlockRef prevBlock = getPreviousBlock(bb);
-                    if (prevBlock != null) {
-                        LLVMValueRef prevTerm = LLVMGetBasicBlockTerminator(prevBlock);
-                        if (prevTerm != null) {
-                            // 替换分支目标为退出块
-                            for (int i = 0; i < LLVMGetNumSuccessors(prevTerm); i++) {
-                                if (LLVMGetSuccessor(prevTerm, i) == bb) {
-                                    LLVMSetSuccessor(prevTerm, i, exitBlock);
-                                }
-                            }
-                        }
-                    }
-
-                    // 标记循环体块和条件块为待删除
-                    blocksToDelete.add(bb);
-                    if (bodyBlock != null) {
-                        blocksToDelete.add(bodyBlock);
-                    }
-                }
-            }
-        }
-
-        // 删除标记的块
-        for (LLVMBasicBlockRef bb : blocksToDelete) {
-            optimized = true;
-            deleteBasicBlock(bb);
-        }
-    }
-
-    // 新增：获取前一个基本块
-    private LLVMBasicBlockRef getPreviousBlock(LLVMBasicBlockRef bb) {
-        LLVMBasicBlockRef prev = null;
-        for (LLVMBasicBlockRef current = LLVMGetFirstBasicBlock(mainFunc); current != null; current = LLVMGetNextBasicBlock(current)) {
-            if (current == bb) {
-                return prev;
-            }
-            prev = current;
-        }
-        return null;
-    }
-
-    // 新增：安全删除基本块
-    private void deleteBasicBlock(LLVMBasicBlockRef bb) {
-        // 首先删除块内所有指令
-        LLVMValueRef inst = LLVMGetFirstInstruction(bb);
-        while (inst != null) {
-            LLVMValueRef next = LLVMGetNextInstruction(inst);
-            LLVMInstructionEraseFromParent(inst);
-            inst = next;
-        }
-
-        // 然后删除基本块本身
-        LLVMDeleteBasicBlock(bb);
     }
 
     private void replaceConstants() {
@@ -311,42 +208,31 @@ public class ConstProp {
 
     private Map<String, Value> transfer(LLVMValueRef inst, Map<String, Value> inVals) {
         Map<String, Value> vals = new HashMap<>(inVals);
-        int opcode = LLVMGetInstructionOpcode(inst);
-
-        switch (opcode) {
-            case LLVMLoad: {
-                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-                String instName = LLVMGetValueName(inst).getString();
-                String op1Name = LLVMGetValueName(op1).getString();
-
+        LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+        LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+        String instName = LLVMGetValueName(inst).getString();
+        String op1Name = LLVMGetValueName(op1).getString();
+        String op2Name = LLVMGetValueName(op2).getString();
+        switch (LLVMGetInstructionOpcode(inst)) {
+            case LLVMLoad:
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(op1)));
-                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isConst()) {
-                    vals.put(instName, new Value(inVals.get(op1Name).getConstant()));
-                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isNAC()) {
+                } else if (vals.get(op1Name).isConst()) {
+                    vals.put(instName, new Value(vals.get(op1Name).getConstant()));
+                } else if (vals.get(op1Name).isNAC()) {
                     vals.put(instName, Value.NAC);
                 } else {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
-            }
             case LLVMAdd:
             case LLVMSub:
             case LLVMMul:
             case LLVMSDiv:
             case LLVMSRem:
-            case LLVMXor: {
-                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
-                String instName = LLVMGetValueName(inst).getString();
-                String op1Name = LLVMGetValueName(op1).getString();
-                String op2Name = LLVMGetValueName(op2).getString();
-
-                Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) :
-                        (inVals.containsKey(op1Name) ? inVals.get(op1Name) : Value.UNDEF);
-                Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) :
-                        (inVals.containsKey(op2Name) ? inVals.get(op2Name) : Value.UNDEF);
-
+            case LLVMXor:
+                Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
                 if (vx.isConst() && vy.isConst()) {
                     vals.put(instName, evaluateBinaryOp(inst, vx, vy));
                 } else if (vx.isNAC() || vy.isNAC()) {
@@ -355,36 +241,20 @@ public class ConstProp {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
-            }
-            case LLVMStore: {
-                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
-                String op1Name = LLVMGetValueName(op1).getString();
-                String op2Name = LLVMGetValueName(op2).getString();
-
+            case LLVMStore:
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(op1)));
-                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isConst()) {
-                    vals.put(op2Name, new Value(inVals.get(op1Name).getConstant()));
-                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isNAC()) {
+                } else if (vals.get(op1Name).isConst()) {
+                    vals.put(op2Name, new Value(vals.get(op1Name).getConstant()));
+                } else if (vals.get(op1Name).isNAC()) {
                     vals.put(op2Name, Value.NAC);
                 } else {
                     vals.put(op2Name, Value.UNDEF);
                 }
                 break;
-            }
-            case LLVMICmp: {
-                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
-                String instName = LLVMGetValueName(inst).getString();
-                String op1Name = LLVMGetValueName(op1).getString();
-                String op2Name = LLVMGetValueName(op2).getString();
-
-                Value cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) :
-                        (inVals.containsKey(op1Name) ? inVals.get(op1Name) : Value.UNDEF);
-                Value cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) :
-                        (inVals.containsKey(op2Name) ? inVals.get(op2Name) : Value.UNDEF);
-
+            case LLVMICmp:
+                Value cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                Value cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
                 if (cmpX.isConst() && cmpY.isConst()) {
                     vals.put(instName, evaluateIcmp(inst, cmpX, cmpY));
                 } else if (cmpX.isNAC() || cmpY.isNAC()) {
@@ -393,23 +263,15 @@ public class ConstProp {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
-            }
             case LLVMZExt:
-            case LLVMSExt: {
-                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-                String instName = LLVMGetValueName(inst).getString();
-                String op1Name = LLVMGetValueName(op1).getString();
-
-                Value extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) :
-                        (inVals.containsKey(op1Name) ? inVals.get(op1Name) : Value.UNDEF);
-
+            case LLVMSExt:
+                Value extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
                 if (extVal.isConst()) {
                     vals.put(instName, new Value(extVal.getConstant()));
                 } else {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
-            }
             case LLVMAlloca:
             case LLVMRet:
             case LLVMBr:
@@ -475,7 +337,6 @@ public class ConstProp {
                 prevInst = inst;
             }
 
-            // 处理基本块之间的边
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
