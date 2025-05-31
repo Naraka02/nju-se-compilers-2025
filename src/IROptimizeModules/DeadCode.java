@@ -132,13 +132,13 @@ public class DeadCode {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
-                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-                    }
-                    firstInst = LLVMGetFirstInstruction(falseBlock);
-                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
-                    }
+//                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+//                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+//                    }
+//                    firstInst = LLVMGetFirstInstruction(falseBlock);
+//                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+//                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
+//                    }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
                 }
