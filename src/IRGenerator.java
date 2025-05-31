@@ -390,7 +390,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         backPatch(condInfo.falseList, exitBlock);
 
         currentFunction.addBasicBlock(bodyBlock);
-        currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(bodyBlock);
         currentBlockStack.push(bodyBlock);
         visit(ctx.stmt(0));
@@ -399,7 +398,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         }
         currentBlockStack.pop();
 
-
+        currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
         breakTargets.pop();
         continueTargets.pop();
