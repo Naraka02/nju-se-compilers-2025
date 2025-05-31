@@ -35,7 +35,7 @@ public class IROptimizer {
             deadCode.run();
             optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
             counter++;
-        } while (optimized && counter < 10000);
+        } while (optimized);
         return module;
     }
 
