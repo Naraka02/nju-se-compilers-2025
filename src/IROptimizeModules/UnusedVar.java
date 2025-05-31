@@ -49,11 +49,7 @@ public class UnusedVar {
                         if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
                             toRemove.add(inst);
                         }
-                    } else if (opcode == LLVMAlloca) {
-                        if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
-                            toRemove.add(inst);
-                        }
-                    } else if (opcode == LLVMMul || opcode == LLVMLoad) {
+                    } else if (!LLVMGetValueName(inst).getString().isEmpty()) {
                         if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                             toRemove.add(inst);
                         }
