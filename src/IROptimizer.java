@@ -23,7 +23,6 @@ public class IROptimizer {
 
         ConstProp constProp = new ConstProp(mainFunc);
         constProp.run();
-        constProp.checkInstSuccessors();
 
         UnusedVar unusedVar = new UnusedVar(mainFunc);
         //unusedVar.run();
