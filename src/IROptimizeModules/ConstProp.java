@@ -81,7 +81,6 @@ public class ConstProp {
         buildCFG();
         Queue<LLVMValueRef> worklist = new LinkedList<>();
 
-        // 初始化所有指令
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 Map<String, Value> inVals = new HashMap<>();
@@ -165,10 +164,9 @@ public class ConstProp {
         }
 
         replaceConstants();
-        removeDeadLoops(); // 直接删除无效循环
+        removeDeadLoops();
     }
 
-    // 新增：直接删除无效的while循环
     private void removeDeadLoops() {
         List<LLVMBasicBlockRef> blocksToDelete = new ArrayList<>();
 
@@ -176,22 +174,18 @@ public class ConstProp {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null) continue;
 
-            // 检查是否是条件分支（while循环的条件块）
             if (LLVMGetInstructionOpcode(terminator) == LLVMBr &&
                     LLVMGetNumOperands(terminator) == 3) {
 
                 LLVMValueRef cond = LLVMGetOperand(terminator, 0);
                 boolean isFalse = false;
 
-                // 情况1：条件本身是常量0
                 if (LLVMIsAConstantInt(cond) != null) {
                     long condValue = LLVMConstIntGetZExtValue(cond);
                     if (condValue == 0) {
                         isFalse = true;
                     }
-                }
-                // 情况2：条件变量被传播为常量0
-                else {
+                } else {
                     String condName = LLVMGetValueName(cond).getString();
                     if (condName != null && !condName.isEmpty()) {
                         for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
@@ -207,18 +201,14 @@ public class ConstProp {
                 }
 
                 if (isFalse) {
-                    // 找到循环体的第一个块
                     LLVMBasicBlockRef bodyBlock = LLVMGetSuccessor(terminator, 1);
 
-                    // 找到循环退出块
                     LLVMBasicBlockRef exitBlock = LLVMGetSuccessor(terminator, 2);
 
-                    // 修改前导块直接跳转到退出块
                     LLVMBasicBlockRef prevBlock = getPreviousBlock(bb);
                     if (prevBlock != null) {
                         LLVMValueRef prevTerm = LLVMGetBasicBlockTerminator(prevBlock);
                         if (prevTerm != null) {
-                            // 替换分支目标为退出块
                             for (int i = 0; i < LLVMGetNumSuccessors(prevTerm); i++) {
                                 if (LLVMGetSuccessor(prevTerm, i) == bb) {
                                     LLVMSetSuccessor(prevTerm, i, exitBlock);
@@ -227,7 +217,6 @@ public class ConstProp {
                         }
                     }
 
-                    // 标记循环体块和条件块为待删除
                     blocksToDelete.add(bb);
                     if (bodyBlock != null) {
                         blocksToDelete.add(bodyBlock);
@@ -236,14 +225,12 @@ public class ConstProp {
             }
         }
 
-        // 删除标记的块
         for (LLVMBasicBlockRef bb : blocksToDelete) {
             optimized = true;
             deleteBasicBlock(bb);
         }
     }
 
-    // 新增：获取前一个基本块
     private LLVMBasicBlockRef getPreviousBlock(LLVMBasicBlockRef bb) {
         LLVMBasicBlockRef prev = null;
         for (LLVMBasicBlockRef current = LLVMGetFirstBasicBlock(mainFunc); current != null; current = LLVMGetNextBasicBlock(current)) {
@@ -255,9 +242,7 @@ public class ConstProp {
         return null;
     }
 
-    // 新增：安全删除基本块
     private void deleteBasicBlock(LLVMBasicBlockRef bb) {
-        // 首先删除块内所有指令
         LLVMValueRef inst = LLVMGetFirstInstruction(bb);
         while (inst != null) {
             LLVMValueRef next = LLVMGetNextInstruction(inst);
@@ -265,8 +250,7 @@ public class ConstProp {
             inst = next;
         }
 
-        // 然后删除基本块本身
-        LLVMDeleteBasicBlock(bb);
+        LLVMRemoveBasicBlockFromParent(bb);
     }
 
     private void replaceConstants() {
