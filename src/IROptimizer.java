@@ -103,14 +103,19 @@ public class IROptimizer {
                     int condValue = (int) LLVMConstIntGetZExtValue(cond);
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
-
                     LLVMBasicBlockRef targetBlock = (condValue != 0) ? trueBlock : falseBlock;
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMValueRef inst = LLVMBuildBr(builder, targetBlock);
-                    LLVMPositionBuilderAtEnd(builder, bb);
-                    LLVMInstructionRemoveFromParent(terminator);
-                    LLVMInsertIntoBuilder(builder, inst);
 
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(targetBlock); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
+                    }
+                    LLVMInstructionEraseFromParent(terminator);
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, bb);
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilder(builder, inst);
+                    }
                 }
             }
         }
