@@ -44,12 +44,6 @@ public class IROptimizer {
                     if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                         count++;
                     }
-                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 0)).getString())) {
-                        count++;
-                    }
-                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 1)).getString())) {
-                        count++;
-                    }
                 }
             }
             if (count == 0) {
