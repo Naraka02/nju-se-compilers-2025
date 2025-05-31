@@ -143,7 +143,10 @@ public class DeadCode {
                         optimized = true;
                     }
                     if (LLVMGetSuccessor(terminator, 0).equals(LLVMGetSuccessor(terminator, 1))) {
-                        System.out.println("hi");
+                        LLVMBuilderRef builder = LLVMCreateBuilder();
+                        LLVMInstructionEraseFromParent(terminator);
+                        LLVMPositionBuilderAtEnd(builder, bb);
+                        LLVMBuildBr(builder, LLVMGetSuccessor(terminator, 0));
                     }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
