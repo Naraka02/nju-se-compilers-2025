@@ -72,7 +72,6 @@ public class IROptimizer {
         handleGlobalVars();
         constProp();
 
-        collectAllVars();
         removeUnusedVars();
 
         removeDeadCode(mainFunc);
@@ -80,64 +79,33 @@ public class IROptimizer {
     }
 
     private void removeDeadCode(LLVMValueRef func) {
-        Set<LLVMBasicBlockRef> reachable = new HashSet<>();
+        removeUnreachableBlocks(func);
+    }
+
+    private void removeUnreachableBlocks(LLVMValueRef func) {
+        Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
-        queue.add(LLVMGetFirstBasicBlock(func));
+        LLVMBasicBlockRef entryBlock = LLVMGetEntryBasicBlock(func);
+        if (entryBlock != null) {
+            queue.add(entryBlock);
+            reachableBlocks.add(entryBlock);
+        }
+
         while (!queue.isEmpty()) {
-            LLVMBasicBlockRef bb = queue.poll();
-            if (reachable.add(bb)) {
-                for (LLVMBasicBlockRef succ : cfg.getOrDefault(bb, Collections.emptySet())) {
+            LLVMBasicBlockRef current = queue.poll();
+            for (LLVMBasicBlockRef succ : cfg.getOrDefault(current, Collections.emptySet())) {
+                if (!reachableBlocks.contains(succ)) {
+                    reachableBlocks.add(succ);
                     queue.add(succ);
                 }
             }
         }
 
         for (LLVMBasicBlockRef bb : allBlocks) {
-            if (!reachable.contains(bb)) {
+            if (!reachableBlocks.contains(bb)) {
                 LLVMRemoveBasicBlockFromParent(bb);
             }
         }
-
-        for (LLVMValueRef inst : allInstructions) {
-            if (LLVMGetInstructionOpcode(inst) == LLVMBr && LLVMGetNumOperands(inst) == 3) {
-                LLVMValueRef cond = LLVMGetOperand(inst, 0);
-                if (LLVMIsAConstantInt(cond) != null) {
-                    boolean condVal = LLVMConstIntGetZExtValue(cond) != 0;
-                    LLVMBasicBlockRef trueBlock = getBasicBlock(LLVMGetValueName(LLVMGetOperand(inst, 3)).getString());
-                    LLVMBasicBlockRef falseBlock = getBasicBlock(LLVMGetValueName(LLVMGetOperand(inst, 2)).getString());
-                    LLVMBasicBlockRef target = condVal ? trueBlock : falseBlock;
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMValueRef newInst = LLVMBuildBr(builder, target);
-
-                    LLVMPositionBuilderAtEnd(builder, getCurrentBasicBlock(inst));
-                    LLVMInstructionRemoveFromParent(newInst);
-                    LLVMInsertIntoBuilder(builder, newInst);
-                }
-            }
-        }
-    }
-
-    private LLVMBasicBlockRef getBasicBlock(String name) {
-        for (LLVMBasicBlockRef bb : allBlocks) {
-            if (LLVMGetBasicBlockName(bb).getString().equals(name)) {
-                return bb;
-            }
-        }
-        return null;
-    }
-
-    private LLVMBasicBlockRef getCurrentBasicBlock(LLVMValueRef inst) {
-        for (LLVMBasicBlockRef bb : allBlocks) {
-            if (LLVMGetFirstInstruction(bb) == inst || LLVMGetLastInstruction(bb) == inst) {
-                return bb;
-            }
-            for (LLVMValueRef i = LLVMGetFirstInstruction(bb); i != null; i = LLVMGetNextInstruction(i)) {
-                if (i == inst) {
-                    return bb;
-                }
-            }
-        }
-        return null;
     }
 
     private void collectAllVars() {
@@ -156,6 +124,7 @@ public class IROptimizer {
     }
 
     private void removeUnusedVars() {
+        collectAllVars();
         List<LLVMValueRef> toRemove = new ArrayList<>();
 
         for (LLVMValueRef var : allVars) {
