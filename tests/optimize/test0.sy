@@ -9,7 +9,7 @@ int main() {
     if (global_c > 20) {
         return 1;
     } else {
-        return 0;
+        global_c = 0;
     }
     int i = 0;
 }
