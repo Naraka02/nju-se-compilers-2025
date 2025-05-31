@@ -88,14 +88,14 @@ public class DeadCode {
     private void removeRedundantBranches() {
         Deque<LLVMBasicBlockRef> queue = new LinkedList<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
-        Map<LLVMBasicBlockRef, Boolean> visited = new HashMap<>();
+        Set<LLVMBasicBlockRef> visited = new HashSet<>();
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef bb = queue.poll();
-            if (visited.get(bb)) {
+            if (visited.contains(bb)) {
                 continue;
             }
-            visited.put(bb, true);
+            visited.add(bb);
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null && LLVMGetInstructionOpcode(terminator) == LLVMBr) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
@@ -105,7 +105,7 @@ public class DeadCode {
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
                         queue.add(bb);
-                        visited.put(bb, false);
+                        visited.remove(bb);
                         optimized = true;
                     } else {
                         queue.add(target);
