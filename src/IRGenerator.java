@@ -155,8 +155,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
-            System.out.println("Adding global constant: " + name);
-            System.out.println("Initializer: " + init);
             gvar.setInitializer((Constant) init);
             addSymbol(name, gvar);
         } else {
@@ -442,6 +440,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitNumber(SysYParser.NumberContext ctx) {
+        System.out.println("Visiting number: " + ctx.INTEGER_CONST().getText());
         String numText = ctx.INTEGER_CONST().getText();
         long value;
         if (numText.startsWith("0x") || numText.startsWith("0X")) {
