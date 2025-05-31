@@ -92,7 +92,7 @@ public class DeadCode {
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef bb = queue.poll();
-            if (visited.getOrDefault(bb, false)) {
+            if (visited.get(bb)) {
                 continue;
             }
             visited.put(bb, true);
