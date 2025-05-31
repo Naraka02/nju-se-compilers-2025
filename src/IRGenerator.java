@@ -169,11 +169,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitStmt(SysYParser.StmtContext ctx) {
-        if (blockTerminatorMap.containsKey(currentBlockStack.peek())) {
-            if (blockTerminatorMap.get(currentBlockStack.peek())) {
-                return null;
-            }
-        }
+
         if (ctx.RETURN() != null) {
             Value retVal = ctx.exp() != null ? visit(ctx.exp()) : null;
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {

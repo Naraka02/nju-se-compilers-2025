@@ -34,5 +34,6 @@ if.then:                                          ; preds = %while.end
   ret i32 1
 
 if.else:                                          ; preds = %while.end
+  store i32 0, i32* @global_c, align 4
   ret i32 0
 }
