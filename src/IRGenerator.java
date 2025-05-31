@@ -382,6 +382,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
             return builder.buildLoad(lVal, Option.of("tmp_"));
         } else if (ctx.unaryOp() != null) {
             Value operand = visit(ctx.exp(0));
+            System.out.println("Unary operation: " + ctx.getText());
             switch (ctx.unaryOp().getText()) {
                 case "-": return builder.buildIntSub(
                         i32.getConstant(0, false),
@@ -440,7 +441,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitNumber(SysYParser.NumberContext ctx) {
-        System.out.println("Visiting number: " + ctx.INTEGER_CONST().getText());
         String numText = ctx.INTEGER_CONST().getText();
         long value;
         if (numText.startsWith("0x") || numText.startsWith("0X")) {
@@ -452,7 +452,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         }
 
         int intValue = (int) value;
-        System.out.println("Converted number: " + intValue);
         return i32.getConstant(intValue, false);
     }
 
