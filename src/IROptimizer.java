@@ -1,4 +1,5 @@
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
+import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 import org.llvm4j.llvm4j.Module;
 
@@ -52,6 +53,8 @@ public class IROptimizer {
     private final List<LLVMValueRef> allInstructions = new ArrayList<>();
     private final Set<LLVMValueRef> globalVars = new HashSet<>();
     private final Set<LLVMValueRef> allVars = new HashSet<>();
+    private final Set<LLVMBasicBlockRef> allBlocks = new HashSet<>();
+    private final Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> cfg = new HashMap<>();
 
     public Module optimize(Module module) {
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
@@ -64,13 +67,74 @@ public class IROptimizer {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 allInstructions.add(inst);
             }
+            allBlocks.add(bb);
         }
         handleGlobalVars();
         constProp();
 
         collectAllVars();
         removeUnusedVars();
+
+        removeDeadCode(mainFunc);
         return module;
+    }
+
+    private void removeDeadCode(LLVMValueRef func) {
+        Set<LLVMBasicBlockRef> reachable = new HashSet<>();
+        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        queue.add(LLVMGetFirstBasicBlock(func));
+        while (!queue.isEmpty()) {
+            LLVMBasicBlockRef bb = queue.poll();
+            if (reachable.add(bb)) {
+                for (LLVMBasicBlockRef succ : cfg.getOrDefault(bb, Collections.emptySet())) {
+                    queue.add(succ);
+                }
+            }
+        }
+
+        for (LLVMBasicBlockRef bb : allBlocks) {
+            if (!reachable.contains(bb)) {
+                LLVMRemoveBasicBlockFromParent(bb);
+            }
+        }
+
+        for (LLVMValueRef inst : allInstructions) {
+            if (LLVMGetInstructionOpcode(inst) == LLVMBr && LLVMGetNumOperands(inst) == 3) {
+                LLVMValueRef cond = LLVMGetOperand(inst, 0);
+                if (LLVMIsAConstantInt(cond) != null) {
+                    boolean condVal = LLVMConstIntGetZExtValue(cond) != 0;
+                    LLVMBasicBlockRef trueBlock = allBlocks.stream()
+                            .filter(bb -> LLVMGetBasicBlockName(bb).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 3)).getString()))
+                            .findFirst()
+                            .orElse(null);
+                    LLVMBasicBlockRef falseBlock = allBlocks.stream()
+                            .filter(bb -> LLVMGetBasicBlockName(bb).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 2)).getString()))
+                            .findFirst()
+                            .orElse(null);
+                    LLVMBasicBlockRef target = condVal ? trueBlock : falseBlock;
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMValueRef newInst = LLVMBuildBr(builder, target);
+
+                    LLVMPositionBuilderAtEnd(builder, getCurrentBasicBlock(inst));
+                    LLVMInstructionRemoveFromParent(newInst);
+                    LLVMInsertIntoBuilder(builder, newInst);
+                }
+            }
+        }
+    }
+
+    private LLVMBasicBlockRef getCurrentBasicBlock(LLVMValueRef inst) {
+        for (LLVMBasicBlockRef bb : allBlocks) {
+            if (LLVMGetFirstInstruction(bb) == inst || LLVMGetLastInstruction(bb) == inst) {
+                return bb;
+            }
+            for (LLVMValueRef i = LLVMGetFirstInstruction(bb); i != null; i = LLVMGetNextInstruction(i)) {
+                if (i == inst) {
+                    return bb;
+                }
+            }
+        }
+        return null;
     }
 
     private void collectAllVars() {
@@ -347,15 +411,13 @@ public class IROptimizer {
     }
 
     private void buildCFG(LLVMValueRef func) {
-        Map<LLVMBasicBlockRef, Set<LLVMBasicBlockRef>> bbSuccs = new HashMap<>();
-
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
                 for (int i = 0; i < numSuccessors; i++) {
                     LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
-                    bbSuccs.computeIfAbsent(bb, k -> new HashSet<>()).add(succ);
+                    cfg.computeIfAbsent(bb, k -> new HashSet<>()).add(succ);
                 }
             }
         }
@@ -370,7 +432,7 @@ public class IROptimizer {
 
 
                 if (LLVMGetNextInstruction(inst) == null) {
-                    for (LLVMBasicBlockRef succ : bbSuccs.getOrDefault(bb, Collections.emptySet())) {
+                    for (LLVMBasicBlockRef succ : cfg.getOrDefault(bb, Collections.emptySet())) {
                         LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succ);
                         if (firstSuccInst != null) {
                             addEdge(inst, firstSuccInst);
