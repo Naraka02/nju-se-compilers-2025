@@ -101,8 +101,14 @@ public class UnusedVar {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
-                if (opcode == LLVMStore || opcode == LLVMAlloca) {
+                if (opcode == LLVMAlloca) {
                     continue;
+                }
+                if (opcode == LLVMStore) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
+                        count++;
+                    }
                 }
                 int numOperands = LLVMGetNumOperands(inst);
                 for (int i = 0; i < numOperands; i++) {
