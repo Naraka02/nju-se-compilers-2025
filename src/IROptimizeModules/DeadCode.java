@@ -27,7 +27,7 @@ public class DeadCode {
         preds.clear();
         markUnreachableBlocks();
         removeUnreachableBlocks();
-        removeRedundantBranches();
+        //removeRedundantBranches();
     }
 
     private void markUnreachableBlocks() {
@@ -122,23 +122,23 @@ public class DeadCode {
                         visited.put(bb, false);
                         optimized = true;
                     } else {
-//                        LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
-//                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-//                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-//                        }
+                        LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
+                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        }
                         queue.add(LLVMGetSuccessor(terminator, 0));
                     }
                 } else if (numSuccessors == 2) {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
-//                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-//                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
-//                    }
-//                    firstInst = LLVMGetFirstInstruction(falseBlock);
-//                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
-//                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
-//                    }
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                    }
+                    firstInst = LLVMGetFirstInstruction(falseBlock);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                        LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(firstInst, 0));
+                    }
                     queue.add(LLVMGetSuccessor(terminator, 0));
                     queue.add(LLVMGetSuccessor(terminator, 1));
                 }
