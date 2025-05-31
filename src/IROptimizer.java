@@ -118,11 +118,11 @@ public class IROptimizer {
     }
 
     private LLVMBasicBlockRef getBasicBlock(String name) {
-        for (LLVMBasicBlockRef bb : allBlocks) {
-            if (LLVMGetBasicBlockName(bb).getString().equals(name)) {
-                return bb;
-            }
-        }
+//        for (LLVMBasicBlockRef bb : allBlocks) {
+//            if (LLVMGetBasicBlockName(bb).getString().equals(name)) {
+//                return bb;
+//            }
+//        }
         return null;
     }
 
