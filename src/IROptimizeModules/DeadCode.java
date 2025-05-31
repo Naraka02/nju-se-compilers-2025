@@ -123,11 +123,23 @@ public class DeadCode {
                     } else {
                         queue.add(target);
                     }
-                } else if (numSuccessors > 1) {
-                    for (int i = 0; i < numSuccessors; i++) {
-                        LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
-                        queue.add(succ);
+                } else if (numSuccessors == 2) {
+                    LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
+                    LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
+                    if (preds.get(trueBlock).size() == 1) {
+                        LLVMValueRef firstInst = LLVMGetFirstInstruction(trueBlock);
+                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        }
                     }
+                    if (preds.get(falseBlock).size() == 1) {
+                        LLVMValueRef firstInst = LLVMGetFirstInstruction(falseBlock);
+                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        }
+                    }
+                    queue.add(LLVMGetSuccessor(terminator, 0));
+                    queue.add(LLVMGetSuccessor(terminator, 1));
                 }
             }
         }
