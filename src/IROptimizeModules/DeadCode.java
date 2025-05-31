@@ -107,7 +107,7 @@ public class DeadCode {
                         optimized = true;
                     }
                     queue.add(bb);
-                    visited.put(bb, false)
+                    visited.put(bb, false);
                 } else if (numSuccessors == 2) {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
