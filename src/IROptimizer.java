@@ -102,7 +102,6 @@ public class IROptimizer {
                     int condValue = (int) LLVMConstIntGetZExtValue(cond);
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
                     LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
-                    LLVMBasicBlockRef nextBlock = LLVMGetSuccessor(terminator, 2);
 
                     System.out.println("Condition value: " + condValue);
                     System.out.println("True block: " + LLVMGetBasicBlockName(trueBlock).getString());
