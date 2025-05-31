@@ -24,7 +24,7 @@ public class DeadCode {
     public void run() {
         optimized = false;
         markUnreachableBlocks();
-        removeUnreachableBlocks();
+        //removeUnreachableBlocks();
         //removeRedundantBranches();
     }
 
