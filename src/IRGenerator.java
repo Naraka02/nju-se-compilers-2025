@@ -156,6 +156,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         if (currentFunction == null) {
             GlobalVariable gvar = module.addGlobalVariable(name, i32, Option.empty()).unwrap();
             System.out.println("Adding global constant: " + name);
+            System.out.println("Initializer: " + init);
             gvar.setInitializer((Constant) init);
             addSymbol(name, gvar);
         } else {
