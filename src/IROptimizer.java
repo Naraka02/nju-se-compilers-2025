@@ -75,7 +75,7 @@ public class IROptimizer {
     private void removeDeadCode() {
         removeUnreachableBlocks();
 
-        markUnreachableBlocks();
+        //markUnreachableBlocks();
 
         //removeRedundantBranches();
     }
