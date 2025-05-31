@@ -133,15 +133,9 @@ public class ConstProp {
             if (predecessors.get(inst) == null) {
                 newIn = in.get(inst);
             } else {
-                if (instName.equals("cmp14")) {
-                    System.out.println("Processing " + instName);
-                }
                 for (LLVMValueRef pred : predecessors.get(inst)) {
                     Map<String, Value> predOut = out.get(pred);
                     for (String var : predOut.keySet()) {
-                        if (instName.equals("cmp14")) {
-                            System.out.println("Processing cmp14: " + var + " = " + (predOut.get(var).isUNDEF() ? "UNDEF" : predOut.get(var).isNAC() ? "NAC" : predOut.get(var).getConstant()));
-                        }
                         if (!newIn.containsKey(var)) {
                             newIn.put(var, predOut.get(var));
                         }
@@ -191,6 +185,15 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
+                if (LLVMGetBasicBlockName(bb).getString().startsWith("while.cond")) {
+                    if (opcode == LLVMBr) {
+                        LLVMValueRef op = LLVMGetOperand(inst, 0);
+                        String opName = LLVMGetValueName(op).getString();
+                        System.out.println(out.get(inst).get(opName).isNAC()
+                                ? "NAC in while condition: " + opName
+                                : "Constant in while condition: " + out.get(inst).get(opName).getConstant());
+                    }
+                }
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                     continue;
                 }
@@ -199,6 +202,7 @@ public class ConstProp {
                     continue;
                 }
                 Value outVal = out.get(inst).get(instName);
+
                 if (outVal.isConst()) {
                     LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
                     LLVMReplaceAllUsesWith(inst, constInst);
