@@ -315,9 +315,9 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
     }
 
     private void handleIfStmt(SysYParser.StmtContext ctx) {
-        BasicBlock trueBlock = context.newBasicBlock("if.then");
-        BasicBlock falseBlock = context.newBasicBlock("if.else");
-        BasicBlock exitBlock = context.newBasicBlock("if.end");
+        BasicBlock trueBlock = context.newBasicBlock("IfTrue");
+        BasicBlock falseBlock = context.newBasicBlock("IfFalse");
+        BasicBlock exitBlock = context.newBasicBlock("IfMerge");
         blockTerminatorMap.put(trueBlock, false);
         blockTerminatorMap.put(falseBlock, false);
         blockTerminatorMap.put(exitBlock, false);
@@ -351,9 +351,9 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
     }
 
     private void handleWhileStmt(SysYParser.StmtContext ctx) {
-        BasicBlock condBlock = context.newBasicBlock("while.cond");
-        BasicBlock bodyBlock = context.newBasicBlock("while.body");
-        BasicBlock exitBlock = context.newBasicBlock("while.end");
+        BasicBlock condBlock = context.newBasicBlock("WhileCond");
+        BasicBlock bodyBlock = context.newBasicBlock("WhileLoop");
+        BasicBlock exitBlock = context.newBasicBlock("WhileMerge");
         blockTerminatorMap.put(condBlock, false);
         blockTerminatorMap.put(bodyBlock, false);
         blockTerminatorMap.put(exitBlock, false);

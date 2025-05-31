@@ -25,14 +25,49 @@ mainEntry:
   store i32 1, i32* %fact_counter, align 4
   br label %while.cond
 
-while.cond:                                       ; preds = %if.end24, %mainEntry
+while.cond:                                       ; preds = %if.end27, %mainEntry
   %tmp_ = load i32, i32* %current_num, align 4
   %cmp = icmp slt i32 %tmp_, 50
   br i1 %cmp, label %while.body, label %while.end30
 
 while.body:                                       ; preds = %while.cond
+  %is_prime = alloca i32, align 4
+  store i32 1, i32* %is_prime, align 4
+  %divisor = alloca i32, align 4
+  store i32 2, i32* %divisor, align 4
+  br label %while.cond2
+
+while.cond2:                                      ; preds = %if.else, %while.body
+  %tmp_3 = load i32, i32* %divisor, align 4
+  %tmp_4 = load i32, i32* %divisor, align 4
+  %mul = mul nsw i32 %tmp_3, %tmp_4
   %tmp_5 = load i32, i32* %current_num, align 4
-  %cmp6 = icmp sle i32 4, %tmp_5
+  %cmp6 = icmp sle i32 %mul, %tmp_5
+  br i1 %cmp6, label %while.body7, label %while.end
+
+while.body7:                                      ; preds = %while.cond2
+  %tmp_8 = load i32, i32* %current_num, align 4
+  %tmp_9 = load i32, i32* %divisor, align 4
+  %rem = srem i32 %tmp_8, %tmp_9
+  %cmp10 = icmp eq i32 %rem, 0
+  br i1 %cmp10, label %if.then, label %if.else
+
+if.then:                                          ; preds = %while.body7
+  store i32 0, i32* %is_prime, align 4
+  br label %while.end
+
+if.else:                                          ; preds = %while.body7
+  %tmp_11 = load i32, i32* %divisor, align 4
+  %add = add nsw i32 %tmp_11, 1
+  store i32 %add, i32* %divisor, align 4
+  br label %while.cond2
+
+while.end:                                        ; preds = %if.then, %while.cond2
+  %tmp_12 = load i32, i32* %is_prime, align 4
+  %cmp13 = icmp eq i32 %tmp_12, 1
+  br i1 %cmp13, label %if.then14, label %if.else25
+
+if.then14:                                        ; preds = %while.end
   %tmp_15 = load i32, i32* %total_primes, align 4
   %tmp_16 = load i32, i32* %current_num, align 4
   %add17 = add nsw i32 %tmp_15, %tmp_16
@@ -41,16 +76,25 @@ while.body:                                       ; preds = %while.cond
   %cmp19 = icmp sgt i32 %tmp_18, 10
   br i1 %cmp19, label %if.then20, label %if.else23
 
-if.then20:                                        ; preds = %while.body
+if.then20:                                        ; preds = %if.then14
   %tmp_21 = load i32, i32* %prime_counter, align 4
   %add22 = add nsw i32 %tmp_21, 1
   store i32 %add22, i32* %prime_counter, align 4
   br label %if.end24
 
-if.else23:                                        ; preds = %while.body
+if.else23:                                        ; preds = %if.then14
   br label %if.end24
 
 if.end24:                                         ; preds = %if.else23, %if.then20
+  br label %if.end27
+
+if.else25:                                        ; preds = %while.end
+  %tmp_26 = load i32, i32* %prime_counter, align 4
+  %sub = sub nsw i32 %tmp_26, 1
+  store i32 %sub, i32* %prime_counter, align 4
+  br label %if.end27
+
+if.end27:                                         ; preds = %if.else25, %if.end24
   %tmp_28 = load i32, i32* %current_num, align 4
   %add29 = add nsw i32 %tmp_28, 1
   store i32 %add29, i32* %current_num, align 4
