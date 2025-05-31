@@ -136,6 +136,7 @@ public class ConstProp {
                 for (LLVMValueRef pred : predecessors.get(inst)) {
                     Map<String, Value> predOut = out.get(pred);
                     for (String var : predOut.keySet()) {
+                        ;
                         if (!newIn.containsKey(var)) {
                             newIn.put(var, predOut.get(var));
                         }
