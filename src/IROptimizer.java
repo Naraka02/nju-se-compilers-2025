@@ -98,29 +98,29 @@ public class IROptimizer {
             }
         }
 
-        for (LLVMValueRef inst : allInstructions) {
-            if (LLVMGetInstructionOpcode(inst) == LLVMBr && LLVMGetNumOperands(inst) == 3) {
-                LLVMValueRef cond = LLVMGetOperand(inst, 0);
-                if (LLVMIsAConstantInt(cond) != null) {
-                    boolean condVal = LLVMConstIntGetZExtValue(cond) != 0;
-                    LLVMBasicBlockRef trueBlock = allBlocks.stream()
-                            .filter(bb -> LLVMGetBasicBlockName(bb).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 3)).getString()))
-                            .findFirst()
-                            .orElse(null);
-                    LLVMBasicBlockRef falseBlock = allBlocks.stream()
-                            .filter(bb -> LLVMGetBasicBlockName(bb).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 2)).getString()))
-                            .findFirst()
-                            .orElse(null);
-                    LLVMBasicBlockRef target = condVal ? trueBlock : falseBlock;
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMValueRef newInst = LLVMBuildBr(builder, target);
-
-                    LLVMPositionBuilderAtEnd(builder, getCurrentBasicBlock(inst));
-                    LLVMInstructionRemoveFromParent(newInst);
-                    LLVMInsertIntoBuilder(builder, newInst);
-                }
-            }
-        }
+//        for (LLVMValueRef inst : allInstructions) {
+//            if (LLVMGetInstructionOpcode(inst) == LLVMBr && LLVMGetNumOperands(inst) == 3) {
+//                LLVMValueRef cond = LLVMGetOperand(inst, 0);
+//                if (LLVMIsAConstantInt(cond) != null) {
+//                    boolean condVal = LLVMConstIntGetZExtValue(cond) != 0;
+//                    LLVMBasicBlockRef trueBlock = allBlocks.stream()
+//                            .filter(bb -> LLVMGetBasicBlockName(bb).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 3)).getString()))
+//                            .findFirst()
+//                            .orElse(null);
+//                    LLVMBasicBlockRef falseBlock = allBlocks.stream()
+//                            .filter(bb -> LLVMGetBasicBlockName(bb).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 2)).getString()))
+//                            .findFirst()
+//                            .orElse(null);
+//                    LLVMBasicBlockRef target = condVal ? trueBlock : falseBlock;
+//                    LLVMBuilderRef builder = LLVMCreateBuilder();
+//                    LLVMValueRef newInst = LLVMBuildBr(builder, target);
+//
+//                    LLVMPositionBuilderAtEnd(builder, getCurrentBasicBlock(inst));
+//                    LLVMInstructionRemoveFromParent(newInst);
+//                    LLVMInsertIntoBuilder(builder, newInst);
+//                }
+//            }
+//        }
     }
 
     private LLVMBasicBlockRef getCurrentBasicBlock(LLVMValueRef inst) {
