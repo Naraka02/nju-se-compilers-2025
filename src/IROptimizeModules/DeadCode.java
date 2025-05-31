@@ -115,7 +115,7 @@ public class DeadCode {
                         }
                         for (LLVMValueRef inst : instToMove) {
                             LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
-                            LLVMInstructionEraseFromParent(inst);
+
                         }
                         LLVMRemoveBasicBlockFromParent(target);
                         queue.add(bb);
