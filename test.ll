@@ -3,5 +3,8 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  ret i32 0
+  br label %IfFalse20
+
+IfFalse20:                                        ; preds = %IfFalse20, %mainEntry
+  br label %IfFalse20
 }
