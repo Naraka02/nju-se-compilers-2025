@@ -208,31 +208,42 @@ public class ConstProp {
 
     private Map<String, Value> transfer(LLVMValueRef inst, Map<String, Value> inVals) {
         Map<String, Value> vals = new HashMap<>(inVals);
-        LLVMValueRef op1 = LLVMGetOperand(inst, 0);
-        LLVMValueRef op2 = LLVMGetOperand(inst, 1);
-        String instName = LLVMGetValueName(inst).getString();
-        String op1Name = LLVMGetValueName(op1).getString();
-        String op2Name = LLVMGetValueName(op2).getString();
-        switch (LLVMGetInstructionOpcode(inst)) {
-            case LLVMLoad:
+        int opcode = LLVMGetInstructionOpcode(inst);
+
+        switch (opcode) {
+            case LLVMLoad: {
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                String instName = LLVMGetValueName(inst).getString();
+                String op1Name = LLVMGetValueName(op1).getString();
+
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(op1)));
-                } else if (vals.get(op1Name).isConst()) {
-                    vals.put(instName, new Value(vals.get(op1Name).getConstant()));
-                } else if (vals.get(op1Name).isNAC()) {
+                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isConst()) {
+                    vals.put(instName, new Value(inVals.get(op1Name).getConstant()));
+                } else if (inVals.containsKey(op1Name) && inVals.get(op1Name).isNAC()) {
                     vals.put(instName, Value.NAC);
                 } else {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
+            }
             case LLVMAdd:
             case LLVMSub:
             case LLVMMul:
             case LLVMSDiv:
             case LLVMSRem:
-            case LLVMXor:
-                Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
+            case LLVMXor: {
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+                String instName = LLVMGetValueName(inst).getString();
+                String op1Name = LLVMGetValueName(op1).getString();
+                String op2Name = LLVMGetValueName(op2).getString();
+
+                Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) :
+                        (inVals.containsKey(op1Name) ? inVals.get(op1Name) : Value.UNDEF);
+                Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) :
+                        (inVals.containsKey(op2Name) ? inVals.get(op2Name) : Value.UNDEF);
+
                 if (vx.isConst() && vy.isConst()) {
                     vals.put(instName, evaluateBinaryOp(inst, vx, vy));
                 } else if (vx.isNAC() || vy.isNAC()) {
@@ -241,20 +252,35 @@ public class ConstProp {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
-            case LLVMStore:
+            }
+            case LLVMStore: {
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+                String op2Name = LLVMGetValueName(op2).getString();
+
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(op1)));
-                } else if (vals.get(op1Name).isConst()) {
-                    vals.put(op2Name, new Value(vals.get(op1Name).getConstant()));
-                } else if (vals.get(op1Name).isNAC()) {
+                } else if (inVals.containsKey(op2Name) && inVals.get(op2Name).isConst()) {
+                    vals.put(op2Name, new Value(inVals.get(op2Name).getConstant()));
+                } else if (inVals.containsKey(op2Name) && inVals.get(op2Name).isNAC()) {
                     vals.put(op2Name, Value.NAC);
                 } else {
                     vals.put(op2Name, Value.UNDEF);
                 }
                 break;
-            case LLVMICmp:
-                Value cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                Value cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
+            }
+            case LLVMICmp: {
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+                String instName = LLVMGetValueName(inst).getString();
+                String op1Name = LLVMGetValueName(op1).getString();
+                String op2Name = LLVMGetValueName(op2).getString();
+
+                Value cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) :
+                        (inVals.containsKey(op1Name) ? inVals.get(op1Name) : Value.UNDEF);
+                Value cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) :
+                        (inVals.containsKey(op2Name) ? inVals.get(op2Name) : Value.UNDEF);
+
                 if (cmpX.isConst() && cmpY.isConst()) {
                     vals.put(instName, evaluateIcmp(inst, cmpX, cmpY));
                 } else if (cmpX.isNAC() || cmpY.isNAC()) {
@@ -263,15 +289,23 @@ public class ConstProp {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
+            }
             case LLVMZExt:
-            case LLVMSExt:
-                Value extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+            case LLVMSExt: {
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                String instName = LLVMGetValueName(inst).getString();
+                String op1Name = LLVMGetValueName(op1).getString();
+
+                Value extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) :
+                        (inVals.containsKey(op1Name) ? inVals.get(op1Name) : Value.UNDEF);
+
                 if (extVal.isConst()) {
                     vals.put(instName, new Value(extVal.getConstant()));
                 } else {
                     vals.put(instName, Value.UNDEF);
                 }
                 break;
+            }
             case LLVMAlloca:
             case LLVMRet:
             case LLVMBr:
@@ -281,6 +315,7 @@ public class ConstProp {
         }
         return vals;
     }
+
 
     private Value evaluateIcmp(LLVMValueRef inst, Value cmpX, Value cmpY) {
         int opcode = LLVMGetICmpPredicate(inst);
