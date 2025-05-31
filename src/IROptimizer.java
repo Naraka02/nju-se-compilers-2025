@@ -44,7 +44,7 @@ public class IROptimizer {
                     if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
                         count++;
                     } else if (LLVMGetInstructionOpcode(inst) == LLVMStore &&
-                            LLVMGetValueName(var).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 0)).getString())) {
+                            LLVMGetValueName(var).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 1)).getString())) {
                         count++;
                     }
                 }
