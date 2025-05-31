@@ -121,7 +121,12 @@ public class DeadCode {
                         visited.put(bb, false);
                         optimized = true;
                     } else {
-                        queue.add(target);
+                        LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
+                        if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
+                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                            LLVMRemoveBasicBlockFromParent(target);
+                        }
+                        queue.add(LLVMGetSuccessor(terminator, 0));
                     }
                 } else if (numSuccessors == 2) {
                     LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
