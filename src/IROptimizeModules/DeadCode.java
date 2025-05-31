@@ -169,6 +169,7 @@ public class DeadCode {
                     System.out.println(LLVMGetBasicBlockName(predBlock).getString());
                 }
                 toRemove.add(bb);
+                System.out.println();
             }
         }
         for (LLVMBasicBlockRef bb : toRemove) {
