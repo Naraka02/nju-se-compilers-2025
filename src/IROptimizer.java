@@ -107,6 +107,7 @@ public class IROptimizer {
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMValueRef inst = LLVMBuildBr(builder, targetBlock);
                     LLVMPositionBuilderAtEnd(builder, bb);
+                    LLVMInstructionRemoveFromParent(terminator);
                     LLVMInsertIntoBuilder(builder, inst);
 
                 }
