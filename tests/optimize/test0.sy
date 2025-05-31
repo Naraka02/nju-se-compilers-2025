@@ -1,20 +1,30 @@
 int main() {
-    const int a = 5;
-    int b = a * 2;  // b=10
-    int c = b + 3;  // c=13
+    const int N = 100;
+    int counter = 0;
+    int unused = 0;
 
-    // 首次条件为假的循环
-    while (c < 10) {
-        b = b + 1;
+    int i = 0;
+    int j = 0;
+    while (i < N) {
+        // 内层死循环
+        while(j < i) {
+            // 条件永远为假
+            if (j > i) {
+                counter = i * j + counter;
+            }
+            unused = unused + 1;
+            j = j + 1;
+        }
+
+        // 未使用的结果
+        int temp = i * i;
+        i = i + 1;
     }
 
-    // 未使用的计算结果
-    int d = b * c;
-
-    // 条件永远为真的分支
-    if (a * 2 == b) {
-        return d - d;  // 总是返回0
+    // 死代码：依赖未修改的变量
+    if (counter == 0) {
+        return unused * 0;  // 总是返回0
     } else {
-        return 1;  // 死代码
+        return counter;  // 不可达
     }
 }
