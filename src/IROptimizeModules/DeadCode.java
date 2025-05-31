@@ -104,6 +104,7 @@ public class DeadCode {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1) {
                         LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                        LLVMInstructionEraseFromParent(firstInst);
                         queue.add(bb);
                         visited.put(bb, false);
                         optimized = true;

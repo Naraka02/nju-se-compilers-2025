@@ -5,6 +5,6 @@ define i32 @main() {
 mainEntry:
   br label %IfMerge
 
-IfMerge:                                          ; preds = %mainEntry, %IfFalse, %WhileMerge
+IfMerge:                                          ; preds = %mainEntry, %WhileMerge
   ret i32 10
 }
