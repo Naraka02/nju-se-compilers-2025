@@ -102,6 +102,7 @@ public class WhileLoopPass {
                 LLVMValueRef cond = LLVMGetOperand(inst, 0);
                 String condName = LLVMGetValueName(cond).getString();
                 int condValue = values.get(condName).getConstant();
+                System.out.println("Condition: " + condName + " = " + condValue);
                 LLVMBasicBlockRef target = (condValue != 0) ?
                         LLVMGetSuccessor(inst, 0) :
                         LLVMGetSuccessor(inst, 1);
