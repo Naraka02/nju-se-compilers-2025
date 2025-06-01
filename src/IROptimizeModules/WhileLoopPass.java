@@ -95,9 +95,9 @@ public class WhileLoopPass {
             }
             values = transfer(inst, values);
             Set<LLVMValueRef> succs = successors.getOrDefault(inst, Collections.emptySet());
-            if (successors.get(inst).size() == 1) {
-                worklist.add(successors.get(inst).iterator().next());
-            } else if (successors.get(inst).size() == 2) {
+            if (succs.size() == 1) {
+                worklist.add(succs.iterator().next());
+            } else if (succs.size() == 2) {
                 LLVMValueRef cond = LLVMGetOperand(inst, 0);
                 String condName = LLVMGetValueName(cond).getString();
                 int condValue = values.get(condName).getConstant();
