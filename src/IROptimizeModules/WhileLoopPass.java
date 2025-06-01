@@ -39,6 +39,9 @@ public class WhileLoopPass {
         buildCFG();
         getLoopHeaders();
         getLoopTripCount();
+        for (LLVMBasicBlockRef header : loopHeaders) {
+            System.out.println("LoopTripCount for header " + LLVMGetBasicBlockName(header).getString() + ": " + loopTripCount.getOrDefault(header, 0));
+        }
         optimizeWhileLoop();
     }
 
