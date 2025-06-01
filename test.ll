@@ -1,7 +1,7 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@flag = global i32 1
+@flag = global i32 0
 
 define i32 @main() {
 mainEntry:
@@ -22,18 +22,18 @@ WhileLoop:                                        ; preds = %WhileCond
   store i32 0, i32* %j, align 4
   br label %WhileCond1
 
-WhileCond1:                                       ; preds = %IfTrue, %WhileLoop
+WhileCond1:                                       ; preds = %IfFalse, %WhileLoop
   %AccessLoad2 = load i32, i32* %j, align 4
   %LT3 = icmp slt i32 %AccessLoad2, 4
-  br i1 %LT3, label %IfTrue, label %WhileMerge
+  br i1 %LT3, label %IfFalse, label %WhileMerge
 
-IfTrue:                                           ; preds = %WhileCond1
-  %AccessLoad6 = load i32, i32* %result, align 4
-  %AccessLoad7 = load i32, i32* %i, align 4
-  %AccessLoad8 = load i32, i32* %j, align 4
-  %Mul = mul i32 %AccessLoad7, %AccessLoad8
-  %Add = add i32 %AccessLoad6, %Mul
-  store i32 %Add, i32* %result, align 4
+IfFalse:                                          ; preds = %WhileCond1
+  %AccessLoad9 = load i32, i32* %result, align 4
+  %AccessLoad10 = load i32, i32* %i, align 4
+  %AccessLoad11 = load i32, i32* %j, align 4
+  %Add12 = add i32 %AccessLoad10, %AccessLoad11
+  %Sub = sub i32 %AccessLoad9, %Add12
+  store i32 %Sub, i32* %result, align 4
   %AccessLoad13 = load i32, i32* %j, align 4
   %Add14 = add i32 %AccessLoad13, 1
   store i32 %Add14, i32* %j, align 4
