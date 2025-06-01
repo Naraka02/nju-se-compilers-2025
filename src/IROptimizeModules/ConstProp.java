@@ -14,6 +14,7 @@ public class ConstProp {
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
+    Map<LLVMValueRef, Value> whileConds = new HashMap<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -76,6 +77,17 @@ public class ConstProp {
         out.clear();
         predecessors.clear();
         successors.clear();
+        collectWhileConds();
+    }
+
+    private void collectWhileConds() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (!LLVMGetBasicBlockName(bb).getString().startsWith("WhileCond")) {
+                continue;
+            }
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            whileConds.put(terminator, Value.getUNDEF());
+        }
     }
 
     private void constProp() {
@@ -154,6 +166,14 @@ public class ConstProp {
                 }
             }
 
+            if (whileConds.containsKey(inst)) {
+                if (whileConds.get(inst).isUNDEF()) {
+                    if (newOut.get(instName) != null && newOut.get(instName).isConst()) {
+                        whileConds.put(inst, new Value(newOut.get(instName).getConstant()));
+                    }
+                }
+            }
+
             if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
@@ -179,6 +199,9 @@ public class ConstProp {
                     continue;
                 }
                 Value outVal = out.get(inst).get(instName);
+                if (whileConds.containsKey(inst)) {
+                    System.out.println("While condition: " + instName + " = " + whileConds.get(inst).getConstant());
+                }
 
                 if (outVal != null && outVal.isConst()) {
                     LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
