@@ -58,10 +58,10 @@ public class DeadCode {
                     }
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, bb);
-                    for (LLVMValueRef inst : instructionsToMove) {
-                        LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilder(builder, inst);
-                    }
+//                    for (LLVMValueRef inst : instructionsToMove) {
+//                        LLVMInstructionRemoveFromParent(inst);
+//                        LLVMInsertIntoBuilder(builder, inst);
+//                    }
                     removeUnreachableBlocks();
                     optimized = true;
                     return;
