@@ -43,16 +43,18 @@ public class WhileLoopPass {
     private void getLoopHeaders() {
         loopHeaders.clear();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        Set<LLVMBasicBlockRef> visited = new HashSet<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
 
         while (!queue.isEmpty()) {
-            LLVMBasicBlockRef current = queue.peek();
+            LLVMBasicBlockRef current = queue.poll();
+            visited.add(current);
             System.out.println("Processing: " + LLVMGetBasicBlockName(current).getString());
 
             List<LLVMBasicBlockRef> successors = cfg.get(current);
             if (successors != null) {
                 for (LLVMBasicBlockRef succ : successors) {
-                    if (queue.contains(succ)) {
+                    if (visited.contains(succ)) {
                         loopHeaders.add(current);
                     } else {
                         queue.add(succ);
