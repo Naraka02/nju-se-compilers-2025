@@ -55,7 +55,7 @@ public class ConstProp {
             this.constant = constant;
         }
         Value() {
-            this.constant = 0;
+            this.constant = -1;
         }
         @Override
         public boolean equals(Object obj) {
