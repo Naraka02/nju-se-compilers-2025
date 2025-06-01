@@ -1,6 +1,7 @@
 package IROptimizeModules;
 
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
+import org.bytedeco.llvm.LLVM.LLVMModuleRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import static org.bytedeco.llvm.global.LLVM.*;
 
 public class UnusedVar {
     private final LLVMValueRef mainFunc;
+    private final LLVMModuleRef moduleRef;
     private final Set<LLVMValueRef> allVars = new HashSet<>();
     private boolean optimized = false;
 
@@ -19,8 +21,9 @@ public class UnusedVar {
         return optimized;
     }
 
-    public UnusedVar(LLVMValueRef mainFunc) {
-        this.mainFunc = mainFunc;
+    public UnusedVar(LLVMModuleRef moduleRef) {
+        this.moduleRef = moduleRef;
+        this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
     }
 
     public void run() {

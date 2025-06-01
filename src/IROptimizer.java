@@ -19,12 +19,11 @@ public class IROptimizer {
             globalVars.add(value);
         }
 
-        mainFunc = LLVMGetNamedFunction(module.getRef(), "main");
         handleGlobalVars();
 
-        ConstProp constProp = new ConstProp(mainFunc);
-        UnusedVar unusedVar = new UnusedVar(mainFunc);
-        DeadCode deadCode = new DeadCode(mainFunc);
+        ConstProp constProp = new ConstProp(module.getRef());
+        UnusedVar unusedVar = new UnusedVar(module.getRef());
+        DeadCode deadCode = new DeadCode(module.getRef());
 
         optimized = false;
         do {

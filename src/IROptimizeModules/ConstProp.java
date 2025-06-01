@@ -2,7 +2,9 @@ package IROptimizeModules;
 
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
 import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
+import org.bytedeco.llvm.LLVM.LLVMModuleRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
+import org.llvm4j.llvm4j.Module;
 
 import java.util.*;
 
@@ -10,6 +12,7 @@ import static org.bytedeco.llvm.global.LLVM.*;
 
 public class ConstProp {
     private final LLVMValueRef mainFunc;
+    private final LLVMModuleRef module;
     Map<LLVMValueRef, Map<String, Value>> in = new HashMap<>();
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
@@ -20,8 +23,9 @@ public class ConstProp {
         return optimized;
     }
 
-    public ConstProp(LLVMValueRef mainFunc) {
-        this.mainFunc = mainFunc;
+    public ConstProp(LLVMModuleRef moduleRef) {
+        this.module = moduleRef;
+        this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
     }
 
     static class Value {
@@ -97,9 +101,18 @@ public class ConstProp {
                     LLVMValueRef operand = LLVMGetOperand(inst, i);
                     String operandName = LLVMGetValueName(operand).getString();
                     if (!operandName.isEmpty() && LLVMIsABasicBlock(operand) == null) {
-                        System.out.println("Adding operand: " + operandName + " for instruction: " + LLVMPrintValueToString(inst).getString());
                         inVals.put(operandName, Value.getUNDEF());
                         outVals.put(operandName, Value.getUNDEF());
+                    }
+                }
+
+                if (bb == LLVMGetEntryBasicBlock(mainFunc) && inst == LLVMGetFirstInstruction(bb)) {
+                    for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
+                        String globalName = LLVMGetValueName(value).getString();
+                        if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
+                            inVals.put(globalName, Value.getUNDEF());
+                            outVals.put(globalName, Value.getUNDEF());
+                        }
                     }
                 }
 

@@ -2,6 +2,7 @@ package IROptimizeModules;
 
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
 import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
+import org.bytedeco.llvm.LLVM.LLVMModuleRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 
 import java.util.*;
@@ -11,14 +12,16 @@ import static org.bytedeco.llvm.global.LLVM.LLVMRemoveBasicBlockFromParent;
 
 public class DeadCode {
     private final LLVMValueRef mainFunc;
+    private final LLVMModuleRef moduleRef;
     private boolean optimized = false;
 
     public boolean isOptimized() {
         return optimized;
     }
 
-    public DeadCode(LLVMValueRef mainFunc) {
-        this.mainFunc = mainFunc;
+    public DeadCode(LLVMModuleRef moduleRef) {
+        this.moduleRef = moduleRef;
+        this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
     }
 
     public void run() {
