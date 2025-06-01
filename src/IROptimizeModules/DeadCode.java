@@ -52,7 +52,7 @@ public class DeadCode {
                 }
             }
         }
-        // safe trivial block collapse: only blocks with single unconditional branch and not self-loop
+
         for (LLVMBasicBlockRef bb2 = LLVMGetFirstBasicBlock(mainFunc); bb2 != null; bb2 = LLVMGetNextBasicBlock(bb2)) {
             LLVMValueRef term2 = LLVMGetBasicBlockTerminator(bb2);
             if (term2 == null) continue;
