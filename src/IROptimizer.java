@@ -28,7 +28,7 @@ public class IROptimizer {
 
         optimized = false;
         do {
-            constProp.run();
+            //constProp.run();
             //constProp.checkInOut();
             unusedVar.run();
             //deadCode.run();
