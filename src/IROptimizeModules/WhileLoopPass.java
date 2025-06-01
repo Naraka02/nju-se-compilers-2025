@@ -47,11 +47,7 @@ public class WhileLoopPass {
             int tripCount = loopTripCount.getOrDefault(header, 0);
             if (tripCount == 1) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
-                LLVMBuilderRef builder = LLVMCreateBuilder();
-                LLVMPositionBuilderAtEnd(builder, header);
-                LLVMBasicBlockRef nextBlock = LLVMGetSuccessor(terminator, 1);
-                LLVMInstructionEraseFromParent(terminator);
-                LLVMBuildBr(builder, nextBlock);
+                LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 0,0));
 
             }
         }
