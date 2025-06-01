@@ -87,6 +87,7 @@ public class ConstProp {
                 Map<String, Value> outVals = new HashMap<>();
                 System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
                 String instName = LLVMGetValueName(inst).getString();
+                System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
 
                 if (!instName.isEmpty()) {
                     inVals.put(instName, Value.getUNDEF());
