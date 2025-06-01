@@ -51,7 +51,6 @@ public class WhileLoopPass {
             if (tripCount == 1) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
                 LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 0, 0));
-                optimized = true;
             } else if (tripCount == 2) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
                 LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 1, 0));
