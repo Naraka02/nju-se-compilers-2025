@@ -109,13 +109,13 @@ public class ConstProp {
                     }
                 }
 
-//                for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
-//                    String globalName = LLVMGetValueName(value).getString();
-//                    if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
-//                        inVals.put(globalName, Value.getUNDEF());
-//                        outVals.put(globalName, Value.getUNDEF());
-//                    }
-//                }
+                for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
+                    String globalName = LLVMGetValueName(value).getString();
+                    if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
+                        inVals.put(globalName, Value.getUNDEF());
+                        outVals.put(globalName, Value.getUNDEF());
+                    }
+                }
 
                 in.put(inst, inVals);
                 out.put(inst, outVals);
@@ -139,14 +139,6 @@ public class ConstProp {
                             newIn.put(var, predOut.get(var));
                         }
                         newIn.put(var, meet(newIn.get(var), predOut.get(var)));
-                    }
-                    for (String var : in.get(pred).keySet()) {
-
-                        if (!newIn.containsKey(var)) {
-                            newIn.put(var, in.get(pred).get(var));
-                        } else {
-                            newIn.put(var, meet(newIn.get(var), in.get(pred).get(var)));
-                        }
                     }
                 }
             }
