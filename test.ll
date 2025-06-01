@@ -5,8 +5,11 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
+  br label %IfFalse
+
+IfFalse:                                          ; preds = %mainEntry
   br label %IfMerge
 
-IfMerge:                                          ; preds = %mainEntry, %IfFalse, %IfTrue
+IfMerge:                                          ; preds = %IfFalse
   ret i32 5
 }
