@@ -1,14 +1,20 @@
-int global_c = 0;
+int g = 10;
 int main() {
-    global_c = 15;
-    int i = 0;
-    while (i < 5) {
-        global_c = global_c + i;
+    int i = 0, j = 0, result = 0;
+    int temp = 1;
+    while (i < 6) {
+        temp = 1;
+        j = 1;
+        while (j <= i) {
+            temp = temp * j;
+            j = j + 1;
+        }
+        if (i % 2 == 0) {
+            result = result + temp;
+        } else {
+            result = result - temp;
+        }
         i = i + 1;
     }
-    if (global_c > 20) {
-        return 1;
-    } else {
-        return 0;
-    }
+    return result;
 }
