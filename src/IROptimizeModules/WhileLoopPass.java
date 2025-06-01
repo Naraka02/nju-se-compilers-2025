@@ -39,8 +39,20 @@ public class WhileLoopPass {
         buildCFG();
         getLoopHeaders();
         getLoopTripCount();
-        for (LLVMBasicBlockRef bb : loopHeaders) {
-            System.out.println("Loop header: " + LLVMGetBasicBlockName(bb).getString() + ", Trip count: " + loopTripCount.get(bb));
+        optimizeWhileLoop();
+    }
+
+    private void optimizeWhileLoop() {
+        for (LLVMBasicBlockRef header : loopHeaders) {
+            int tripCount = loopTripCount.getOrDefault(header, 0);
+            if (tripCount == 1) {
+                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
+                LLVMBuilderRef builder = LLVMCreateBuilder();
+                LLVMPositionBuilderAtEnd(builder, header);
+                LLVMBasicBlockRef nextBlock = LLVMGetSuccessor(terminator, 1);
+                LLVMBuildBr(builder, nextBlock);
+                LLVMInstructionEraseFromParent(terminator);
+            }
         }
     }
 
@@ -82,8 +94,6 @@ public class WhileLoopPass {
             LLVMValueRef inst = worklist.poll();
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-                System.out.println(LLVMPrintValueToString(terminator).getString());
-                System.out.println(LLVMPrintValueToString(inst).getString());
                 if (inst.equals(terminator)) {
                     if (!loopTripCount.containsKey(bb)) {
                         loopTripCount.put(bb, 0);
