@@ -13,16 +13,16 @@ public class IROptimizer {
     boolean optimized = false;
 
     public Module optimize(Module module) {
-        //ConstProp constProp = new ConstProp(module.getRef());
+        ConstProp constProp = new ConstProp(module.getRef());
         UnusedVar unusedVar = new UnusedVar(module.getRef());
         DeadCode deadCode = new DeadCode(module.getRef());
 
         optimized = false;
         do {
-            //constProp.run();
+            constProp.run();
             unusedVar.run();
             deadCode.run();
-            //optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
         } while (optimized);
         return module;
     }

@@ -385,6 +385,7 @@ public class ConstProp {
             }
             if (count == 0) {
                 constGlobalVars.add(var);
+                System.out.println("Removing unused global variable: " + LLVMGetValueName(var).getString());
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
                 LLVMReplaceAllUsesWith(var, constInst);
             }
