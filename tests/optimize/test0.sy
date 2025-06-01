@@ -1,15 +1,19 @@
-const int a = 3;
-const int b = 7;
+// 文件：`tests/optimize/complex_no_for3.sy`
 int main() {
-    int result = 0;
-    int temp = a * b; // 常量传播将计算出 21
-    while (temp > 0) {
-        if (temp % 3 == 0) {
-            result = result + temp;
-        } else {
-            result = result - temp;
+    int i = 0, j = 0, k = 0, sum = 0;
+    int unusedVar = 100; // 未使用变量，优化时应消除
+    while (i < 5) {
+        j = 0;
+        while (j < 5) {
+            if (i % 2 == 0) {
+                k = i + j;
+            } else {
+                k = i * j;
+            }
+            sum = sum + k;
+            j = j + 1;
         }
-        temp = temp - 1;
+        i = i + 1;
     }
-    return result;
+    return sum;
 }
