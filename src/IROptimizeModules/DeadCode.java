@@ -29,39 +29,7 @@ public class DeadCode {
     }
 
     private void removeRedundantBranches() {
-        boolean changed;
-        do {
-            changed = false;
-            List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
-            Map<LLVMBasicBlockRef, LLVMBasicBlockRef> redirectMap = new HashMap<>();
-            // 收集所有只包含一个无条件跳转的基本块
-            for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(mainFunc); block != null; block = LLVMGetNextBasicBlock(block)) {
-                if (isSingleBranchBLock(block)) {
-                    LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, 0);
-                    redirectMap.put(block, succ);
-                    blocksToRemove.add(block);
-                }
-            }
-            // 重定向所有指向这些块的跳转
-            for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(mainFunc); block != null; block = LLVMGetNextBasicBlock(block)) {
-                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
-                if (terminator == null) continue;
-                int numSucc = LLVMGetNumSuccessors(terminator);
-                for (int i = 0; i < numSucc; i++) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
-                    if (redirectMap.containsKey(succ)) {
-                        LLVMSetSuccessor(terminator, i, redirectMap.get(succ));
-                        changed = true;
-                    }
-                }
-            }
-            // 删除冗余块
-            for (LLVMBasicBlockRef block : blocksToRemove) {
-                LLVMRemoveBasicBlockFromParent(block);
-                changed = true;
-            }
-        } while (changed);
+
     }
 
     private boolean isSingleBranchBLock(LLVMBasicBlockRef block) {
@@ -156,4 +124,3 @@ public class DeadCode {
         }
     }
 }
-
