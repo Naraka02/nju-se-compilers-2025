@@ -163,7 +163,7 @@ public class DeadCode {
                 LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
                 if (predTerm == null) continue;
                 if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
-                    LLVMInstructionEraseFromParent(predTerm);
+                    LLVMInstructionRemoveFromParent(predTerm);
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, predBB);
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
