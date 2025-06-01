@@ -169,7 +169,7 @@ public class ConstProp {
             if (whileConds.containsKey(inst)) {
                 if (whileConds.get(inst).isUNDEF()) {
                     if (newOut.get(instName) != null && newOut.get(instName).isConst()) {
-                        whileConds.put(inst, new Value(newOut.get(instName).getConstant()));
+                        //whileConds.put(inst, new Value(newOut.get(instName).getConstant()));
                     }
                 }
             }
@@ -194,7 +194,6 @@ public class ConstProp {
                 if (opcode == LLVMBr && LLVMGetBasicBlockName(bb).getString().startsWith("WhileCond")) {
                     System.out.println("While condition: " + whileConds.get(LLVMGetOperand(inst, 0)).getConstant());
                     if (whileConds.get(LLVMGetOperand(inst, 0)).isConst() && whileConds.get(LLVMGetOperand(inst, 0)).getConstant() == 0) {
-                        LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), whileConds.get(LLVMGetOperand(inst, 0)).getConstant(), 0);
                         LLVMSetSuccessor(inst, 0, LLVMGetSuccessor(inst, 1));
                     }
                 }
