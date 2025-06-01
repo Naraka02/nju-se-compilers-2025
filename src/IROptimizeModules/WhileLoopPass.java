@@ -84,6 +84,7 @@ public class WhileLoopPass {
 
         while (!worklist.isEmpty()) {
             LLVMValueRef inst = worklist.poll();
+            System.out.println(LLVMPrintValueToString(inst).getString());
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
                 if (inst.equals(terminator)) {
