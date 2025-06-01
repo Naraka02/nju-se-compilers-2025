@@ -37,7 +37,7 @@ WhileLoop:                                        ; preds = %WhileCond
   store i32 2, i32* %divisor, align 4
   br label %WhileCond2
 
-WhileCond2:                                       ; preds = %IfMerge, %WhileLoop
+WhileCond2:                                       ; preds = %IfFalse, %WhileLoop
   %AccessLoad3 = load i32, i32* %divisor, align 4
   %AccessLoad4 = load i32, i32* %divisor, align 4
   %Mul = mul i32 %AccessLoad3, %AccessLoad4
@@ -57,12 +57,9 @@ IfTrue:                                           ; preds = %WhileLoop6
   br label %WhileMerge
 
 IfFalse:                                          ; preds = %WhileLoop6
-  br label %IfMerge
-
-IfMerge:                                          ; preds = %IfFalse
-  %AccessLoad9 = load i32, i32* %divisor, align 4
-  %Add = add i32 %AccessLoad9, 1
-  store i32 %Add, i32* %divisor, align 4
+  %0 = load i32, i32* %divisor, align 4
+  %1 = add i32 %0, 1
+  store i32 %1, i32* %divisor, align 4
   br label %WhileCond2
 
 WhileMerge:                                       ; preds = %IfTrue, %WhileCond2
