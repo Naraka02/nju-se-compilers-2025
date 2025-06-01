@@ -3,7 +3,7 @@ int main() {
     while (i < 5) {
         j = 0;
         while (j < 5) {
-            if (i == 2 && j == 3) {
+            if (i == 2) {
                 // 此分支可通过数据流分析判断为无效路径
                 int temp = i - j;  // 未使用变量
             } else {
