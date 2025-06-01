@@ -87,7 +87,7 @@ IfFalse22:                                        ; preds = %WhileMerge
   store i32 %Sub, i32* %prime_counter, align 4
   br label %IfMerge24
 
-IfMerge24:                                        ; preds = %IfTrue12, <null operand!>, %IfFalse22, <null operand!>
+IfMerge24:                                        ; preds = %IfTrue12, %IfFalse22
   %AccessLoad25 = load i32, i32* %current_num, align 4
   %Add26 = add i32 %AccessLoad25, 1
   store i32 %Add26, i32* %current_num, align 4
@@ -133,7 +133,7 @@ IfMerge43:                                        ; preds = %IfFalse39, %IfTrue3
   store i32 %Add50, i32* %fib_count, align 4
   br label %WhileCond28
 
-WhileCond52:                                      ; preds = %IfMerge69, <null operand!>, <null operand!>, %WhileCond28, <null operand!>, <null operand!>
+WhileCond52:                                      ; preds = %WhileCond28, %IfMerge69
   %AccessLoad53 = load i32, i32* %fact_counter, align 4
   %LE55 = icmp sle i32 %AccessLoad53, 5
   br i1 %LE55, label %WhileLoop56, label %WhileMerge70
@@ -200,10 +200,10 @@ IfFalse86:                                        ; preds = %IfFalse78
 IfMerge89:                                        ; preds = %IfFalse86, %IfTrue82
   br label %IfMerge90
 
-IfMerge90:                                        ; preds = %IfMerge89, <null operand!>, <null operand!>, <null operand!>, %IfTrue74
+IfMerge90:                                        ; preds = %IfMerge89, %IfTrue74
   br label %WhileCond91
 
-WhileCond91:                                      ; preds = %IfMerge112, %IfMerge90, <null operand!>, <null operand!>, <null operand!>, <null operand!>, <null operand!>, <null operand!>
+WhileCond91:                                      ; preds = %IfMerge112, %IfMerge90
   %AccessLoad92 = load i32, i32* %final_result, align 4
   %GT93 = icmp sgt i32 %AccessLoad92, 0
   br i1 %GT93, label %WhileLoop94, label %WhileMerge113
@@ -241,7 +241,7 @@ IfFalse108:                                       ; preds = %IfFalse101
 IfMerge111:                                       ; preds = %IfFalse108, %IfTrue105
   br label %IfMerge112
 
-IfMerge112:                                       ; preds = %IfMerge111, <null operand!>, <null operand!>, <null operand!>, %IfTrue98
+IfMerge112:                                       ; preds = %IfMerge111, %IfTrue98
   br label %WhileCond91
 
 WhileMerge113:                                    ; preds = %WhileCond91
