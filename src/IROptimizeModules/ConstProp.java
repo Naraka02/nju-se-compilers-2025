@@ -106,15 +106,15 @@ public class ConstProp {
                     }
                 }
 
-//                if (bb == LLVMGetEntryBasicBlock(mainFunc) && inst == LLVMGetFirstInstruction(bb)) {
-//                    for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
-//                        String globalName = LLVMGetValueName(value).getString();
-//                        if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
-//                            inVals.put(globalName, Value.getUNDEF());
-//                            outVals.put(globalName, Value.getUNDEF());
-//                        }
-//                    }
-//                }
+                if (bb == LLVMGetEntryBasicBlock(mainFunc) && inst == LLVMGetFirstInstruction(bb)) {
+                    for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
+                        String globalName = LLVMGetValueName(value).getString();
+                        if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
+                            inVals.put(globalName, Value.getUNDEF());
+                            outVals.put(globalName, Value.getUNDEF());
+                        }
+                    }
+                }
 
                 in.put(inst, inVals);
                 out.put(inst, outVals);
