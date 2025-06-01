@@ -13,8 +13,6 @@ public class IROptimizer {
     boolean optimized = false;
 
     public Module optimize(Module module) {
-        LLVMValueRef mainFunc = LLVMGetNamedFunction(module.getRef(), "main");
-
         ConstProp constProp = new ConstProp(module.getRef());
         UnusedVar unusedVar = new UnusedVar(module.getRef());
         DeadCode deadCode = new DeadCode(module.getRef());
