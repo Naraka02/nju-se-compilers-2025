@@ -29,7 +29,7 @@ public class DeadCode {
             changed |= markUnreachableBlocks();
             changed |= removeUnreachableBlocks();
             changed |= removeRedundantBranches();
-            changed |= mergeSinglePredecessorBlocks();
+            // changed |= mergeSinglePredecessorBlocks();
             if (changed) optimized = true;
         } while (changed);
     }
