@@ -142,6 +142,7 @@ public class ConstProp {
                         newIn.put(var, meet(newIn.get(var), predOut.get(var)));
                     }
                     for (String var : in.get(pred).keySet()) {
+
                         if (!newIn.containsKey(var)) {
                             newIn.put(var, in.get(pred).get(var));
                         } else {
@@ -231,10 +232,6 @@ public class ConstProp {
 
     private Map<String, Value> transfer(LLVMValueRef inst, Map<String, Value> inVals) {
         Map<String, Value> vals = new HashMap<>(inVals);
-        System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
-        for (String key : inVals.keySet()) {
-            System.out.println("In value for " + key + ": " + inVals.get(key).getConstant());
-        }
         LLVMValueRef op1 = LLVMGetOperand(inst, 0);
         LLVMValueRef op2 = LLVMGetOperand(inst, 1);
         String instName = LLVMGetValueName(inst).getString();
