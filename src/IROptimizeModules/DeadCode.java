@@ -72,13 +72,13 @@ public class DeadCode {
                         LLVMBuilderRef builder = LLVMCreateBuilder();
                         LLVMPositionBuilderAtEnd(builder, bb);
                         LLVMInstructionRemoveFromParent(terminator);
-                        if (LLVMGetNumSuccessors(terminator) == 1) {
+                        if (LLVMGetNumSuccessors(firstInst) == 1) {
                             LLVMBuildBr(builder, LLVMGetSuccessor(terminator, 0));
                         } else {
                             LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
                                     LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
                         }
-                        //optimized = true;
+                        optimized = true;
                     }
                 }
             } else if (numSuccessors == 2) {
