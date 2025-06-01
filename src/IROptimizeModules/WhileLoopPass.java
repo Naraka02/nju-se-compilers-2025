@@ -15,8 +15,8 @@ public class WhileLoopPass {
     private final LLVMModuleRef moduleRef;
     private boolean optimized = false;
 
-    private final Set<LLVMBasicBlockRef> loopEntries = new HashSet<>();
-    private final Map<LLVMBasicBlockRef, Integer> loopTimeCount = new HashMap<>();
+    private final Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = new HashMap<>();
+    private final Set<LLVMBasicBlockRef> loopHeaders = new HashSet<>();
 
     public boolean isOptimized() {
         return optimized;
@@ -29,43 +29,46 @@ public class WhileLoopPass {
 
     public void run() {
         initialize();
-        getLoopEntries();
-        for (LLVMBasicBlockRef entry : loopEntries) {
-            System.out.println("Loop entry: " + LLVMGetBasicBlockName(entry).getString());
+        buildCFG();
+        getLoopHeaders();
+        for (LLVMBasicBlockRef bb: loopHeaders) {
+            System.out.println(LLVMGetBasicBlockName(bb).getString());
         }
     }
 
     private void initialize() {
-        loopEntries.clear();
         optimized = false;
     }
 
-    private void getLoopEntries() {
-        List<LLVMBasicBlockRef> visited = new ArrayList<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
-             bb != null;
-             bb = LLVMGetNextBasicBlock(bb)) {
-            visited.add(bb);
-            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
-            if (LLVMIsConditional(term) != 0 && LLVMGetInstructionOpcode(term) == LLVMBr) {
-                for (int i = 0; i < 2; i++) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
-                    if (visited.contains(succ)) {
-                        if (loopEntries.add(succ)) {
-                            loopTimeCount.put(succ, 0);
-                        }
+    private void getLoopHeaders() {
+        loopHeaders.clear();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (cfg.containsKey(bb)) {
+                List<LLVMBasicBlockRef> successors = cfg.get(bb);
+                for (LLVMBasicBlockRef succ : successors) {
+                    if (succ.equals(bb)) { // self-loop
+                        loopHeaders.add(bb);
+                    } else if (cfg.containsKey(succ) && cfg.get(succ).contains(bb)) { // back edge
+                        loopHeaders.add(bb);
                     }
                 }
             }
         }
     }
 
-    // Public getters for loop entries and their iteration counts
-    public Set<LLVMBasicBlockRef> getLoopEntriesSet() {
-        return Collections.unmodifiableSet(loopEntries);
-    }
-
-    public Map<LLVMBasicBlockRef, Integer> getLoopTimeCount() {
-        return Collections.unmodifiableMap(loopTimeCount);
+    private void buildCFG() {
+        cfg.clear();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            List<LLVMBasicBlockRef> successors = new ArrayList<>();
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSuccessors; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                    successors.add(succ);
+                }
+            }
+            cfg.put(bb, successors);
+        }
     }
 }
