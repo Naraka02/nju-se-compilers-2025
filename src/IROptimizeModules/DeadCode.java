@@ -44,54 +44,59 @@ public class DeadCode {
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator == null) continue;
+            if (terminator == null || LLVMGetInstructionOpcode(terminator) != LLVMBr) continue;
             int numSuccessors = LLVMGetNumSuccessors(terminator);
             if (numSuccessors == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                if (predCount.getOrDefault(target, 0) <= 1) {
+                if (predCount.getOrDefault(target, 0) == 1) {
+                    List<LLVMValueRef> instructionsToRemove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToRemove.add(inst);
+                    }
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, bb);
-                    LLVMInstructionRemoveFromParent(terminator);
-                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                        instructionsToMove.add(inst);
-                    }
-                    for (LLVMValueRef inst : instructionsToMove) {
+                    for (LLVMValueRef inst : instructionsToRemove) {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
-                    removeRedundantBranches();
+                    LLVMInstructionRemoveFromParent(terminator);
+                    removeUnreachableBlocks();
                     optimized = true;
                     return;
-                } else if (countInstructions(target) == 1) {
-                    LLVMValueRef instruction = LLVMGetFirstInstruction(target);
-                    if (LLVMGetInstructionOpcode(instruction) == LLVMBr) {
-                        if (LLVMGetNumSuccessors(instruction) == 1) {
-                            LLVMBasicBlockRef newTarget = LLVMGetSuccessor(instruction, 0);
-                            LLVMBuilderRef builder = LLVMCreateBuilder();
-                            LLVMPositionBuilderAtEnd(builder, bb);
-                            LLVMInstructionRemoveFromParent(terminator);
-                            LLVMBuildBr(builder, newTarget);
-                            optimized = true;
-                            removeRedundantBranches();
-                            return;
-                        } else if (LLVMGetNumSuccessors(instruction) == 2) {
-                            LLVMBasicBlockRef trueTarget = LLVMGetSuccessor(instruction, 0);
-                            LLVMBasicBlockRef falseTarget = LLVMGetSuccessor(instruction, 1);
-                            LLVMValueRef condition = LLVMGetOperand(instruction, 0);
-                            LLVMBuilderRef builder = LLVMCreateBuilder();
-                            LLVMPositionBuilderAtEnd(builder, bb);
-                            LLVMInstructionRemoveFromParent(terminator);
-                            LLVMBuildCondBr(builder, condition, trueTarget, falseTarget);
-                            optimized = true;
-                            removeRedundantBranches();
-                            return;
-                        }
+                }
+
+                if (countInstructions(bb) == 1) {
+                    LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr) {
+                        LLVMBuilderRef builder = LLVMCreateBuilder();
+                        LLVMPositionBuilderAtEnd(builder, bb);
+                        LLVMValueRef clonedInst = LLVMInstructionClone(firstInst);
+                        LLVMInsertIntoBuilder(builder, clonedInst);
+                        LLVMInstructionRemoveFromParent(terminator);
                     }
+                }
+            } else if (numSuccessors == 2) {
+                LLVMBasicBlockRef trueSucc = LLVMGetSuccessor(terminator, 0);
+                LLVMBasicBlockRef falseSucc = LLVMGetSuccessor(terminator, 1);
+                if (isSingleBranchBLock(trueSucc)) {
+                    LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(LLVMGetFirstInstruction(trueSucc), 0));
+                    optimized = true;
+                }
+                if (isSingleBranchBLock(falseSucc)) {
+                    LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(LLVMGetFirstInstruction(falseSucc), 0));
+                    optimized = true;
                 }
             }
         }
 
+    }
+
+    private boolean isSingleBranchBLock(LLVMBasicBlockRef block) {
+        if (block == null) return false;
+        LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
+        if (terminator == null || LLVMGetInstructionOpcode(terminator) != LLVMBr) return false;
+        int numSuccessors = LLVMGetNumSuccessors(terminator);
+        return numSuccessors == 1 && countInstructions(block) == 1;
     }
 
     private int countInstructions(LLVMBasicBlockRef bb) {
@@ -99,7 +104,6 @@ public class DeadCode {
         for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
             count++;
         }
-        System.out.println("Counted " + count + " instructions in block: " + LLVMGetBasicBlockName(bb).getString());
         return count;
     }
 
