@@ -30,12 +30,13 @@ public class IROptimizer {
         do {
             constProp.run();
             //constProp.checkInOut();
-            //unusedVar.run();
+
             deadCode.run();
             optimized = constProp.isOptimized()
                       || unusedVar.isOptimized()
                       || deadCode.isOptimized();
         } while (optimized);
+        unusedVar.run();
         return module;
     }
 
