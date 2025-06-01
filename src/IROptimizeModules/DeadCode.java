@@ -53,6 +53,7 @@ public class DeadCode {
                     LLVMInstructionRemoveFromParent(terminator);
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        System.out.println("Moving instruction: " + LLVMPrintValueToString(inst).getString());
                         instructionsToMove.add(inst);
                     }
                     LLVMBuilderRef builder = LLVMCreateBuilder();
