@@ -25,7 +25,7 @@ public class DeadCode {
         optimized = false;
         markUnreachableBlocks();
         removeUnreachableBlocks();
-        //removeRedundantBranches();
+        removeRedundantBranches();
     }
 
     private void removeRedundantBranches() {
@@ -42,6 +42,22 @@ public class DeadCode {
                     LLVMBuildBr(builder, succ0);
                     LLVMDisposeBuilder(builder);
                     LLVMInstructionEraseFromParent(terminator);
+                    optimized = true;
+                }
+            }
+        }
+
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term == null) continue;
+            if (LLVMGetNumSuccessors(term) == 1) {
+                LLVMValueRef first = LLVMGetFirstInstruction(bb);
+                if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
+                    LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
+                    LLVMInstructionEraseFromParent(term);
+                    LLVMRemoveBasicBlockFromParent(bb);
+                    removeUnreachableBlocks();
                     optimized = true;
                 }
             }
