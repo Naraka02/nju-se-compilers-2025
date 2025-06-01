@@ -5,7 +5,7 @@ int main() {
     while(i < 4) {
         j = 0;
         while(j < 4) {
-            if(0) {
+            if(flag != 0) {
                 result = result + (i * j);
             } else {
                 result = result - (i + j);
@@ -14,5 +14,5 @@ int main() {
         }
         i = i + 1;
     }
-    return flag;
+    return result;
 }
