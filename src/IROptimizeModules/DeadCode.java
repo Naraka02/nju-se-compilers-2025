@@ -52,7 +52,7 @@ public class DeadCode {
                 if (predCount.getOrDefault(target, 0) == 1) {
                     LLVMInstructionRemoveFromParent(terminator);
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
                     }
                     LLVMBuilderRef builder = LLVMCreateBuilder();
@@ -61,7 +61,7 @@ public class DeadCode {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
-                    //removeUnreachableBlocks();
+                    removeUnreachableBlocks();
                     optimized = true;
                     return;
                 }
