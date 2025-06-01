@@ -44,10 +44,12 @@ public class UnusedVar {
                     }
                 }
             }
+
             List<LLVMValueRef> toRemove = new ArrayList<>();
             for (Map.Entry<LLVMValueRef, Integer> e : useCount.entrySet()) {
                 if (e.getValue() != 0) continue;
                 LLVMValueRef inst = e.getKey();
+                System.out.println(LLVMPrintValueToString(inst).getString());
                 int opc = LLVMGetInstructionOpcode(inst);
                 if (opc == LLVMStore || opc == LLVMCall || opc == LLVMRet || opc == LLVMBr) continue;
                 toRemove.add(inst);
