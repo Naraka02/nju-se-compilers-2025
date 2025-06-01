@@ -63,7 +63,7 @@ public class DeadCode {
                     removeRedundantBranches();
                     optimized = true;
                     return;
-                } else if (countInstructions(bb) == 1) {
+                } else if (countInstructions(target) == 1) {
                     LLVMValueRef instruction = LLVMGetFirstInstruction(target);
                     if (LLVMGetInstructionOpcode(instruction) == LLVMBr) {
                         if (LLVMGetNumSuccessors(instruction) == 1) {
