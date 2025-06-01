@@ -73,7 +73,7 @@ public class DeadCode {
                         LLVMPositionBuilderAtEnd(builder, bb);
                         LLVMInstructionRemoveFromParent(terminator);
                         if (LLVMGetNumSuccessors(firstInst) == 1) {
-                            LLVMBuildBr(builder, LLVMGetSuccessor(terminator, 0));
+                            LLVMBuildBr(builder, LLVMGetSuccessor(firstInst, 0));
                         } else {
                             LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
                                     LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
