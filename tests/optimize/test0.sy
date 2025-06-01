@@ -2,17 +2,8 @@ int flag = 0;
 
 int main() {
     int i = 0, j = 0, result = 0;
-    while(i < 4) {
-        j = 0;
-        while(j < 4) {
-            if(flag != 0) {
-                result = result + (i * j);
-            } else {
-                result = result - (i + j);
-            }
-            j = j + 1;
-        }
-        i = i + 1;
+    if (flag == 0) {
+        i = 1;
     }
     return result;
 }
