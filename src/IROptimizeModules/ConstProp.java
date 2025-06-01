@@ -1,6 +1,7 @@
 package IROptimizeModules;
 
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
+import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 
 import java.util.*;
@@ -13,7 +14,6 @@ public class ConstProp {
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
-    Map<LLVMValueRef, Map<LLVMValueRef, Integer>> branchEdgeIndex = new HashMap<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -76,7 +76,6 @@ public class ConstProp {
         out.clear();
         predecessors.clear();
         successors.clear();
-        branchEdgeIndex.clear();
     }
 
     private void constProp() {
@@ -119,24 +118,6 @@ public class ConstProp {
                 newIn = in.get(inst);
             } else {
                 for (LLVMValueRef pred : predecessors.get(inst)) {
-                    // skip infeasible path if branch condition constant
-                    if (branchEdgeIndex.containsKey(pred)) {
-                        Map<LLVMValueRef, Integer> edgeMap = branchEdgeIndex.get(pred);
-                        Integer succIdx = edgeMap.get(inst);
-                        // determine actual taken index
-                        LLVMValueRef condOp = LLVMGetOperand(pred, 0);
-                        Value condVal = null;
-                        if (LLVMIsAConstantInt(condOp) != null) {
-                            condVal = new Value((int) LLVMConstIntGetZExtValue(condOp));
-                        } else {
-                            String condName = LLVMGetValueName(condOp).getString();
-                            condVal = out.get(condOp).get(condName);
-                        }
-                        if (condVal != null && condVal.isConst()) {
-                            int taken = condVal.getConstant() != 0 ? 0 : 1;
-                            if (taken != succIdx) continue;
-                        }
-                    }
                     Map<String, Value> predOut = out.get(pred);
                     for (String var : predOut.keySet()) {
                         if (!newIn.containsKey(var)) {
@@ -346,7 +327,6 @@ public class ConstProp {
     private void buildCFG() {
         predecessors.clear();
         successors.clear();
-        branchEdgeIndex.clear();
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef prevInst = null;
@@ -365,10 +345,6 @@ public class ConstProp {
                     LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succBB);
                     if (firstSuccInst != null) {
                         addEdge(terminator, firstSuccInst);
-                        // record branch index for conditional branches
-                        if (LLVMGetInstructionOpcode(terminator) == LLVMBr && numSuccessors == 2) {
-                            branchEdgeIndex.computeIfAbsent(terminator, k -> new HashMap<>()).put(firstSuccInst, i);
-                        }
                     }
                 }
             }
