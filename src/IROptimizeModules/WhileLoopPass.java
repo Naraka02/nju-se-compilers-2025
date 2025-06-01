@@ -99,7 +99,7 @@ public class WhileLoopPass {
                         loopTripCount.put(bb, 0);
                     }
                     loopTripCount.put(bb, loopTripCount.get(bb) + 1);
-                    if (loopTripCount.get(bb) > 10) {
+                    if (loopTripCount.get(bb) > 1000000000) {
                         if (LLVMGetNumSuccessors(terminator) == 1) {
                             return;
                         } else {
