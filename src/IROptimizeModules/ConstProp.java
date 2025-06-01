@@ -192,7 +192,7 @@ public class ConstProp {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
                 if (opcode == LLVMBr && LLVMGetBasicBlockName(bb).getString().startsWith("WhileCond")) {
-                    System.out.println("While condition: " + whileConds.get(LLVMGetOperand(inst, 0)));
+                    System.out.println("While condition: " + whileConds.get(LLVMGetOperand(inst, 0)).getConstant());
                 }
 
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr || opcode == LLVMRet) {
