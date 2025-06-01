@@ -174,7 +174,6 @@ public class DeadCode {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
-                    LLVMDisposeBuilder(builder);
                     localOpt = true;
                 }
             }
