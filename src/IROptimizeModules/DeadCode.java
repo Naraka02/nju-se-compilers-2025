@@ -172,7 +172,7 @@ public class DeadCode {
                     }
                     for (LLVMValueRef inst : instructionsToMove) {
                         LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilder(builder, inst);
+                        LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
                     }
                     localOpt = true;
                 }
