@@ -1,4 +1,4 @@
-const int gc1 = 2, gc2 = 5, gc3 = 7;
+const int gc1 = 0, gc2 = 5, gc3 = 7;
 int g1 = 3, g2 = 11, g3 = 13, g4 = 17;
 
 int main() {
