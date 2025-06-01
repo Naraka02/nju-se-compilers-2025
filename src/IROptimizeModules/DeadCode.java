@@ -29,9 +29,7 @@ public class DeadCode {
     }
 
     private void removeRedundantBranches() {
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
-             bb != null;
-             bb = LLVMGetNextBasicBlock(bb)) {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null) continue;
             int numSuccessors = LLVMGetNumSuccessors(terminator);
@@ -49,18 +47,13 @@ public class DeadCode {
             }
         }
 
-        // collapse trivial blocks with only an unconditional branch
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
-             bb != null;
-             bb = LLVMGetNextBasicBlock(bb)) {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
             if (term == null) continue;
             if (LLVMGetNumSuccessors(term) == 1) {
-                // empty block: only terminator
                 LLVMValueRef first = LLVMGetFirstInstruction(bb);
                 if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
                     LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
-                    // redirect all uses
                     LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
                     LLVMInstructionEraseFromParent(term);
                     LLVMRemoveBasicBlockFromParent(bb);
