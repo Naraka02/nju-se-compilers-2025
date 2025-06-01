@@ -1,18 +1,12 @@
+int g1 = 1;
+int g2 = 2;
+
 int main() {
-    int x = 5;
-    int y = 10;
-    if (x >= y) {
-        x = x + 1;
-        return x;
-    } else {
-        x = x - 1;
-    }
-    while (x < 10) {
-        if (x == 4) {
-            x = 100;
-            break;
+    while (g1 > 0) {
+        if (g2 < 1) {
+            g1 = g1 + 1;
         }
-        x = x + 2;
+        g2 = g2 - 1;
     }
-    return x;
+    return -1;
 }
