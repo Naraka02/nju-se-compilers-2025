@@ -73,6 +73,7 @@ public class DeadCode {
                         LLVMValueRef clonedInst = LLVMInstructionClone(firstInst);
                         LLVMInsertIntoBuilder(builder, clonedInst);
                         LLVMInstructionRemoveFromParent(terminator);
+                        optimized = true;
                     }
                 }
             } else if (numSuccessors == 2) {
