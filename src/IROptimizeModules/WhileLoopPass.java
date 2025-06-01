@@ -96,6 +96,9 @@ public class WhileLoopPass {
                         loopTripCount.put(bb, 0);
                     }
                     loopTripCount.put(bb, loopTripCount.get(bb) + 1);
+                    if (loopTripCount.get(bb) > 10) {
+                        worklist.add(LLVMGetFirstInstruction(LLVMGetSuccessor(terminator, 1)));
+                    }
                 }
             }
             values = transfer(inst, values);
