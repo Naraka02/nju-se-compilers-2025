@@ -124,6 +124,7 @@ public class ConstProp {
                             newIn.put(var, predOut.get(var));
                         }
                         newIn.put(var, meet(newIn.get(var), predOut.get(var)));
+                        System.out.println(var);
                     }
                 }
             }
@@ -215,7 +216,6 @@ public class ConstProp {
         String op2Name = LLVMGetValueName(op2).getString();
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
-                System.out.println("Load instruction: " + LLVMPrintValueToString(inst).getString());
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (vals.get(op1Name).isConst()) {
