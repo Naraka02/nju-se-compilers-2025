@@ -40,6 +40,7 @@ public class UnusedVar {
                     for (int i = 0; i < numOp; i++) {
                         LLVMValueRef op = LLVMGetOperand(inst, i);
                         if (useCount.containsKey(op)) {
+                            System.out.println("Use: " + LLVMGetValueName(op).getString());
                             useCount.put(op, useCount.get(op) + 1);
                         }
                     }
@@ -51,7 +52,6 @@ public class UnusedVar {
                 if (e.getValue() != 0) continue;
                 LLVMValueRef inst = e.getKey();
                 int opc = LLVMGetInstructionOpcode(inst);
-                System.out.println("Unused variable: " + LLVMGetValueName(inst).getString() + " with opcode: " + opc);
                 if (opc == LLVMStore || opc == LLVMCall || opc == LLVMRet || opc == LLVMBr) continue;
                 toRemove.add(inst);
             }
