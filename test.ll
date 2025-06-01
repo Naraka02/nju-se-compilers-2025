@@ -3,5 +3,5 @@ source_filename = "module"
 
 define i32 @main() {
 WhileCond:
-  ret i32 0
+  ret i32 10
 }
