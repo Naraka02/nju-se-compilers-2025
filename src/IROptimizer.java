@@ -15,12 +15,12 @@ public class IROptimizer {
     boolean optimized = false;
 
     public Module optimize(Module module) {
+        mainFunc = LLVMGetNamedFunction(module.getRef(), "main");
         for (LLVMValueRef value = LLVMGetFirstGlobal(module.getRef()); value != null; value = LLVMGetNextGlobal(value)) {
             globalVars.add(value);
         }
 
         handleGlobalVars();
-        mainFunc = LLVMGetNamedFunction(module.getRef(), "main");
 
         ConstProp constProp = new ConstProp(module.getRef());
         UnusedVar unusedVar = new UnusedVar(module.getRef());
