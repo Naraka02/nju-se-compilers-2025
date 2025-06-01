@@ -4,14 +4,15 @@ import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 import static org.bytedeco.llvm.global.LLVM.*;
 
 public class UnusedVar {
     private final LLVMValueRef mainFunc;
+    private final Set<LLVMValueRef> allVars = new HashSet<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -24,86 +25,97 @@ public class UnusedVar {
 
     public void run() {
         optimized = false;
-        boolean localOpt;
-        do {
-            localOpt = false;
-            Map<LLVMValueRef, Integer> useCount = new HashMap<>();
-            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                    useCount.put(inst, 0);
-                }
+        initialize();
+        collectAllVars();
+        removeUnusedVars();
+    }
+
+    private void initialize() {
+        allVars.clear();
+    }
+
+    private void removeUnusedVars() {
+        List<LLVMValueRef> toRemove = new ArrayList<>();
+
+        for (LLVMValueRef var : allVars) {
+            if (getVarUseCount(var) > 0) {
+                continue;
             }
             for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
                 for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                    int numOp = LLVMGetNumOperands(inst);
-                    for (int i = 0; i < numOp; i++) {
-                        LLVMValueRef op = LLVMGetOperand(inst, i);
-                        if (useCount.containsKey(op)) {
-                            useCount.put(op, useCount.get(op) + 1);
+                    int opcode = LLVMGetInstructionOpcode(inst);
+                    if (opcode == LLVMStore) {
+                        LLVMValueRef operand = LLVMGetOperand(inst, 1);
+                        if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
+                            toRemove.add(inst);
+                        }
+                    } else if (!LLVMGetValueName(inst).getString().isEmpty()) {
+                        if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
+                            toRemove.add(inst);
                         }
                     }
                 }
             }
-            List<LLVMValueRef> toRemove = new ArrayList<>();
-            for (Map.Entry<LLVMValueRef, Integer> e : useCount.entrySet()) {
-                if (e.getValue() != 0) continue;
-                LLVMValueRef inst = e.getKey();
-                int opc = LLVMGetInstructionOpcode(inst);
-                if (opc == LLVMStore || opc == LLVMCall || opc == LLVMRet || opc == LLVMBr) continue;
-                toRemove.add(inst);
-            }
-            for (LLVMValueRef inst : toRemove) {
-                LLVMInstructionEraseFromParent(inst);
-                localOpt = true;
-            }
+        }
+        for (LLVMValueRef inst : toRemove) {
+            LLVMInstructionRemoveFromParent(inst);
+        }
+        if (!toRemove.isEmpty()) {
+            optimized = true;
+        }
+    }
 
-            List<LLVMValueRef> allocas = new ArrayList<>();
-            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
-                 bb != null;
-                 bb = LLVMGetNextBasicBlock(bb)) {
-                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb);
-                     inst != null;
-                     inst = LLVMGetNextInstruction(inst)) {
-                    if (LLVMGetInstructionOpcode(inst) == LLVMAlloca) {
-                        allocas.add(inst);
-                    }
-                }
-            }
-
-            Map<LLVMValueRef, Integer> loadCount = new HashMap<>();
-            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
-                 bb != null;
-                 bb = LLVMGetNextBasicBlock(bb)) {
-                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb);
-                     inst != null;
-                     inst = LLVMGetNextInstruction(inst)) {
-                    if (LLVMGetInstructionOpcode(inst) == LLVMLoad) {
-                        LLVMValueRef ptr = LLVMGetOperand(inst, 0);
-                        loadCount.put(ptr, loadCount.getOrDefault(ptr, 0) + 1);
-                    }
-                }
-            }
-
-            for (LLVMValueRef allocaInst : allocas) {
-                if (loadCount.getOrDefault(allocaInst, 0) == 0) {
-                    for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
-                         bb != null;
-                         bb = LLVMGetNextBasicBlock(bb)) {
-                        for (LLVMValueRef inst = LLVMGetFirstInstruction(bb);
-                             inst != null;
-                             inst = LLVMGetNextInstruction(inst)) {
-                            if (LLVMGetInstructionOpcode(inst) == LLVMStore && LLVMGetOperand(inst, 1).equals(allocaInst)) {
-                                LLVMInstructionEraseFromParent(inst);
-                                localOpt = true;
-                            }
+    private void collectAllVars() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                int numOperands = LLVMGetNumOperands(inst);
+                int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMBr) {
+                    if (numOperands == 3) {
+                        LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                        if (LLVMIsAConstant(operand) == null) {
+                            allVars.add(operand);
                         }
                     }
-                    LLVMInstructionEraseFromParent(allocaInst);
-                    localOpt = true;
+                    continue;
+                }
+                if (!LLVMGetValueName(inst).getString().isEmpty()) {
+                    allVars.add(inst);
+                }
+                for (int i = 0; i < numOperands; i++) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, i);
+                    if (LLVMIsAConstant(operand) == null) {
+                        allVars.add(operand);
+                    }
                 }
             }
+        }
+    }
 
-            if (localOpt) optimized = true;
-        } while (localOpt);
+    private int getVarUseCount(LLVMValueRef var) {
+        int count = 0;
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMAlloca) {
+                    continue;
+                }
+                if (opcode == LLVMStore) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, 0);
+                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
+                        count++;
+                    }
+                    continue;
+                }
+                int numOperands = LLVMGetNumOperands(inst);
+                for (int i = 0; i < numOperands; i++) {
+                    LLVMValueRef operand = LLVMGetOperand(inst, i);
+                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
     }
 }
