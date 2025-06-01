@@ -2,10 +2,9 @@ int flag = 0;
 
 int main() {
     int i = 0, j = 0, result = 0;
-    if(flag != 0) {
+    int x = flag;
+    if (x != 0) {
         result = result + (i * j);
     }
-
-
     return result;
 }
