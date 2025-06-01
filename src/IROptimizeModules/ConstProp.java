@@ -86,6 +86,7 @@ public class ConstProp {
                 continue;
             }
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            System.out.println("Collecting while condition: " + LLVMGetValueName(terminator).getString());
             whileConds.put(terminator, Value.getUNDEF());
         }
     }
