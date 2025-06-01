@@ -85,6 +85,7 @@ public class ConstProp {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 Map<String, Value> inVals = new HashMap<>();
                 Map<String, Value> outVals = new HashMap<>();
+                System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
                 String instName = LLVMGetValueName(inst).getString();
 
                 if (!instName.isEmpty()) {
