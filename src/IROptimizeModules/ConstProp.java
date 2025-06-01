@@ -169,7 +169,7 @@ public class ConstProp {
             if (whileConds.containsKey(inst)) {
                 if (whileConds.get(inst).isUNDEF()) {
                     if (newOut.get(instName) != null && newOut.get(instName).isConst()) {
-                        //whileConds.put(inst, new Value(newOut.get(instName).getConstant()));
+                        whileConds.put(inst, new Value(newOut.get(instName).getConstant()));
                     }
                 }
             }
