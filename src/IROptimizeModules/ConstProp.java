@@ -97,7 +97,7 @@ public class ConstProp {
                     LLVMValueRef operand = LLVMGetOperand(inst, i);
                     String operandName = LLVMGetValueName(operand).getString();
                     if (!operandName.isEmpty() && LLVMIsABasicBlock(operand) == null) {
-                        System.out.println("Adding operand: " + operandName);
+                        System.out.println("Adding operand: " + operandName + " for instruction: " + LLVMPrintValueToString(inst).getString());
                         inVals.put(operandName, Value.getUNDEF());
                         outVals.put(operandName, Value.getUNDEF());
                     }
