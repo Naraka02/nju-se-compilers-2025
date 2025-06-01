@@ -25,6 +25,38 @@ public class DeadCode {
         optimized = false;
         markUnreachableBlocks();
         removeUnreachableBlocks();
+        removeRedundantBranches();
+    }
+
+    private void removeRedundantBranches() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator == null) continue;
+
+            // 只处理单一后继的 br 指令
+            if (LLVMIsABranchInst(terminator) != null && LLVMGetNumSuccessors(terminator) == 1) {
+                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+
+                // 跳转链消除：找到最终目标
+                while (true) {
+                    LLVMValueRef targetTerm = LLVMGetBasicBlockTerminator(target);
+                    if (targetTerm != null && LLVMIsABranchInst(targetTerm) != null && LLVMGetNumSuccessors(targetTerm) == 1) {
+                        LLVMBasicBlockRef nextTarget = LLVMGetSuccessor(targetTerm, 0);
+                        if (nextTarget == target) break; // 防止自环
+                        target = nextTarget;
+                    } else {
+                        break;
+                    }
+                }
+
+                LLVMBuilderRef builder = LLVMCreateBuilder();
+                LLVMPositionBuilderAtEnd(builder, bb);
+                LLVMBuildBr(builder, target);
+                LLVMInstructionEraseFromParent(terminator);
+                LLVMDisposeBuilder(builder);
+                optimized = true;
+            }
+        }
     }
 
     private void markUnreachableBlocks() {
