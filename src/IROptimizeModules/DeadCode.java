@@ -49,38 +49,38 @@ public class DeadCode {
 
             if (numSuccessors == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                if (predCount.getOrDefault(target, 0) == 1) {
-                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                        instructionsToMove.add(inst);
-                    }
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, bb);
-                    for (LLVMValueRef inst : instructionsToMove) {
-                        LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilder(builder, inst);
-                    }
-                    LLVMInstructionRemoveFromParent(terminator);
-                    removeUnreachableBlocks();
-                    optimized = true;
-                    return;
-                }
-
-//                if (countInstructions(target) == 1) {
-//                    LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
-//                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr) {
-//                        LLVMInstructionRemoveFromParent(terminator);
-//                        LLVMBuilderRef builder = LLVMCreateBuilder();
-//                        LLVMPositionBuilderAtEnd(builder, bb);
-//                        if (LLVMGetNumSuccessors(firstInst) == 1) {
-//                            LLVMBuildBr(builder, LLVMGetSuccessor(firstInst, 0));
-//                        } else {
-//                            LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
-//                                    LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
-//                        }
-//                        optimized = true;
+//                if (predCount.getOrDefault(target, 0) == 1) {
+//                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+//                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+//                        instructionsToMove.add(inst);
 //                    }
+//                    LLVMBuilderRef builder = LLVMCreateBuilder();
+//                    LLVMPositionBuilderAtEnd(builder, bb);
+//                    for (LLVMValueRef inst : instructionsToMove) {
+//                        LLVMInstructionRemoveFromParent(inst);
+//                        LLVMInsertIntoBuilder(builder, inst);
+//                    }
+//                    LLVMInstructionRemoveFromParent(terminator);
+//                    removeUnreachableBlocks();
+//                    optimized = true;
+//                    return;
 //                }
+
+                if (countInstructions(target) == 1) {
+                    LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
+                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr) {
+                        LLVMInstructionRemoveFromParent(terminator);
+                        LLVMBuilderRef builder = LLVMCreateBuilder();
+                        LLVMPositionBuilderAtEnd(builder, bb);
+                        if (LLVMGetNumSuccessors(firstInst) == 1) {
+                            LLVMBuildBr(builder, LLVMGetSuccessor(firstInst, 0));
+                        } else {
+                            LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
+                                    LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
+                        }
+                        optimized = true;
+                    }
+                }
             } else if (numSuccessors == 2) {
                 LLVMBasicBlockRef trueSucc = LLVMGetSuccessor(terminator, 0);
                 LLVMBasicBlockRef falseSucc = LLVMGetSuccessor(terminator, 1);
