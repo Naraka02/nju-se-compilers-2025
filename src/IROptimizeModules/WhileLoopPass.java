@@ -106,6 +106,7 @@ public class WhileLoopPass {
                 LLVMBasicBlockRef target = (condValue != 0) ?
                         LLVMGetSuccessor(inst, 0) :
                         LLVMGetSuccessor(inst, 1);
+                System.out.println("Target: " + LLVMGetBasicBlockName(target).getString());
                 if (target != null && !loopHeaders.contains(target)) {
                     worklist.add(LLVMGetFirstInstruction(target));
                 }
