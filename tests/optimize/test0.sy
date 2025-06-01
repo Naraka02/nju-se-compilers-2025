@@ -1,19 +1,14 @@
-// 文件：`tests/optimize/complex_new3.sy`
+int global_c = 0;
 int main() {
-    int i = 0, j = 0, k = 0, sum = 0;
-    int dummy = 999; // 未使用变量，优化时应移除
-    while (i < 4) {
-        j = 0;
-        while (j < 4) {
-            if (i % 2 == 0) {
-                k = i + 2 * j;
-            } else {
-                k = i * j + 1;
-            }
-            sum = sum + k;
-            j = j + 1;
-        }
+    global_c = 15;
+    int i = 0;
+    while (i < 5) {
+        global_c = global_c + i;
         i = i + 1;
     }
-    return sum;
+    if (global_c > 20) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
