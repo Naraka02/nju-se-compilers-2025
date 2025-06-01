@@ -47,21 +47,26 @@ public class DeadCode {
             }
         }
 
-//        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-//            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
-//            if (term == null) continue;
-//            if (LLVMGetNumSuccessors(term) == 1) {
-//                LLVMValueRef first = LLVMGetFirstInstruction(bb);
-//                if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
-//                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
-//                    LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
-//                    LLVMInstructionEraseFromParent(term);
-//                    LLVMRemoveBasicBlockFromParent(bb);
-//                    removeUnreachableBlocks();
-//                    optimized = true;
-//                }
-//            }
-//        }
+        List<LLVMBasicBlockRef> trivialBlocks = new ArrayList<>();
+        for (LLVMBasicBlockRef bb2 = LLVMGetFirstBasicBlock(mainFunc);
+             bb2 != null;
+             bb2 = LLVMGetNextBasicBlock(bb2)) {
+            LLVMValueRef term2 = LLVMGetBasicBlockTerminator(bb2);
+            if (term2 == null) continue;
+            if (LLVMGetNumSuccessors(term2) == 1) {
+                LLVMValueRef first2 = LLVMGetFirstInstruction(bb2);
+                if (first2 != null && first2.equals(term2) && LLVMGetNextInstruction(first2) == null) {
+                    trivialBlocks.add(bb2);
+                }
+            }
+        }
+        for (LLVMBasicBlockRef bb2 : trivialBlocks) {
+            LLVMValueRef term2 = LLVMGetBasicBlockTerminator(bb2);
+            LLVMBasicBlockRef succ2 = LLVMGetSuccessor(term2, 0);
+            LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb2), LLVMBasicBlockAsValue(succ2));
+            LLVMRemoveBasicBlockFromParent(bb2);
+            optimized = true;
+        }
     }
 
     private void markUnreachableBlocks() {
