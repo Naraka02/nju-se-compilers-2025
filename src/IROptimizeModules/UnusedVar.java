@@ -30,6 +30,7 @@ public class UnusedVar {
             Map<LLVMValueRef, Integer> useCount = new HashMap<>();
             for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
                 for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    if (LLVMGetValueName(inst).getString().isEmpty()) continue; // Skip if the instruction has no name
                     useCount.put(inst, 0);
                 }
             }
@@ -49,7 +50,6 @@ public class UnusedVar {
             for (Map.Entry<LLVMValueRef, Integer> e : useCount.entrySet()) {
                 if (e.getValue() != 0) continue;
                 LLVMValueRef inst = e.getKey();
-                System.out.println(LLVMPrintValueToString(inst).getString());
                 int opc = LLVMGetInstructionOpcode(inst);
                 if (opc == LLVMStore || opc == LLVMCall || opc == LLVMRet || opc == LLVMBr) continue;
                 toRemove.add(inst);
