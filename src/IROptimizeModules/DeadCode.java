@@ -49,22 +49,23 @@ public class DeadCode {
 
             if (numSuccessors == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-//                if (predCount.getOrDefault(target, 0) == 1) {
-//                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-//                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-//                        instructionsToMove.add(inst);
-//                    }
-//                    LLVMBuilderRef builder = LLVMCreateBuilder();
-//                    LLVMPositionBuilderAtEnd(builder, bb);
-//                    for (LLVMValueRef inst : instructionsToMove) {
-//                        LLVMInstructionRemoveFromParent(inst);
-//                        LLVMInsertIntoBuilder(builder, inst);
-//                    }
-//                    LLVMInstructionRemoveFromParent(terminator);
-//                    removeUnreachableBlocks();
-//                    optimized = true;
-//                    return;
-//                }
+                if (predCount.getOrDefault(target, 0) == 1) {
+                    LLVMInstructionRemoveFromParent(terminator);
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
+                    }
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, bb);
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilder(builder, inst);
+                    }
+
+                    removeUnreachableBlocks();
+                    optimized = true;
+                    return;
+                }
 
                 if (countInstructions(target) == 1) {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
