@@ -1,7 +1,7 @@
 int main() {
     int i = 0;
     int sum = 0;
-    while (i < 0) {        // 编译器通过常量传播判断最多一轮循环
+    while (i < 1) {        // 编译器通过常量传播判断最多一轮循环
         sum = sum + (4 * 5); // 4 * 5 恒为 20
         i = i + 1;
         break;
