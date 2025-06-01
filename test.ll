@@ -3,30 +3,32 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  %counter = alloca i32, align 4
-  store i32 0, i32* %counter, align 4
-  %temp = alloca i32, align 4
-  store i32 0, i32* %temp, align 4
-  store i32 5, i32* %temp, align 4
+  %x = alloca i32, align 4
+  store i32 5, i32* %x, align 4
+  store i32 4, i32* %x, align 4
   br label %WhileCond
 
-WhileCond:                                        ; preds = %mainEntry, %IfFalse12, %WhileLoop
-  %AccessLoad14 = load i32, i32* %counter, align 4
-  %LT = icmp slt i32 %AccessLoad14, 3
+WhileCond:                                        ; preds = %mainEntry, %IfFalse8
+  %AccessLoad5 = load i32, i32* %x, align 4
+  %LT = icmp slt i32 %AccessLoad5, 10
   br i1 %LT, label %WhileLoop, label %WhileMerge
 
 WhileLoop:                                        ; preds = %WhileCond
-  %AccessLoad19 = load i32, i32* %temp, align 4
-  %Add21 = add i32 %AccessLoad19, 10
-  store i32 %Add21, i32* %temp, align 4
-  %AccessLoad30 = load i32, i32* %counter, align 4
-  %Add31 = add i32 %AccessLoad30, 1
-  store i32 %Add31, i32* %counter, align 4
+  %AccessLoad6 = load i32, i32* %x, align 4
+  %Eq = icmp eq i32 %AccessLoad6, 4
+  br i1 %Eq, label %IfTrue7, label %IfFalse8
+
+IfTrue7:                                          ; preds = %WhileLoop
+  store i32 100, i32* %x, align 4
+  br label %WhileMerge
+
+IfFalse8:                                         ; preds = %WhileLoop
+  %AccessLoad10 = load i32, i32* %x, align 4
+  %Add11 = add i32 %AccessLoad10, 2
+  store i32 %Add11, i32* %x, align 4
   br label %WhileCond
 
-WhileMerge:                                       ; preds = %WhileCond
-  %AccessLoad36 = load i32, i32* %temp, align 4
-  %Add37 = add i32 10, %AccessLoad36
-  %Add39 = add i32 %Add37, 3
-  ret i32 %Add39
+WhileMerge:                                       ; preds = %IfTrue7, %WhileCond
+  %AccessLoad12 = load i32, i32* %x, align 4
+  ret i32 %AccessLoad12
 }

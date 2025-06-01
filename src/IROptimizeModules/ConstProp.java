@@ -340,6 +340,22 @@ public class ConstProp {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
+                // Handle conditional branch with constant condition
+                if (LLVMGetInstructionOpcode(terminator) == LLVMBr && numSuccessors == 2) {
+                    LLVMValueRef condOp = LLVMGetOperand(terminator, 0);
+                    if (LLVMIsAConstantInt(condOp) != null) {
+                        long condVal = LLVMConstIntGetZExtValue(condOp);
+                        int idx = condVal != 0 ? 0 : 1;
+                        LLVMBasicBlockRef succBB = LLVMGetSuccessor(terminator, idx);
+                        LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succBB);
+                        if (firstSuccInst != null) {
+                            addEdge(terminator, firstSuccInst);
+                        }
+                        // Skip other edge
+                        continue;
+                    }
+                }
+                // Default: add all successors
                 for (int i = 0; i < numSuccessors; i++) {
                     LLVMBasicBlockRef succBB = LLVMGetSuccessor(terminator, i);
                     LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succBB);
