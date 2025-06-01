@@ -29,72 +29,39 @@ public class DeadCode {
     }
 
     private void removeRedundantBranches() {
-        Map<LLVMBasicBlockRef, Integer> predCount = new HashMap<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator == null) continue;
-            int numSuccessors = LLVMGetNumSuccessors(terminator);
-            for (int i = 0; i < numSuccessors; i++) {
-                LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
-                if (succ != null) {
-                    predCount.put(succ, predCount.getOrDefault(succ, 0) + 1);
+        boolean changed;
+        do {
+            changed = false;
+            List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
+            Map<LLVMBasicBlockRef, LLVMBasicBlockRef> redirectMap = new HashMap<>();
+            // 收集所有只包含一个无条件跳转的基本块
+            for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(mainFunc); block != null; block = LLVMGetNextBasicBlock(block)) {
+                if (isSingleBranchBLock(block)) {
+                    LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, 0);
+                    redirectMap.put(block, succ);
+                    blocksToRemove.add(block);
                 }
             }
-        }
-
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator == null || LLVMGetInstructionOpcode(terminator) != LLVMBr) continue;
-            int numSuccessors = LLVMGetNumSuccessors(terminator);
-
-            if (numSuccessors == 1) {
-                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                if (predCount.getOrDefault(target, 0) == 1) {
-                    LLVMInstructionRemoveFromParent(terminator);
-                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                        instructionsToMove.add(inst);
+            // 重定向所有指向这些块的跳转
+            for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(mainFunc); block != null; block = LLVMGetNextBasicBlock(block)) {
+                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
+                if (terminator == null) continue;
+                int numSucc = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                    if (redirectMap.containsKey(succ)) {
+                        LLVMSetSuccessor(terminator, i, redirectMap.get(succ));
+                        changed = true;
                     }
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, bb);
-                    for (LLVMValueRef inst : instructionsToMove) {
-                        LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilder(builder, inst);
-                    }
-                    removeUnreachableBlocks();
-                    optimized = true;
-                    return;
-                }
-
-                if (countInstructions(target) == 1) {
-                    LLVMValueRef firstInst = LLVMGetFirstInstruction(target);
-                    if (LLVMGetInstructionOpcode(firstInst) == LLVMBr) {
-                        LLVMInstructionRemoveFromParent(terminator);
-                        LLVMBuilderRef builder = LLVMCreateBuilder();
-                        LLVMPositionBuilderAtEnd(builder, bb);
-                        if (LLVMGetNumSuccessors(firstInst) == 1) {
-                            LLVMBuildBr(builder, LLVMGetSuccessor(firstInst, 0));
-                        } else {
-                            LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
-                                    LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
-                        }
-                        optimized = true;
-                    }
-                }
-            } else if (numSuccessors == 2) {
-                LLVMBasicBlockRef trueSucc = LLVMGetSuccessor(terminator, 0);
-                LLVMBasicBlockRef falseSucc = LLVMGetSuccessor(terminator, 1);
-                if (isSingleBranchBLock(trueSucc)) {
-                    LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(LLVMGetFirstInstruction(trueSucc), 0));
-                    optimized = true;
-                }
-                if (isSingleBranchBLock(falseSucc)) {
-                    LLVMSetSuccessor(terminator, 1, LLVMGetSuccessor(LLVMGetFirstInstruction(falseSucc), 0));
-                    optimized = true;
                 }
             }
-        }
-
+            // 删除冗余块
+            for (LLVMBasicBlockRef block : blocksToRemove) {
+                LLVMRemoveBasicBlockFromParent(block);
+                changed = true;
+            }
+        } while (changed);
     }
 
     private boolean isSingleBranchBLock(LLVMBasicBlockRef block) {
@@ -189,3 +156,4 @@ public class DeadCode {
         }
     }
 }
+
