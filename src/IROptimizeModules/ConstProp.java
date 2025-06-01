@@ -163,7 +163,7 @@ public class ConstProp {
             }
         }
 
-        replaceConstants();
+        //replaceConstants();
     }
 
     private void replaceConstants() {
