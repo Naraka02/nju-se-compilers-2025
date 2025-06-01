@@ -20,6 +20,7 @@ public class IROptimizer {
         }
 
         handleGlobalVars();
+        mainFunc = LLVMGetNamedFunction(module.getRef(), "main");
 
         ConstProp constProp = new ConstProp(module.getRef());
         UnusedVar unusedVar = new UnusedVar(module.getRef());
