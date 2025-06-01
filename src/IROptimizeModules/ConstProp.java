@@ -163,7 +163,7 @@ public class ConstProp {
             }
         }
 
-        //replaceConstants();
+        replaceConstants();
     }
 
     private void replaceConstants() {
@@ -188,17 +188,17 @@ public class ConstProp {
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                     continue;
                 }
-                String instName = LLVMGetValueName(inst).getString();
-                if (instName.isEmpty()) {
-                    continue;
-                }
-                Value outVal = out.get(inst).get(instName);
-
-                if (outVal != null && outVal.isConst()) {
-                    LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
-                    LLVMReplaceAllUsesWith(inst, constInst);
-                    toRemove.add(inst);
-                }
+//                String instName = LLVMGetValueName(inst).getString();
+//                if (instName.isEmpty()) {
+//                    continue;
+//                }
+//                Value outVal = out.get(inst).get(instName);
+//
+//                if (outVal != null && outVal.isConst()) {
+//                    LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
+//                    LLVMReplaceAllUsesWith(inst, constInst);
+//                    toRemove.add(inst);
+//                }
             }
         }
         for (LLVMValueRef inst : toRemove) {
