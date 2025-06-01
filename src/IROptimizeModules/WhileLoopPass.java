@@ -47,6 +47,7 @@ public class WhileLoopPass {
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef current = queue.peek();
+            System.out.println("Processing: " + LLVMGetBasicBlockName(current).getString());
 
             List<LLVMBasicBlockRef> successors = cfg.get(current);
             if (successors != null) {
