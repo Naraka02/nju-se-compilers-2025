@@ -182,7 +182,7 @@ public class ConstProp {
 
                 if (outVal != null && outVal.isConst()) {
                     LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
-                    //LLVMReplaceAllUsesWith(inst, constInst);
+                    LLVMReplaceAllUsesWith(inst, constInst);
                     toRemove.add(inst);
                 }
             }
