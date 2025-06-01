@@ -191,6 +191,10 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMBr && LLVMGetBasicBlockName(bb).getString().startsWith("WhileCond")) {
+                    System.out.println("While condition: " + whileConds.get(LLVMGetOperand(inst, 0)));
+                }
+
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr || opcode == LLVMRet) {
                     continue;
                 }
@@ -199,9 +203,6 @@ public class ConstProp {
                     continue;
                 }
                 Value outVal = out.get(inst).get(instName);
-                if (whileConds.containsKey(inst)) {
-                    System.out.println("While condition: " + instName + " = " + whileConds.get(inst).getConstant());
-                }
 
                 if (outVal != null && outVal.isConst()) {
                     LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
