@@ -109,6 +109,7 @@ public class ConstProp {
                 if (bb == LLVMGetEntryBasicBlock(mainFunc) && inst == LLVMGetFirstInstruction(bb)) {
                     for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                         String globalName = LLVMGetValueName(value).getString();
+                        System.out.println("Global variable: " + globalName);
                         if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
                             inVals.put(globalName, Value.getUNDEF());
                             outVals.put(globalName, Value.getUNDEF());
