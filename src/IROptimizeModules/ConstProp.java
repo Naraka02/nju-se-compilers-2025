@@ -388,7 +388,7 @@ public class ConstProp {
                 long initValue = LLVMConstIntGetZExtValue(LLVMGetInitializer(var));
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), initValue, 0);
                 if (initValue == 0) {
-                    constInst = LLVMConstNull(LLVMTypeOf(var));
+                    constInst = LLVMConstBitCast(constInst, LLVMTypeOf(var));
                 }
                 LLVMReplaceAllUsesWith(var, constInst);
             }
