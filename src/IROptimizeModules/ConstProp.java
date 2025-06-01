@@ -171,7 +171,7 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
-                if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
+                if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr || opcode == LLVMRet) {
                     continue;
                 }
                 System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
