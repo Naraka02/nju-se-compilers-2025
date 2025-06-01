@@ -9,16 +9,13 @@ mainEntry:
   store i32 10, i32* %x, align 4
   %z = alloca i32, align 4
   store i32 0, i32* %z, align 4
-  br label %IfTrue
-
-IfTrue:                                           ; preds = %mainEntry
   store i32 5, i32* %x, align 4
-  %i = alloca i32, align 4
-  store i32 0, i32* %i, align 4
+  %0 = alloca i32, align 4
+  store i32 0, i32* %0, align 4
   br label %WhileCond
 
-WhileCond:                                        ; preds = %IfMerge, %IfTrue
-  %AccessLoad5 = load i32, i32* %i, align 4
+WhileCond:                                        ; preds = %mainEntry, %IfMerge, %IfTrue
+  %AccessLoad5 = load i32, i32* %0, align 4
   %LT = icmp slt i32 %AccessLoad5, 10
   br i1 %LT, label %WhileLoop, label %IfMerge21
 
@@ -45,9 +42,9 @@ IfMerge:                                          ; preds = %IfFalse, %IfTrue7
   %AccessLoad13 = load i32, i32* %x, align 4
   %Sub14 = sub i32 %AccessLoad13, 1
   store i32 %Sub14, i32* %x, align 4
-  %AccessLoad15 = load i32, i32* %i, align 4
+  %AccessLoad15 = load i32, i32* %0, align 4
   %Add16 = add i32 %AccessLoad15, 1
-  store i32 %Add16, i32* %i, align 4
+  store i32 %Add16, i32* %0, align 4
   br label %WhileCond
 
 IfMerge21:                                        ; preds = %WhileCond, %IfFalse17
