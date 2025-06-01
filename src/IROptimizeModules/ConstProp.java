@@ -84,6 +84,7 @@ public class ConstProp {
 
     private void constProp() {
         Queue<LLVMValueRef> worklist = new LinkedList<>();
+        int counter = 0;
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
@@ -106,8 +107,7 @@ public class ConstProp {
                     }
                 }
 
-                if (bb == LLVMGetEntryBasicBlock(mainFunc) && inst == LLVMGetFirstInstruction(bb)) {
-                    System.out.println("Initializing entry block: " + LLVMPrintValueToString(inst).getString());
+                if (counter == 0) {
                     for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                         String globalName = LLVMGetValueName(value).getString();
                         if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
@@ -120,6 +120,7 @@ public class ConstProp {
                 in.put(inst, inVals);
                 out.put(inst, outVals);
                 worklist.add(inst);
+                counter++;
             }
         }
 
