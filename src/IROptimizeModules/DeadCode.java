@@ -29,6 +29,7 @@ public class DeadCode {
             changed |= markUnreachableBlocks();
             changed |= removeUnreachableBlocks();
             changed |= removeRedundantBranches();
+            changed |= mergeSinglePredecessorBlocks();
             if (changed) optimized = true;
         } while (changed);
     }
@@ -137,6 +138,53 @@ public class DeadCode {
             localOpt = true;
         }
         optimized = optimized || localOpt;
+        return localOpt;
+    }
+
+    private boolean mergeSinglePredecessorBlocks() {
+        boolean localOpt = false;
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                }
+            }
+        }
+        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (bb.equals(entry)) continue;
+            List<LLVMBasicBlockRef> preds = predMap.get(bb);
+            if (preds != null && preds.size() == 1) {
+                LLVMBasicBlockRef predBB = preds.get(0);
+                LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
+                if (predTerm == null) continue;
+                if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, predBB);
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; ) {
+                        LLVMValueRef next = LLVMGetNextInstruction(inst);
+                        if (LLVMIsATerminatorInst(inst) == null) {
+                            LLVMInstructionRemoveFromParent(inst);
+                            LLVMInsertIntoBuilder(builder, inst);
+                        }
+                        inst = next;
+                    }
+                    LLVMValueRef bbTerm = LLVMGetBasicBlockTerminator(bb);
+                    if (bbTerm != null && LLVMGetNumSuccessors(bbTerm) > 0) {
+                        LLVMBasicBlockRef succ = LLVMGetSuccessor(bbTerm, 0);
+                        LLVMBuildBr(builder, succ);
+                    }
+                    LLVMDisposeBuilder(builder);
+                    LLVMInstructionEraseFromParent(predTerm);
+                    LLVMRemoveBasicBlockFromParent(bb);
+                    localOpt = true;
+                }
+            }
+        }
         return localOpt;
     }
 }
