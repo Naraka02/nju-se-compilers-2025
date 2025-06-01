@@ -175,7 +175,7 @@ public class DeadCode {
                         LLVMInsertIntoBuilder(builder, inst);
                     }
                     LLVMDisposeBuilder(builder);
-                    localOpt = true;
+                    return true;
                 }
             }
         }
