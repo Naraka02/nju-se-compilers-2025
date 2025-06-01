@@ -175,7 +175,7 @@ public class ConstProp {
                     continue;
                 }
                 System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
-                String instName = "";
+                String instName = LLVMGetValueName(inst).getString();
                 if (instName.isEmpty()) {
                     continue;
                 }
