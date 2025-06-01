@@ -52,6 +52,12 @@ public class WhileLoopPass {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
                 LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 0, 0));
                 optimized = true;
+            } else if (tripCount == 2) {
+                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
+                LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 1, 0));
+                LLVMBasicBlockRef whileBody = LLVMGetSuccessor(terminator, 0);
+                LLVMBasicBlockRef whileExit = LLVMGetSuccessor(terminator, 1);
+                LLVMSetSuccessor(LLVMGetBasicBlockTerminator(whileBody), 0, whileExit);
             }
         }
     }
@@ -99,14 +105,6 @@ public class WhileLoopPass {
                         loopTripCount.put(bb, 0);
                     }
                     loopTripCount.put(bb, loopTripCount.get(bb) + 1);
-                    System.out.println(LLVMPrintValueToString(inst).getString() + " in loop header " + LLVMGetBasicBlockName(bb).getString() + ", trip count: " + loopTripCount.get(bb));
-                    if (loopTripCount.get(bb) > 100) {
-                        if (LLVMGetNumSuccessors(terminator) == 1) {
-                            return;
-                        } else {
-                            worklist.add(LLVMGetFirstInstruction(LLVMGetSuccessor(terminator, 1)));
-                        }
-                    }
                 }
             }
             values = transfer(inst, values);
