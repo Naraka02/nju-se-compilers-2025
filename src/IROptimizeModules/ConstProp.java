@@ -84,7 +84,6 @@ public class ConstProp {
 
     private void constProp() {
         Queue<LLVMValueRef> worklist = new LinkedList<>();
-        int counter = 0;
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
@@ -107,20 +106,17 @@ public class ConstProp {
                     }
                 }
 
-                if (counter == 0) {
-                    for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
-                        String globalName = LLVMGetValueName(value).getString();
-                        if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
-                            inVals.put(globalName, Value.getUNDEF());
-                            outVals.put(globalName, Value.getUNDEF());
-                        }
+                for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
+                    String globalName = LLVMGetValueName(value).getString();
+                    if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
+                        inVals.put(globalName, Value.getUNDEF());
+                        outVals.put(globalName, Value.getUNDEF());
                     }
                 }
 
                 in.put(inst, inVals);
                 out.put(inst, outVals);
                 worklist.add(inst);
-                counter++;
             }
         }
 
