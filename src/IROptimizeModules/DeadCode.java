@@ -29,23 +29,129 @@ public class DeadCode {
     }
 
     private void removeRedundantBranches() {
+        boolean changed;
+        do {
+            changed = false;
 
+            // 遍历所有基本块，查找并优化冗余跳转
+            for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(mainFunc); block != null; block = LLVMGetNextBasicBlock(block)) {
+                // 检查基本块是否只有一条终结指令
+                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
+                if (terminator == null) continue;
+
+                // 优化情况1: 基本块只有一条无条件跳转指令 (br)
+                if (isEmptyBlockWithUnconditionalBranch(block)) {
+                    LLVMBasicBlockRef targetBlock = LLVMGetSuccessor(terminator, 0);
+
+                    // 重定向所有指向该块的跳转到目标块
+                    redirectPredecessors(block, targetBlock);
+                    changed = true;
+                    optimized = true;
+                }
+
+                // 优化情况2: 条件分支跳转到同一目标块
+                if (LLVMGetInstructionOpcode(terminator) == LLVMBr && LLVMGetNumSuccessors(terminator) == 2) {
+                    LLVMBasicBlockRef trueBlock = LLVMGetSuccessor(terminator, 0);
+                    LLVMBasicBlockRef falseBlock = LLVMGetSuccessor(terminator, 1);
+
+                    if (trueBlock == falseBlock) {
+                        // 替换为无条件跳转
+                        LLVMBuilderRef builder = LLVMCreateBuilder();
+                        LLVMPositionBuilderAtEnd(builder, block);
+                        LLVMBuildBr(builder, trueBlock);
+                        LLVMInstructionEraseFromParent(terminator);
+                        LLVMDisposeBuilder(builder);
+                        changed = true;
+                        optimized = true;
+                    }
+                }
+            }
+
+            // 移除已经没有前驱的冗余基本块
+            removeUnusedBlocks();
+
+        } while (changed);
     }
 
-    private boolean isSingleBranchBLock(LLVMBasicBlockRef block) {
-        if (block == null) return false;
-        LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
-        if (terminator == null || LLVMGetInstructionOpcode(terminator) != LLVMBr) return false;
-        int numSuccessors = LLVMGetNumSuccessors(terminator);
-        return numSuccessors == 1 && countInstructions(block) == 1;
+    // 检查一个块是否只包含一个无条件跳转指令
+    private boolean isEmptyBlockWithUnconditionalBranch(LLVMBasicBlockRef block) {
+        // 检查块是否只有一条指令
+        LLVMValueRef firstInst = LLVMGetFirstInstruction(block);
+        if (firstInst == null) return false;
+
+        // 检查该指令是否是终结指令
+        if (LLVMGetNextInstruction(firstInst) != null) return false;
+
+        // 检查终结指令是否是无条件跳转
+        int opcode = LLVMGetInstructionOpcode(firstInst);
+        return opcode == LLVMBr && LLVMGetNumSuccessors(firstInst) == 1;
     }
 
-    private int countInstructions(LLVMBasicBlockRef bb) {
-        int count = 0;
-        for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-            count++;
+    // 将所有指向fromBlock的跳转重定向到toBlock
+    private void redirectPredecessors(LLVMBasicBlockRef fromBlock, LLVMBasicBlockRef toBlock) {
+        if (fromBlock == toBlock) return;
+
+        // 遍历所有基本块，找出所有前驱
+        for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(mainFunc); block != null; block = LLVMGetNextBasicBlock(block)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(block);
+            if (terminator == null) continue;
+
+            int numSuccessors = LLVMGetNumSuccessors(terminator);
+            for (int i = 0; i < numSuccessors; i++) {
+                if (LLVMGetSuccessor(terminator, i) == fromBlock) {
+                    LLVMSetSuccessor(terminator, i, toBlock);
+                }
+            }
         }
-        return count;
+    }
+
+    // 移除不再使用的基本块
+    private void removeUnusedBlocks() {
+        // 第一遍：标记所有可到达的块
+        Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
+        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
+        if (entry != null) {
+            Queue<LLVMBasicBlockRef> workList = new LinkedList<>();
+            workList.add(entry);
+            reachableBlocks.add(entry);
+
+            while (!workList.isEmpty()) {
+                LLVMBasicBlockRef current = workList.poll();
+                LLVMValueRef terminator = LLVMGetBasicBlockTerminator(current);
+                if (terminator == null) continue;
+
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSuccessors; i++) {
+                    LLVMBasicBlockRef successor = LLVMGetSuccessor(terminator, i);
+                    if (successor != null && !reachableBlocks.contains(successor)) {
+                        reachableBlocks.add(successor);
+                        workList.add(successor);
+                    }
+                }
+            }
+        }
+
+        // 第二遍：移除不可达的块
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
+        for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(mainFunc); block != null; block = LLVMGetNextBasicBlock(block)) {
+            if (!reachableBlocks.contains(block)) {
+                blocksToRemove.add(block);
+            }
+        }
+
+        for (LLVMBasicBlockRef block : blocksToRemove) {
+            // 清除块中的所有指令
+            LLVMValueRef inst = LLVMGetFirstInstruction(block);
+            while (inst != null) {
+                LLVMValueRef next = LLVMGetNextInstruction(inst);
+                LLVMInstructionEraseFromParent(inst);
+                inst = next;
+            }
+
+            // 移除该块
+            LLVMRemoveBasicBlockFromParent(block);
+            optimized = true;
+        }
     }
 
     private void markUnreachableBlocks() {
@@ -124,3 +230,4 @@ public class DeadCode {
         }
     }
 }
+
