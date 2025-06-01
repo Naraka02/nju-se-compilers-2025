@@ -1,6 +1,7 @@
 import IROptimizeModules.ConstProp;
 import IROptimizeModules.DeadCode;
 import IROptimizeModules.UnusedVar;
+import IROptimizeModules.WhileLoopPass;
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 import org.llvm4j.llvm4j.Module;
@@ -12,12 +13,14 @@ public class IROptimizer {
         ConstProp constProp = new ConstProp(module.getRef());
         UnusedVar unusedVar = new UnusedVar(module.getRef());
         DeadCode deadCode = new DeadCode(module.getRef());
+        WhileLoopPass whileLoopPass = new WhileLoopPass(module.getRef());
 
         optimized = false;
         do {
             constProp.run();
             unusedVar.run();
             deadCode.run();
+            whileLoopPass.run();
             optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
         } while (optimized);
         return module;
