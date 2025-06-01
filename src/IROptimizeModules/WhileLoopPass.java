@@ -21,7 +21,6 @@ public class WhileLoopPass {
     private final Map<LLVMBasicBlockRef, Integer> loopTripCount = new HashMap<>();
 
     Map<String, ConstProp.Value> values = new HashMap<>();
-    Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
     private final Set<LLVMValueRef> constGlobalVars = new HashSet<>();
 
@@ -151,6 +150,29 @@ public class WhileLoopPass {
                 }
             }
             cfg.put(bb, successors);
+        }
+
+        successors.clear();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef prevInst = null;
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                if (prevInst != null) {
+                    successors.computeIfAbsent(prevInst, k -> new HashSet<>()).add(inst);
+                }
+                prevInst = inst;
+            }
+
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSuccessors; i++) {
+                    LLVMBasicBlockRef succBB = LLVMGetSuccessor(terminator, i);
+                    LLVMValueRef firstSuccInst = LLVMGetFirstInstruction(succBB);
+                    if (firstSuccInst != null) {
+                        successors.computeIfAbsent(terminator, k -> new HashSet<>()).add(firstSuccInst);
+                    }
+                }
+            }
         }
     }
 
