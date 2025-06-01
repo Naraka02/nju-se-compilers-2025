@@ -5,21 +5,13 @@ import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 import org.llvm4j.llvm4j.Module;
 
-import static org.bytedeco.llvm.global.LLVM.*;
-import static org.bytedeco.llvm.global.LLVM.LLVMReplaceAllUsesWith;
-
 public class IROptimizer {
     boolean optimized = false;
-    private Module module;
-    private LLVMValueRef mainFunc;
 
     public Module optimize(Module module) {
         ConstProp constProp = new ConstProp(module.getRef());
         UnusedVar unusedVar = new UnusedVar(module.getRef());
         DeadCode deadCode = new DeadCode(module.getRef());
-        this.module = module;
-        this.mainFunc = LLVMGetNamedFunction(module.getRef(), "main");
-        handleGlobalVars();
 
 //        optimized = false;
 //        do {
@@ -29,25 +21,5 @@ public class IROptimizer {
 //            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
 //        } while (optimized);
         return module;
-    }
-
-    private void handleGlobalVars() {
-        for (LLVMValueRef var = LLVMGetFirstGlobal(module.getRef()); var!= null; var= LLVMGetNextGlobal(var)) {
-            int count = 0;
-            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
-                        count++;
-                    } else if (LLVMGetInstructionOpcode(inst) == LLVMStore &&
-                            LLVMGetValueName(var).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 1)).getString())) {
-                        count++;
-                    }
-                }
-            }
-            if (count == 0) {
-                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
-                LLVMReplaceAllUsesWith(var, constInst);
-            }
-        }
     }
 }
