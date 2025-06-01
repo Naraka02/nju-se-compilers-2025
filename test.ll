@@ -3,6 +3,11 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  %0 = alloca i32, align 4
-  store i32 0, i32* %0, align 4
+  br label %WhileCond
+
+WhileCond:                                        ; preds = %mainEntry
+  br label %WhileMerge
+
+WhileMerge:                                       ; preds = %WhileCond
+  ret i32 0
 }
