@@ -13,19 +13,30 @@ mainEntry:
   store i32 0, i32* %result, align 4
   br label %WhileCond
 
-WhileCond:                                        ; preds = %WhileLoop, %mainEntry
+WhileCond:                                        ; preds = %WhileMerge, %mainEntry
   %AccessLoad = load i32, i32* %i, align 4
   %LT = icmp slt i32 %AccessLoad, 4
-  br i1 %LT, label %WhileLoop, label %WhileMerge
+  br i1 %LT, label %WhileLoop, label %WhileMerge6
 
 WhileLoop:                                        ; preds = %WhileCond
   store i32 0, i32* %j, align 4
-  %AccessLoad1 = load i32, i32* %i, align 4
-  %Add = add i32 %AccessLoad1, 1
+  br label %WhileCond1
+
+WhileCond1:                                       ; preds = %WhileLoop4, %WhileLoop
+  %AccessLoad2 = load i32, i32* %j, align 4
+  %LT3 = icmp slt i32 %AccessLoad2, 4
+  br i1 %LT3, label %WhileLoop4, label %WhileMerge
+
+WhileLoop4:                                       ; preds = %WhileCond1
+  br label %WhileCond1
+
+WhileMerge:                                       ; preds = %WhileCond1
+  %AccessLoad5 = load i32, i32* %i, align 4
+  %Add = add i32 %AccessLoad5, 1
   store i32 %Add, i32* %i, align 4
   br label %WhileCond
 
-WhileMerge:                                       ; preds = %WhileCond
-  %AccessLoad2 = load i32, i32* %result, align 4
-  ret i32 %AccessLoad2
+WhileMerge6:                                      ; preds = %WhileCond
+  %AccessLoad7 = load i32, i32* %result, align 4
+  ret i32 %AccessLoad7
 }
