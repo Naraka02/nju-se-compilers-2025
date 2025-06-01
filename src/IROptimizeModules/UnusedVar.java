@@ -58,7 +58,9 @@ public class UnusedVar {
             }
         }
         for (LLVMValueRef inst : toRemove) {
-            LLVMInstructionEraseFromParent(inst);
+            LLVMInstructionRemoveFromParent(inst);
+        }
+        if (!toRemove.isEmpty()) {
             optimized = true;
         }
     }

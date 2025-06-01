@@ -7,6 +7,8 @@ mainEntry:
   store i32 0, i32* %prime_counter, align 4
   %current_num = alloca i32, align 4
   store i32 2, i32* %current_num, align 4
+  %max_check = alloca i32, align 4
+  store i32 50, i32* %max_check, align 4
   %total_primes = alloca i32, align 4
   store i32 0, i32* %total_primes, align 4
   %fib_a = alloca i32, align 4
@@ -21,6 +23,8 @@ mainEntry:
   store i32 0, i32* %even_fib_sum, align 4
   %factorial = alloca i32, align 4
   store i32 1, i32* %factorial, align 4
+  %fact_num = alloca i32, align 4
+  store i32 5, i32* %fact_num, align 4
   %fact_counter = alloca i32, align 4
   store i32 1, i32* %fact_counter, align 4
   br label %WhileCond
@@ -33,6 +37,8 @@ WhileCond:                                        ; preds = %IfMerge24, %mainEnt
 WhileLoop:                                        ; preds = %WhileCond
   %is_prime = alloca i32, align 4
   store i32 1, i32* %is_prime, align 4
+  %divisor = alloca i32, align 4
+  store i32 2, i32* %divisor, align 4
   %0 = load i32, i32* %current_num, align 4
   %1 = icmp sle i32 4, %0
   br i1 %1, label %WhileLoop6, label %WhileMerge
