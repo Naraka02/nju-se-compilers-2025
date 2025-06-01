@@ -23,12 +23,18 @@ public class DeadCode {
 
     public void run() {
         optimized = false;
-        markUnreachableBlocks();
-        removeUnreachableBlocks();
-        removeRedundantBranches();
+        boolean changed;
+        do {
+            changed = false;
+            changed |= markUnreachableBlocks();
+            changed |= removeUnreachableBlocks();
+            changed |= removeRedundantBranches();
+            if (changed) optimized = true;
+        } while (changed);
     }
 
-    private void removeRedundantBranches() {
+    private boolean removeRedundantBranches() {
+        boolean localOpt = false;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null) continue;
@@ -42,34 +48,33 @@ public class DeadCode {
                     LLVMBuildBr(builder, succ0);
                     LLVMDisposeBuilder(builder);
                     LLVMInstructionEraseFromParent(terminator);
-                    optimized = true;
+                    localOpt = true;
                 }
             }
         }
-
-        List<LLVMBasicBlockRef> trivialBlocks = new ArrayList<>();
-        for (LLVMBasicBlockRef bb2 = LLVMGetFirstBasicBlock(mainFunc);
-             bb2 != null;
-             bb2 = LLVMGetNextBasicBlock(bb2)) {
+        // safe trivial block collapse: only blocks with single unconditional branch and not self-loop
+        for (LLVMBasicBlockRef bb2 = LLVMGetFirstBasicBlock(mainFunc); bb2 != null; bb2 = LLVMGetNextBasicBlock(bb2)) {
             LLVMValueRef term2 = LLVMGetBasicBlockTerminator(bb2);
             if (term2 == null) continue;
             if (LLVMGetNumSuccessors(term2) == 1) {
                 LLVMValueRef first2 = LLVMGetFirstInstruction(bb2);
                 if (first2 != null && first2.equals(term2) && LLVMGetNextInstruction(first2) == null) {
-                    trivialBlocks.add(bb2);
+                    LLVMBasicBlockRef succ2 = LLVMGetSuccessor(term2, 0);
+                    if (succ2 != null && !succ2.equals(bb2)) {
+                        LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb2), LLVMBasicBlockAsValue(succ2));
+                        LLVMInstructionEraseFromParent(term2);
+                        LLVMRemoveBasicBlockFromParent(bb2);
+                        localOpt = true;
+                    }
                 }
             }
         }
-        for (LLVMBasicBlockRef bb2 : trivialBlocks) {
-            LLVMValueRef term2 = LLVMGetBasicBlockTerminator(bb2);
-            LLVMBasicBlockRef succ2 = LLVMGetSuccessor(term2, 0);
-            LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb2), LLVMBasicBlockAsValue(succ2));
-            LLVMRemoveBasicBlockFromParent(bb2);
-            optimized = true;
-        }
+        optimized = optimized || localOpt;
+        return localOpt;
     }
 
-    private void markUnreachableBlocks() {
+    private boolean markUnreachableBlocks() {
+        boolean localOpt = false;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null) continue;
@@ -84,14 +89,16 @@ public class DeadCode {
                 LLVMPositionBuilderAtEnd(builder, bb);
                 LLVMBuildBr(builder, target);
                 LLVMInstructionEraseFromParent(terminator);
-                optimized = true;
+                localOpt = true;
             }
         }
+        optimized = optimized || localOpt;
+        return localOpt;
     }
 
-    private void removeUnreachableBlocks() {
+    private boolean removeUnreachableBlocks() {
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
-        if (entry == null) return;
+        if (entry == null) return false;
 
         Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
@@ -124,10 +131,13 @@ public class DeadCode {
             current = next;
         }
 
+        boolean localOpt = false;
         for (LLVMBasicBlockRef block : blocksToRemove) {
             LLVMRemoveBasicBlockFromParent(block);
-            optimized = true;
+            localOpt = true;
         }
+        optimized = optimized || localOpt;
+        return localOpt;
     }
 }
 
