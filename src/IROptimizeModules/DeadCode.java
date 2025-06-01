@@ -63,10 +63,43 @@ public class DeadCode {
                     removeRedundantBranches();
                     optimized = true;
                     return;
+                } else if (countInstructions(bb) == 1) {
+                    LLVMValueRef instruction = LLVMGetFirstInstruction(target);
+                    if (LLVMGetInstructionOpcode(instruction) == LLVMBr) {
+                        if (LLVMGetNumSuccessors(instruction) == 1) {
+                            LLVMBasicBlockRef newTarget = LLVMGetSuccessor(instruction, 0);
+                            LLVMBuilderRef builder = LLVMCreateBuilder();
+                            LLVMPositionBuilderAtEnd(builder, bb);
+                            LLVMInstructionRemoveFromParent(terminator);
+                            LLVMBuildBr(builder, newTarget);
+                            optimized = true;
+                            removeRedundantBranches();
+                            return;
+                        } else if (LLVMGetNumSuccessors(instruction) == 2) {
+                            LLVMBasicBlockRef trueTarget = LLVMGetSuccessor(instruction, 0);
+                            LLVMBasicBlockRef falseTarget = LLVMGetSuccessor(instruction, 1);
+                            LLVMValueRef condition = LLVMGetOperand(instruction, 0);
+                            LLVMBuilderRef builder = LLVMCreateBuilder();
+                            LLVMPositionBuilderAtEnd(builder, bb);
+                            LLVMInstructionRemoveFromParent(terminator);
+                            LLVMBuildCondBr(builder, condition, trueTarget, falseTarget);
+                            optimized = true;
+                            removeRedundantBranches();
+                            return;
+                        }
+                    }
                 }
             }
         }
 
+    }
+
+    private int countInstructions(LLVMBasicBlockRef bb) {
+        int count = 0;
+        for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+            count++;
+        }
+        return count;
     }
 
     private void markUnreachableBlocks() {
