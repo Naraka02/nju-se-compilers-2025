@@ -27,6 +27,7 @@ public class ConstProp {
     public ConstProp(LLVMModuleRef moduleRef) {
         this.module = moduleRef;
         this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
+        handleGlobalVars();
     }
 
     static class Value {
@@ -71,7 +72,6 @@ public class ConstProp {
 
     public void run() {
         initialize();
-        handleGlobalVars();
         buildCFG();
         constProp();
     }
@@ -82,7 +82,6 @@ public class ConstProp {
         out.clear();
         predecessors.clear();
         successors.clear();
-        constGlobalVars.clear();
     }
 
     private void constProp() {
