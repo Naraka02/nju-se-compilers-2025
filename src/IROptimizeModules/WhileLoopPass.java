@@ -50,7 +50,7 @@ public class WhileLoopPass {
                 LLVMBuilderRef builder = LLVMCreateBuilder();
                 LLVMPositionBuilderAtEnd(builder, header);
                 LLVMBasicBlockRef nextBlock = LLVMGetSuccessor(terminator, 1);
-                LLVMBuildBr(builder, nextBlock);
+                //LLVMBuildBr(builder, nextBlock);
                 //LLVMInstructionEraseFromParent(terminator);
             }
         }
