@@ -177,7 +177,6 @@ public class DeadCode {
                     }
                     LLVMDisposeBuilder(builder);
                     LLVMInstructionEraseFromParent(predTerm);
-                    LLVMRemoveBasicBlockFromParent(bb);
                     localOpt = true;
                 }
             }
