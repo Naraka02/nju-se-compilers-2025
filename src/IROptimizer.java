@@ -31,7 +31,6 @@ public class IROptimizer {
             constProp.run();
             unusedVar.run();
             deadCode.run();
-            constProp.run();  // second pass after dead code elimination
             optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
         } while (optimized);
         return module;
