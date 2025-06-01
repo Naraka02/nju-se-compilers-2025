@@ -14,7 +14,6 @@ public class ConstProp {
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
-    Map<LLVMValueRef, Value> whileConds = new HashMap<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -77,17 +76,6 @@ public class ConstProp {
         out.clear();
         predecessors.clear();
         successors.clear();
-        collectWhileConds();
-    }
-
-    private void collectWhileConds() {
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            if (!LLVMGetBasicBlockName(bb).getString().startsWith("WhileCond")) {
-                continue;
-            }
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            whileConds.put(LLVMGetOperand(terminator, 0), Value.getUNDEF());
-        }
     }
 
     private void constProp() {
@@ -166,14 +154,6 @@ public class ConstProp {
                 }
             }
 
-            if (whileConds.containsKey(inst)) {
-                if (whileConds.get(inst).isUNDEF()) {
-                    if (newOut.get(instName) != null && newOut.get(instName).isConst()) {
-                        whileConds.put(inst, new Value(newOut.get(instName).getConstant()));
-                    }
-                }
-            }
-
             if (changed) {
                 for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
                     if (!worklist.contains(succ)) {
@@ -191,13 +171,6 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
-                if (opcode == LLVMBr && LLVMGetBasicBlockName(bb).getString().startsWith("WhileCond")) {
-                    System.out.println("While condition: " + whileConds.get(LLVMGetOperand(inst, 0)).getConstant());
-                    if (whileConds.get(LLVMGetOperand(inst, 0)).isConst() && whileConds.get(LLVMGetOperand(inst, 0)).getConstant() == 0) {
-                        LLVMSetSuccessor(inst, 0, LLVMGetSuccessor(inst, 1));
-                    }
-                }
-
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr || opcode == LLVMRet) {
                     continue;
                 }
