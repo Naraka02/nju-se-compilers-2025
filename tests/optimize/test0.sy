@@ -1,15 +1,17 @@
+int flag = 0;
 int main() {
-    int a = (3 + 2) * (4 - 1);  // 计算得到 15
-    if (a < 10) {
-        a = a * 2;
-    } else {
-        a = a - 5;  // 总是执行此分支，a 变为 10
-    }
-    int sum = 0;
-    int i = 0;
-    while(i < 3) {
-        sum = sum + a;
+    int i = 0, j = 0, result = 0;
+    while(i < 4) {
+        j = 0;
+        while(j < 4) {
+            if(flag != 0) {
+                result = result + (i * j);
+            } else {
+                result = result - (i + j);
+            }
+            j = j + 1;
+        }
         i = i + 1;
     }
-    return sum;
+    return result;
 }
