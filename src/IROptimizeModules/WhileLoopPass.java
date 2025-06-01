@@ -16,7 +16,7 @@ public class WhileLoopPass {
     private boolean optimized = false;
 
     private final Set<LLVMBasicBlockRef> loopEntries = new HashSet<>();
-    private final Map<LLVMBasicBlockRef, Integer> loopTimes = new HashMap<>();
+    private final Map<LLVMBasicBlockRef, Integer> loopTimeCount = new HashMap<>();
 
     public boolean isOptimized() {
         return optimized;
@@ -41,21 +41,31 @@ public class WhileLoopPass {
     }
 
     private void getLoopEntries() {
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator == null) continue;
-
-            int numSuccessors = LLVMGetNumSuccessors(terminator);
-            if (numSuccessors > 1) {
-                for (int i = 0; i < numSuccessors; i++) {
-                    LLVMBasicBlockRef successor = LLVMGetSuccessor(terminator, i);
-                    if (successor != null && !loopEntries.contains(successor)) {
-                        loopEntries.add(successor);
+        List<LLVMBasicBlockRef> visited = new ArrayList<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
+             bb != null;
+             bb = LLVMGetNextBasicBlock(bb)) {
+            visited.add(bb);
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (LLVMIsConditional(term) != 0 && LLVMGetInstructionOpcode(term) == LLVMBr) {
+                for (int i = 0; i < 2; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    if (visited.contains(succ)) {
+                        if (loopEntries.add(succ)) {
+                            loopTimeCount.put(succ, 0);
+                        }
                     }
                 }
             }
         }
     }
 
+    // Public getters for loop entries and their iteration counts
+    public Set<LLVMBasicBlockRef> getLoopEntriesSet() {
+        return Collections.unmodifiableSet(loopEntries);
+    }
 
+    public Map<LLVMBasicBlockRef, Integer> getLoopTimeCount() {
+        return Collections.unmodifiableMap(loopTimeCount);
+    }
 }
