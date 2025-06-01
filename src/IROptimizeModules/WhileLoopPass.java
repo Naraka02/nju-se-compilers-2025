@@ -37,16 +37,6 @@ public class WhileLoopPass {
     public void run() {
         initialize();
         buildCFG();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                System.out.println("Successors for instruction: " + LLVMGetValueName(inst).getString());
-                String instName = LLVMGetValueName(inst).getString();
-                for (LLVMValueRef succ : successors.getOrDefault(inst, Collections.emptySet())) {
-                    String succName = LLVMGetValueName(succ).getString();
-                    System.out.println("  " + succName);
-                }
-            }
-        }
         getLoopHeaders();
         for (LLVMBasicBlockRef bb: loopHeaders) {
             System.out.println(LLVMGetBasicBlockName(bb).getString());
@@ -104,6 +94,7 @@ public class WhileLoopPass {
                 }
             }
             values = transfer(inst, values);
+            Set<LLVMValueRef> succs = successors.getOrDefault(inst, Collections.emptySet());
             if (successors.get(inst).size() == 1) {
                 worklist.add(successors.get(inst).iterator().next());
             } else if (successors.get(inst).size() == 2) {
