@@ -62,7 +62,7 @@ public class DeadCode {
                     }
                     LLVMInstructionRemoveFromParent(terminator);
                     removeUnreachableBlocks();
-                    //optimized = true;
+                    optimized = true;
                     return;
                 }
 
@@ -78,7 +78,7 @@ public class DeadCode {
                             LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
                                     LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
                         }
-                        optimized = true;
+                        //optimized = true;
                     }
                 }
             } else if (numSuccessors == 2) {
