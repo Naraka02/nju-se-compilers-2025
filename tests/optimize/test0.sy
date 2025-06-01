@@ -4,10 +4,10 @@ int main() {
     while(i < 4) {
         j = 0;
         while(j < 4) {
-            if(0) {
+            if(flag != 0) {
                 result = result + (i * j);
             } else {
-                result = result - (i + flag);
+                result = result - (i + j);
             }
             j = j + 1;
         }
