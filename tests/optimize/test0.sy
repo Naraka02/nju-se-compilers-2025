@@ -1,12 +1,15 @@
 int main() {
-    int i = 0, total = 0;
-    while(i < 5) {
-        if ((i * 2) + 1 == 11) {  // 当 i 范围在 [0,4] 时永远不成立
-            total = total + 100;
-        } else {
-            total = total + 1;
-        }
+    int a = (3 + 2) * (4 - 1);  // 计算得到 15
+    if (a < 10) {
+        a = a * 2;
+    } else {
+        a = a - 5;  // 总是执行此分支，a 变为 10
+    }
+    int sum = 0;
+    int i = 0;
+    while(i < 3) {
+        sum = sum + a;
         i = i + 1;
     }
-    return total;
+    return sum;
 }
