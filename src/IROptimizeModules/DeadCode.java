@@ -99,6 +99,7 @@ public class DeadCode {
         for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
             count++;
         }
+        System.out.println("Counted " + count + " instructions in block: " + LLVMGetBasicBlockName(bb).getString());
         return count;
     }
 
