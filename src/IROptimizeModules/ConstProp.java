@@ -174,8 +174,8 @@ public class ConstProp {
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr || opcode == LLVMRet) {
                     continue;
                 }
-                System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
                 String instName = LLVMGetValueName(inst).getString();
+                System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
                 if (instName.isEmpty()) {
                     continue;
                 }
