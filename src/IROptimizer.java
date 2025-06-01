@@ -13,13 +13,13 @@ public class IROptimizer {
         UnusedVar unusedVar = new UnusedVar(module.getRef());
         DeadCode deadCode = new DeadCode(module.getRef());
 
-        optimized = false;
-        do {
-            constProp.run();
-            unusedVar.run();
-            deadCode.run();
-            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
-        } while (optimized);
+//        optimized = false;
+//        do {
+//            constProp.run();
+//            unusedVar.run();
+//            deadCode.run();
+//            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+//        } while (optimized);
         return module;
     }
 }
