@@ -3,8 +3,6 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  br label %WhileMerge
-
-WhileMerge:                                       ; preds = %mainEntry
-  ret i32 0
+  %0 = alloca i32, align 4
+  store i32 0, i32* %0, align 4
 }

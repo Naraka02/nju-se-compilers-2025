@@ -61,8 +61,7 @@ public class DeadCode {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
-
-                    removeUnreachableBlocks();
+                    //removeUnreachableBlocks();
                     optimized = true;
                     return;
                 }
