@@ -69,16 +69,16 @@ public class DeadCode {
                 if (countInstructions(bb) == 1) {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr) {
+                        LLVMInstructionRemoveFromParent(terminator);
                         LLVMBuilderRef builder = LLVMCreateBuilder();
                         LLVMPositionBuilderAtEnd(builder, bb);
-                        LLVMInstructionRemoveFromParent(terminator);
                         if (LLVMGetNumSuccessors(firstInst) == 1) {
                             LLVMBuildBr(builder, LLVMGetSuccessor(firstInst, 0));
                         } else {
                             LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
                                     LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
                         }
-                        //optimized = true;
+                        optimized = true;
                     }
                 }
             } else if (numSuccessors == 2) {
