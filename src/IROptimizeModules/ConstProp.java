@@ -175,7 +175,6 @@ public class ConstProp {
                     continue;
                 }
                 String instName = LLVMGetValueName(inst).getString();
-                System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
                 if (instName.isEmpty()) {
                     continue;
                 }
@@ -190,7 +189,7 @@ public class ConstProp {
         }
         for (LLVMValueRef inst : toRemove) {
             optimized = true;
-            LLVMInstructionEraseFromParent(inst);
+            LLVMInstructionRemoveFromParent(inst);
         }
     }
 
