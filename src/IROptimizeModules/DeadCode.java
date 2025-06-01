@@ -69,6 +69,7 @@ public class DeadCode {
                 if (countInstructions(bb) == 1) {
                     LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr) {
+                        System.out.println("Removing redundant branch in block: " + LLVMGetBasicBlockName(bb).getString());
                         LLVMInstructionRemoveFromParent(terminator);
                         LLVMBuilderRef builder = LLVMCreateBuilder();
                         LLVMPositionBuilderAtEnd(builder, bb);
