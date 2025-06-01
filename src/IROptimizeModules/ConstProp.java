@@ -85,9 +85,7 @@ public class ConstProp {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 Map<String, Value> inVals = new HashMap<>();
                 Map<String, Value> outVals = new HashMap<>();
-                System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
                 String instName = LLVMGetValueName(inst).getString();
-                System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
 
                 if (!instName.isEmpty()) {
                     inVals.put(instName, Value.getUNDEF());
@@ -184,7 +182,7 @@ public class ConstProp {
 
                 if (outVal != null && outVal.isConst()) {
                     LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(inst), outVal.getConstant(), 0);
-                    LLVMReplaceAllUsesWith(inst, constInst);
+                    //LLVMReplaceAllUsesWith(inst, constInst);
                     toRemove.add(inst);
                 }
             }
