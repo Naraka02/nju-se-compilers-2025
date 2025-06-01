@@ -77,11 +77,10 @@ public class WhileLoopPass {
                         values.putIfAbsent(globalName, new ConstProp.Value((int) val));
                     }
                 }
-
-                worklist.add(inst);
             }
         }
 
+        worklist.add(LLVMGetFirstInstruction(LLVMGetEntryBasicBlock(mainFunc)));
         while (!worklist.isEmpty()) {
             LLVMValueRef inst = worklist.poll();
             System.out.println(LLVMPrintValueToString(inst).getString());
