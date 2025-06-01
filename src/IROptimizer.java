@@ -21,7 +21,8 @@ public class IROptimizer {
             unusedVar.run();
             deadCode.run();
             whileLoopPass.run();
-            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized();
+            optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized()
+                    || whileLoopPass.isOptimized();
         } while (optimized);
         return module;
     }

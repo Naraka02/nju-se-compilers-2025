@@ -47,8 +47,8 @@ public class WhileLoopPass {
             int tripCount = loopTripCount.getOrDefault(header, 0);
             if (tripCount == 1) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
-                LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 0,0));
-
+                LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 0, 0));
+                optimized = true;
             }
         }
     }
