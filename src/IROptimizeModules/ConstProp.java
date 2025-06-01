@@ -386,7 +386,7 @@ public class ConstProp {
             if (count == 0) {
                 constGlobalVars.add(var);
                 LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
-                LLVMReplaceAllUsesWith(var, constInst);
+                //LLVMReplaceAllUsesWith(var, constInst);
             }
         }
     }
