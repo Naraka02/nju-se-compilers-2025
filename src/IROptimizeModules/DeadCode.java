@@ -25,7 +25,7 @@ public class DeadCode {
         optimized = false;
         markUnreachableBlocks();
         removeUnreachableBlocks();
-        //removeRedundantBranches();
+        removeRedundantBranches();
     }
 
     private void removeRedundantBranches() {
@@ -46,16 +46,17 @@ public class DeadCode {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null || LLVMGetInstructionOpcode(terminator) != LLVMBr) continue;
             int numSuccessors = LLVMGetNumSuccessors(terminator);
+
             if (numSuccessors == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 if (predCount.getOrDefault(target, 0) == 1) {
-                    List<LLVMValueRef> instructionsToRemove = new ArrayList<>();
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                        instructionsToRemove.add(inst);
+                        instructionsToMove.add(inst);
                     }
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, bb);
-                    for (LLVMValueRef inst : instructionsToRemove) {
+                    for (LLVMValueRef inst : instructionsToMove) {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
@@ -70,13 +71,13 @@ public class DeadCode {
                     if (LLVMGetInstructionOpcode(firstInst) == LLVMBr) {
                         LLVMBuilderRef builder = LLVMCreateBuilder();
                         LLVMPositionBuilderAtEnd(builder, bb);
+                        LLVMInstructionRemoveFromParent(terminator);
                         if (LLVMGetNumSuccessors(terminator) == 1) {
-                            LLVMSetSuccessor(terminator, 0, LLVMGetSuccessor(firstInst, 0));
+                            LLVMBuildBr(builder, LLVMGetSuccessor(terminator, 0));
                         } else {
                             LLVMBuildCondBr(builder, LLVMGetOperand(firstInst, 0),
                                     LLVMGetSuccessor(firstInst, 0), LLVMGetSuccessor(firstInst, 1));
                         }
-                        LLVMInstructionRemoveFromParent(terminator);
                         optimized = true;
                     }
                 }
