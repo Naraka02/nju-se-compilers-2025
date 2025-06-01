@@ -1,34 +1,32 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-define i32 @main() {
-mainEntry:
-  %x = alloca i32, align 4
-  store i32 5, i32* %x, align 4
-  store i32 4, i32* %x, align 4
-  br label %WhileCond
+@g1 = global i32 1
+@g2 = global i32 2
 
-WhileCond:                                        ; preds = %mainEntry, %IfFalse8
-  %AccessLoad5 = load i32, i32* %x, align 4
-  %LT = icmp slt i32 %AccessLoad5, 10
-  br i1 %LT, label %WhileLoop, label %WhileMerge
+define i32 @main() {
+WhileCond:
+  %AccessLoad = load i32, i32* @g1, align 4
+  %GT = icmp sgt i32 %AccessLoad, 0
+  br i1 %GT, label %WhileLoop, label %WhileMerge
 
 WhileLoop:                                        ; preds = %WhileCond
-  %AccessLoad6 = load i32, i32* %x, align 4
-  %Eq = icmp eq i32 %AccessLoad6, 4
-  br i1 %Eq, label %IfTrue7, label %IfFalse8
+  %AccessLoad1 = load i32, i32* @g2, align 4
+  %LT = icmp slt i32 %AccessLoad1, 1
+  br i1 %LT, label %IfTrue, label %IfMerge
 
-IfTrue7:                                          ; preds = %WhileLoop
-  store i32 100, i32* %x, align 4
-  br label %WhileMerge
+IfTrue:                                           ; preds = %WhileLoop
+  %AccessLoad2 = load i32, i32* @g1, align 4
+  %Add = add i32 %AccessLoad2, 1
+  store i32 %Add, i32* @g1, align 4
+  br label %IfMerge
 
-IfFalse8:                                         ; preds = %WhileLoop
-  %AccessLoad10 = load i32, i32* %x, align 4
-  %Add11 = add i32 %AccessLoad10, 2
-  store i32 %Add11, i32* %x, align 4
+IfMerge:                                          ; preds = %WhileLoop, %IfTrue
+  %AccessLoad3 = load i32, i32* @g2, align 4
+  %Sub = sub i32 %AccessLoad3, 1
+  store i32 %Sub, i32* @g2, align 4
   br label %WhileCond
 
-WhileMerge:                                       ; preds = %IfTrue7, %WhileCond
-  %AccessLoad12 = load i32, i32* %x, align 4
-  ret i32 %AccessLoad12
+WhileMerge:                                       ; preds = %WhileCond
+  ret i32 -1
 }
