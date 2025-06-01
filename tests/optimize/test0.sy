@@ -1,16 +1,17 @@
-const int c1 = 3;
-const int c2 = 4;
 int main() {
-    int sum = 0;
-    int count = 20;
-    while (count > 0) {
-        int prod = c1 * c2;  // 常量传播计算出 12
-        if (prod % 5 == 0) {
-            sum = sum + prod;
-        } else {
-            sum = sum - prod;
+    int i = 0, j = 0, k = 0, sum = 0;
+    while (i < 3) {
+        j = 0;
+        while (j < 3) {
+            if ((i + j) % 2 == 0) {
+                k = i * j + 2;
+            } else {
+                k = i + j * 2;
+            }
+            sum = sum + k;
+            j = j + 1;
         }
-        count = count - 1;
+        i = i + 1;
     }
     return sum;
 }
