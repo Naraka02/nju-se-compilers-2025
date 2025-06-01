@@ -62,7 +62,7 @@ public class DeadCode {
                     }
                     LLVMInstructionRemoveFromParent(terminator);
                     removeUnreachableBlocks();
-                    optimized = true;
+                    //optimized = true;
                     return;
                 }
 
