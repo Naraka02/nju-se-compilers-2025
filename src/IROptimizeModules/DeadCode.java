@@ -43,6 +43,7 @@ public class DeadCode {
         }
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (countInstructions(bb) == 1) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null || LLVMGetInstructionOpcode(terminator) != LLVMBr) continue;
             int numSuccessors = LLVMGetNumSuccessors(terminator);
