@@ -167,17 +167,14 @@ public class DeadCode {
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, predBB);
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; ) {
-                        LLVMValueRef next = LLVMGetNextInstruction(inst);
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
-                        inst = next;
                     }
                     for (LLVMValueRef inst : instructionsToMove) {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
                     LLVMDisposeBuilder(builder);
-
                     localOpt = true;
                 }
             }
