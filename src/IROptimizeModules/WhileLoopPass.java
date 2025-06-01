@@ -42,14 +42,19 @@ public class WhileLoopPass {
 
     private void getLoopHeaders() {
         loopHeaders.clear();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            if (cfg.containsKey(bb)) {
-                List<LLVMBasicBlockRef> successors = cfg.get(bb);
+        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        queue.add(LLVMGetEntryBasicBlock(mainFunc));
+
+        while (!queue.isEmpty()) {
+            LLVMBasicBlockRef current = queue.poll();
+            if (loopHeaders.contains(current)) continue;
+            loopHeaders.add(current);
+
+            List<LLVMBasicBlockRef> successors = cfg.get(current);
+            if (successors != null) {
                 for (LLVMBasicBlockRef succ : successors) {
-                    if (succ.equals(bb)) { // self-loop
-                        loopHeaders.add(bb);
-                    } else if (cfg.containsKey(succ) && cfg.get(succ).contains(bb)) { // back edge
-                        loopHeaders.add(bb);
+                    if (!loopHeaders.contains(succ)) {
+                        queue.add(succ);
                     }
                 }
             }
