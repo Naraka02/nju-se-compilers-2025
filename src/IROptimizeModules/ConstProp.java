@@ -113,6 +113,10 @@ public class ConstProp {
                     if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
                         inVals.put(globalName, Value.getUNDEF());
                         outVals.put(globalName, Value.getUNDEF());
+                    } else if (constGlobalVars.contains(value)) {
+                        long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
+                        inVals.put(globalName, new Value((int) val));
+                        outVals.put(globalName, new Value((int) val));
                     }
                 }
 
@@ -385,9 +389,6 @@ public class ConstProp {
             }
             if (count == 0) {
                 constGlobalVars.add(var);
-                long initValue = LLVMConstIntGetZExtValue(LLVMGetInitializer(var));
-                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var.getPointer()), initValue, 0);
-                LLVMReplaceAllUsesWith(var, constInst);
             }
         }
     }
