@@ -83,9 +83,10 @@ public class WhileLoopPass {
         worklist.add(LLVMGetFirstInstruction(LLVMGetEntryBasicBlock(mainFunc)));
         while (!worklist.isEmpty()) {
             LLVMValueRef inst = worklist.poll();
-            System.out.println(LLVMPrintValueToString(inst).getString());
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+                System.out.println(LLVMPrintValueToString(terminator).getString());
+                System.out.println(LLVMPrintValueToString(inst).getString());
                 if (inst.equals(terminator)) {
                     if (!loopTripCount.containsKey(bb)) {
                         loopTripCount.put(bb, 0);
@@ -101,7 +102,6 @@ public class WhileLoopPass {
                 LLVMValueRef cond = LLVMGetOperand(inst, 0);
                 String condName = LLVMGetValueName(cond).getString();
                 int condValue = values.get(condName).getConstant();
-                System.out.println("Condition: " + condName + " = " + condValue);
                 LLVMBasicBlockRef target = (condValue != 0) ?
                         LLVMGetSuccessor(inst, 0) :
                         LLVMGetSuccessor(inst, 1);
