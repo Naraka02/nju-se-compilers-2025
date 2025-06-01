@@ -46,19 +46,6 @@ public class UnusedVar {
                 }
             }
 
-            List<LLVMValueRef> toRemove = new ArrayList<>();
-            for (Map.Entry<LLVMValueRef, Integer> e : useCount.entrySet()) {
-                if (e.getValue() != 0) continue;
-                LLVMValueRef inst = e.getKey();
-                int opc = LLVMGetInstructionOpcode(inst);
-                if (opc == LLVMStore || opc == LLVMCall || opc == LLVMRet || opc == LLVMBr) continue;
-                toRemove.add(inst);
-            }
-            for (LLVMValueRef inst : toRemove) {
-                LLVMInstructionEraseFromParent(inst);
-                localOpt = true;
-            }
-
             List<LLVMValueRef> allocas = new ArrayList<>();
             for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
                 for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
