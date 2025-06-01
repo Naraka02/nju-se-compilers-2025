@@ -127,7 +127,7 @@ public class WhileLoopPass {
             if (successors != null) {
                 for (LLVMBasicBlockRef succ : successors) {
                     if (visited.contains(succ)) {
-                        loopHeaders.add(current);
+                        loopHeaders.add(succ);
                     } else {
                         queue.add(succ);
                     }
