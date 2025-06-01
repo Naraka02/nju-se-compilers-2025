@@ -17,6 +17,7 @@ public class ConstProp {
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
+    private final Set<LLVMValueRef> constGlobalVars = new HashSet<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -70,6 +71,7 @@ public class ConstProp {
 
     public void run() {
         initialize();
+        handleGlobalVars();
         buildCFG();
         constProp();
     }
@@ -80,6 +82,7 @@ public class ConstProp {
         out.clear();
         predecessors.clear();
         successors.clear();
+        constGlobalVars.clear();
     }
 
     private void constProp() {
@@ -108,7 +111,7 @@ public class ConstProp {
 
                 for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                     String globalName = LLVMGetValueName(value).getString();
-                    if (!globalName.isEmpty() && !inVals.containsKey(globalName)) {
+                    if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
                         inVals.put(globalName, Value.getUNDEF());
                         outVals.put(globalName, Value.getUNDEF());
                     }
@@ -374,6 +377,27 @@ public class ConstProp {
     private void addEdge(LLVMValueRef from, LLVMValueRef to) {
         successors.computeIfAbsent(from, k -> new HashSet<>()).add(to);
         predecessors.computeIfAbsent(to, k -> new HashSet<>()).add(from);
+    }
+
+    private void handleGlobalVars() {
+        for (LLVMValueRef var = LLVMGetFirstGlobal(module); var!= null; var= LLVMGetNextGlobal(var)) {
+            int count = 0;
+            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
+                        count++;
+                    } else if (LLVMGetInstructionOpcode(inst) == LLVMStore &&
+                            LLVMGetValueName(var).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 1)).getString())) {
+                        count++;
+                    }
+                }
+            }
+            if (count == 0) {
+                constGlobalVars.add(var);
+                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), LLVMConstIntGetZExtValue(LLVMGetInitializer(var)), 0);
+                LLVMReplaceAllUsesWith(var, constInst);
+            }
+        }
     }
 }
 
