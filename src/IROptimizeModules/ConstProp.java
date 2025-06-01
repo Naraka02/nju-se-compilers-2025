@@ -141,6 +141,13 @@ public class ConstProp {
                         }
                         newIn.put(var, meet(newIn.get(var), predOut.get(var)));
                     }
+                    for (String var : in.get(pred).keySet()) {
+                        if (!newIn.containsKey(var)) {
+                            newIn.put(var, in.get(pred).get(var));
+                        } else {
+                            newIn.put(var, meet(newIn.get(var), in.get(pred).get(var)));
+                        }
+                    }
                 }
             }
 
