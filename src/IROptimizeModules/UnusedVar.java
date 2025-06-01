@@ -56,6 +56,57 @@ public class UnusedVar {
                 LLVMInstructionEraseFromParent(inst);
                 localOpt = true;
             }
+
+            // after side-effect-free inst removal, eliminate unused memory vars
+            // collect alloca ptrs
+            List<LLVMValueRef> allocas = new ArrayList<>();
+            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
+                 bb != null;
+                 bb = LLVMGetNextBasicBlock(bb)) {
+                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb);
+                     inst != null;
+                     inst = LLVMGetNextInstruction(inst)) {
+                    if (LLVMGetInstructionOpcode(inst) == LLVMAlloca) {
+                        allocas.add(inst);
+                    }
+                }
+            }
+            // count loads per alloca
+            Map<LLVMValueRef, Integer> loadCount = new HashMap<>();
+            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
+                 bb != null;
+                 bb = LLVMGetNextBasicBlock(bb)) {
+                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb);
+                     inst != null;
+                     inst = LLVMGetNextInstruction(inst)) {
+                    if (LLVMGetInstructionOpcode(inst) == LLVMLoad) {
+                        LLVMValueRef ptr = LLVMGetOperand(inst, 0);
+                        loadCount.put(ptr, loadCount.getOrDefault(ptr, 0) + 1);
+                    }
+                }
+            }
+            // remove stores and allocas with zero loads
+            for (LLVMValueRef allocaInst : allocas) {
+                if (loadCount.getOrDefault(allocaInst, 0) == 0) {
+                    // remove stores to this alloca
+                    for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
+                         bb != null;
+                         bb = LLVMGetNextBasicBlock(bb)) {
+                        for (LLVMValueRef inst = LLVMGetFirstInstruction(bb);
+                             inst != null;
+                             inst = LLVMGetNextInstruction(inst)) {
+                            if (LLVMGetInstructionOpcode(inst) == LLVMStore && LLVMGetOperand(inst, 1).equals(allocaInst)) {
+                                LLVMInstructionEraseFromParent(inst);
+                                localOpt = true;
+                            }
+                        }
+                    }
+                    // remove the alloca itself
+                    LLVMInstructionEraseFromParent(allocaInst);
+                    localOpt = true;
+                }
+            }
+
             if (localOpt) optimized = true;
         } while (localOpt);
     }
