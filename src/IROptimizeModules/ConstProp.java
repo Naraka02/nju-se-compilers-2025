@@ -1,6 +1,7 @@
 package IROptimizeModules;
 
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
+import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 
 import java.util.*;
@@ -78,7 +79,6 @@ public class ConstProp {
     }
 
     private void constProp() {
-        buildCFG();
         Queue<LLVMValueRef> worklist = new LinkedList<>();
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
@@ -171,6 +171,20 @@ public class ConstProp {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
+                if (opcode == LLVMBr && LLVMGetNumSuccessors(inst) == 2) {
+                    LLVMValueRef cond = LLVMGetCondition(inst);
+                    if (LLVMIsAConstantInt(cond) != null) {
+                        long v = LLVMConstIntGetZExtValue(cond);
+                        LLVMBasicBlockRef target = v != 0 ? LLVMGetSuccessor(inst, 0) : LLVMGetSuccessor(inst, 1);
+                        LLVMBuilderRef builder = LLVMCreateBuilder();
+                        LLVMPositionBuilder(builder, bb, inst);
+                        LLVMBuildBr(builder, target);
+                        LLVMDisposeBuilder(builder);
+                        toRemove.add(inst);
+                        optimized = true;
+                        continue;
+                    }
+                }
                 if (opcode == LLVMStore || opcode == LLVMAlloca || opcode == LLVMBr) {
                     continue;
                 }
@@ -356,3 +370,4 @@ public class ConstProp {
         predecessors.computeIfAbsent(to, k -> new HashSet<>()).add(from);
     }
 }
+

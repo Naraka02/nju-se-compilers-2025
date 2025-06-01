@@ -57,8 +57,6 @@ public class UnusedVar {
                 localOpt = true;
             }
 
-            // after side-effect-free inst removal, eliminate unused memory vars
-            // collect alloca ptrs
             List<LLVMValueRef> allocas = new ArrayList<>();
             for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
                  bb != null;
@@ -71,7 +69,7 @@ public class UnusedVar {
                     }
                 }
             }
-            // count loads per alloca
+
             Map<LLVMValueRef, Integer> loadCount = new HashMap<>();
             for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
                  bb != null;
@@ -85,10 +83,9 @@ public class UnusedVar {
                     }
                 }
             }
-            // remove stores and allocas with zero loads
+
             for (LLVMValueRef allocaInst : allocas) {
                 if (loadCount.getOrDefault(allocaInst, 0) == 0) {
-                    // remove stores to this alloca
                     for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc);
                          bb != null;
                          bb = LLVMGetNextBasicBlock(bb)) {
@@ -101,7 +98,6 @@ public class UnusedVar {
                             }
                         }
                     }
-                    // remove the alloca itself
                     LLVMInstructionEraseFromParent(allocaInst);
                     localOpt = true;
                 }
