@@ -1,17 +1,16 @@
 int main() {
-    int x = 0;
+    int a = 5;
+    int b = 10;
 
-    while (x < 5) {
-        x = x + 1;
-        if (x == 3) {
-            break;
+    {  // 冗余块
+        int c = a + b;  // 15
+        {  // 嵌套冗余块
+            int d = c * 2;  // 30
+            if (d > 20) {   // 恒真
+                int e = d / 3;  // 10
+            }
         }
     }
 
-    if (x > 10) {  // 恒假
-        int y = x * 2;  // 死代码中的伪活跃变量
-        return y;
-    }
-
-    return x;  // 3
+    return a;  // 5
 }
