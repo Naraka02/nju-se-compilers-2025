@@ -141,6 +141,7 @@ public class DeadCode {
     private int getPredecessorsCount(LLVMBasicBlockRef block) {
         int count = 0;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            System.out.println("Checking block: " + LLVMGetBasicBlockName(bb).getString());
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
