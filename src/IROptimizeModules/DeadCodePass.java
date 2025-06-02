@@ -146,6 +146,7 @@ public class DeadCodePass {
             LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
             LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
             LLVMInstructionEraseFromParent(terminator);
+            LLVMRemoveBasicBlockFromParent(bb);
             optimized = true;
         }
     }
