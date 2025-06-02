@@ -1,17 +1,20 @@
 int main() {
-    int a = 5;
-    int b = 10;
-    int c = 0;
+    int a = 1;
+    int b = a * 10;  // 10
 
-    if (a < b) {  // 恒真
-        c = a + b;  // 15
-    } else {
-        c = a * b;  // 死代码
+    // 第1轮：常量传播b=10
+    if (b > 5) {     // 恒真
+        int c = b / 2;  // 5
     }
 
-    int d = c * 2;  // 30
-    return d;
+    // 第2轮：未使用变量消除c
+    // 第3轮：空块消除if结构
 
-    // 后续死代码
-    int unused = d + 100;
+    int d = 0;
+    while (d < 1) {  // 第4轮：循环展开
+        d = d + 1;
+        int e = d * 3;  // 3
+    }
+
+    return d + b;  // 1+10=11
 }
