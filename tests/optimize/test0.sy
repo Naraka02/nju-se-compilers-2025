@@ -1,20 +1,21 @@
 int main() {
-    int x = 10;
-    int y = 20;
+    int a = 5;
+    int b = a * 10 + 3;      // 53
+    int c = b / 2 - a;       // 26-5=21
+    int d = c * c + 100;     // 441+100=541
+    int e = d % 500;         // 41
+    int f = e * 2;           // 82
 
-    if (x * 2 < y * 3) { // 20<60→恒真
-        x = x + 5;       // 15
-        y = y - 5;       // 15
-    } else {
-        x = 100;         // 死代码
-    }
-
-    if (x == y) {        // 15==15→恒真
-        int z = x * y;   // 225
-        if (z > 200) {   // 恒真
-            return z / 15; // 15
+    {
+        int g = f + a;       // 87
+        int h = g * 3;       // 261
+        int i = h - 200;     // 61
+        {
+            int j = i / 2;   // 30
+            int k = j + 15;  // 45
+            int l = k * k;   // 2025
         }
     }
 
-    return 0;
+    return a; // 5
 }
