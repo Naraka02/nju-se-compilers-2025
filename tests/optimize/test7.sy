@@ -1,3 +1,5 @@
+
+
 int z1  = 10;
 int z2  = 10;
 int z3  = 10;
@@ -107,7 +109,7 @@ int main() {
     count = count + x10 + x11 + x12 + x13 + x14 + x15 + x16 + x17 + x18 + x19;
     count = count + x20 + x21 + x22 + x23 + x24 + x25 + x26 + x27 + x28 + x29;
     count = count + x30 + x31 + x32;
-    
+
     i = i + 1;
   }
 
