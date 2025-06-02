@@ -49,7 +49,7 @@ IfMerge:                                          ; No predecessors!
 
 IfMerge20:                                        ; No predecessors!
 
-IfMerge21:                                        ; preds = %IfTrue8, %IfFalse17, %IfTrue14
+IfMerge21:                                        ; preds = %IfTrue8, %IfFalse17, %IfTrue14, %IfTrue
   %AccessLoad22 = load i32, i32* %current, align 4
   %Add23 = add i32 %AccessLoad22, 1
   store i32 %Add23, i32* %current, align 4
