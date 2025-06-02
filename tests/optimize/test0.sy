@@ -1,22 +1,18 @@
 int main() {
-    int counter = 0;
-    int total = 0;
-    int continue_flag = 1;
+    int a = 5;
+    int b = 10;
+    int result;
 
-    while (continue_flag) {
-        if (counter < 10) {
-            total = total + counter;
-        } else {
-            continue_flag = 0;
-        }
-
-        // 冗余条件判断
-        if (counter < 10) {
-            counter = counter + 1;
-        } else {
-            continue_flag = 0;
-        }
+    if (a * 2 < b) {
+        result = 1;
+    } else {
+        result = 2;
     }
 
-    return total;
+    // 永远不会执行的分支
+    if (0) {
+        result = result * 10;
+    }
+
+    return result;
 }
