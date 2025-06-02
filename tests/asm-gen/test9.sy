@@ -1,8 +1,7 @@
-int i, max, count;
+int i, max = 5, count;
 
 int main() {
   i = 0;
-  max = 5;
   count = 0;
 
   while (i < max) {
