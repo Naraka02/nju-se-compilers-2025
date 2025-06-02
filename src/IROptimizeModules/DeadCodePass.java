@@ -32,6 +32,7 @@ public class DeadCodePass {
     }
 
     private void removeTrivialBranches() {
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
             if (term == null) continue;
@@ -41,14 +42,15 @@ public class DeadCodePass {
                     LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
                     if (succ != null && !succ.equals(bb)) {
                         LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
-                        LLVMInstructionEraseFromParent(term);
-                        LLVMRemoveBasicBlockFromParent(bb);
+                        blocksToRemove.add(bb);
                         optimized = true;
                     }
                 }
             }
         }
-        removeUnreachableBlocks();
+        for (LLVMBasicBlockRef bb : blocksToRemove) {
+            LLVMRemoveBasicBlockFromParent(bb);
+        }
 
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
