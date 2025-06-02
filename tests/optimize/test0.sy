@@ -4,4 +4,14 @@ int main() {
         i = i + 1;
     }
     return i;
+
+    while (i == 1) {
+        i = i + 1;
+        if (i > 10) {
+            break;
+        } else {
+            return 2;
+        }
+
+    }
 }
