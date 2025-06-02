@@ -67,6 +67,7 @@ public class DeadCodePass {
         }
         System.out.println("Removed " + unreachableBlocks.size() + " unreachable blocks.");
         if (!getUnreachableBlocks().isEmpty()) {
+            System.out.println("Removed " + unreachableBlocks.size() + " unreachable blocks.");
             removeUnreachableBlocks();
         }
         System.out.println("Removed " + unreachableBlocks.size() + " unreachable blocks.");
