@@ -1,22 +1,26 @@
-int UNUSED_GLOBAL = 5;
-int VALUE_A = 10;
-int VALUE_B = 20;
+int INIT = 5;
+int STEP = 3;
+int THRESHOLD = 15;
 
 int main() {
-    int result;
-    int flag = 1;
+    int current = INIT;
+    int sum = 0;
 
-    if (flag > 0) {
-        result = VALUE_A;
-    } else {
-        // 死代码分支
-        result = VALUE_B;
-        VALUE_A = VALUE_B;  // 不会执行
+    while (1) {
+        if (current < THRESHOLD) {
+            sum = sum + current;
+            current = current + STEP;
+        } else {
+            break;
+        }
+
+        // 冗余检查
+        if (current <= THRESHOLD) {
+            // 继续
+        } else {
+            break;
+        }
     }
 
-    // 冗余跳转点
-    if (1) {
-        return result;
-    }
-    return 0;
+    return sum;
 }
