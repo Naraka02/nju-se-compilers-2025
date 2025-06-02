@@ -28,9 +28,7 @@ public class DeadCodePass {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-
         removeTrivialBranches();
-
     }
 
     private void checkBranches() {
@@ -109,8 +107,8 @@ public class DeadCodePass {
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
             if (terminator.equals(firstInst) && LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                System.out.println(LLVMGetBasicBlockName(bb).getString() + " -> " + LLVMGetBasicBlockName(target).getString());
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
-
                 optimized = true;
             }
 
