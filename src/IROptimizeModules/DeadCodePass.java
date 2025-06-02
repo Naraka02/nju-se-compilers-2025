@@ -103,6 +103,7 @@ public class DeadCodePass {
 
     private void removeTrivialBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            System.out.println("mark");
             if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
@@ -113,7 +114,7 @@ public class DeadCodePass {
 
                 optimized = true;
             }
-            System.out.println("mark");
+
         }
 
 
