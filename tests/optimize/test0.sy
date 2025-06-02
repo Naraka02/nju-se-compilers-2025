@@ -1,17 +1,14 @@
-int FLAG = 1;
-int VALUE_A = 10;
-int VALUE_B = 20;
+int INIT = 10;
+int STEP = 2;
 
 int main() {
     int result = 0;
+    int current = INIT;
 
-    if (FLAG > 0) {
-        result = VALUE_A * VALUE_A;
-        FLAG = 0;
-    } else {
-        result = VALUE_B * VALUE_B;
-        FLAG = 1;
+    while (current < 20) {
+        result = result + current;
+        current = current + STEP;
     }
 
-    return result + FLAG;
+    return result;
 }
