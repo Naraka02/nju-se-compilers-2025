@@ -340,9 +340,6 @@ public class ConstPropPass {
     }
 
     private void buildCFG() {
-        predecessors.clear();
-        successors.clear();
-
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef prevInst = null;
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
