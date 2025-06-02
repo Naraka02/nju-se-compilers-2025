@@ -5,6 +5,6 @@ define i32 @main() {
 mainEntry:
   br label %WhileCond1
 
-WhileCond1:                                       ; preds = %mainEntry, %WhileCond1
+WhileCond1:                                       ; preds = %WhileCond1, %mainEntry
   br label %WhileCond1
 }

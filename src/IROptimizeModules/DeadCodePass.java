@@ -26,7 +26,7 @@ public class DeadCodePass {
 
     public void run() {
         optimized = false;
-        checkBranches();
+        markUnreachableBlocks();
         removeUnreachableBlocks();
         removeRedundantBranches();
         mergeSinglePredecessorBlocks();
@@ -84,7 +84,7 @@ public class DeadCodePass {
         return false;
     }
 
-    private void checkBranches() {
+    private void markUnreachableBlocks() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null) continue;
