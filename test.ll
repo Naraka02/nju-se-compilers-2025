@@ -78,7 +78,7 @@ WhileMerge:                                       ; preds = %WhileCond
 WhileCond25:                                      ; preds = %IfMerge, %WhileMerge
   %AccessLoad26 = load i32, i32* %i, align 4
   %LE = icmp sle i32 %AccessLoad26, 10
-  br i1 %LE, label %WhileLoop27, label %WhileMerge39
+  br i1 %LE, label %WhileLoop27, label %WhileMerge41
 
 WhileLoop27:                                      ; preds = %WhileCond25
   %fn = alloca i32, align 4
@@ -100,25 +100,27 @@ IfTrue:                                           ; preds = %WhileLoop27
 
 IfFalse:                                          ; preds = %WhileLoop27
   %AccessLoad34 = load i32, i32* %sum, align 4
-  store i32 %AccessLoad34, i32* %sum, align 4
+  %AccessLoad35 = load i32, i32* %fn, align 4
+  %Sub36 = sub i32 %AccessLoad34, %AccessLoad35
+  store i32 %Sub36, i32* %sum, align 4
   br label %IfMerge
 
 IfMerge:                                          ; preds = %IfFalse, %IfTrue
-  %AccessLoad35 = load i32, i32* %f1, align 4
-  store i32 %AccessLoad35, i32* %f0, align 4
-  %AccessLoad36 = load i32, i32* %fn, align 4
-  store i32 %AccessLoad36, i32* %f1, align 4
-  %AccessLoad37 = load i32, i32* %i, align 4
-  %Add38 = add i32 %AccessLoad37, 1
-  store i32 %Add38, i32* %i, align 4
+  %AccessLoad37 = load i32, i32* %f1, align 4
+  store i32 %AccessLoad37, i32* %f0, align 4
+  %AccessLoad38 = load i32, i32* %fn, align 4
+  store i32 %AccessLoad38, i32* %f1, align 4
+  %AccessLoad39 = load i32, i32* %i, align 4
+  %Add40 = add i32 %AccessLoad39, 1
+  store i32 %Add40, i32* %i, align 4
   br label %WhileCond25
 
-WhileMerge39:                                     ; preds = %WhileCond25
-  %AccessLoad40 = load i32, i32* %gcd, align 4
-  %Mul41 = mul i32 %AccessLoad40, 100
-  %AccessLoad42 = load i32, i32* %sum, align 4
-  %AccessLoad43 = load i32, i32* %gcd, align 4
-  %Mod44 = srem i32 %AccessLoad42, %AccessLoad43
-  %Add45 = add i32 %Mul41, %Mod44
-  ret i32 %Add45
+WhileMerge41:                                     ; preds = %WhileCond25
+  %AccessLoad42 = load i32, i32* %gcd, align 4
+  %Mul43 = mul i32 %AccessLoad42, 100
+  %AccessLoad44 = load i32, i32* %sum, align 4
+  %AccessLoad45 = load i32, i32* %gcd, align 4
+  %Mod46 = srem i32 %AccessLoad44, %AccessLoad45
+  %Add47 = add i32 %Mul43, %Mod46
+  ret i32 %Add47
 }

@@ -1,23 +1,13 @@
 int main() {
-    int a = 48, b = 18;
-    // 扩展欧几里得算法：计算 gcd 及 Bezout 系数
-    int old_r = a, r = b, old_s = 1, s = 0, old_t = 0, t = 1;
-    while (r != 0) {
-        int q = old_r / r;
-        int tmp = old_r - q * r; old_r = r; r = tmp;
-        tmp = old_s - q * s; old_s = s; s = tmp;
-        tmp = old_t - q * t; old_t = t; t = tmp;
+    // 测试常量传播与分支消除
+    int x = 5;
+    int y = x + 3;    // y = 8
+    int z = y * 2;    // z = 16
+    if (z > 10) {
+        x = z - 10;    // x = 6
+    } else {
+        x = z + 10;    // 不可达
     }
-    int gcd = old_r;
-    // 斐波那契杂合计算：前10项奇偶累加或减法
-    int f0 = 0, f1 = 1, sum = 0;
-    int i = 2;
-    while (i <= 10) {
-        int fn = f0 + f1;
-        if (fn % 2 == 0) sum = sum + fn; else sum = sum - fn;
-        f0 = f1; f1 = fn;
-        i = i + 1;
-    }
-    // 最终返回值融合 gcd 和 sum
-    return gcd * 100 + (sum % gcd);
+    return x;
 }
+
