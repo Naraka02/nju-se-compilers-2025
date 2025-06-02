@@ -1,20 +1,14 @@
 int main() {
-    int a = 1;
-    int b = 2;
-
-    if (a < b) {  // 恒真
-        int c = 3;
-        if (b < c) {  // 2<3→恒真
-            int d = 4;
-            if (c < d) {  // 3<4→恒真
-                return a + b + c + d;  // 10
-            } else {
-                return 0;
-            }
-        } else {
-            return 1;
+    int n = 100;
+    int sum_div = 0;
+    int i = 1;
+    // 求 1 到 n 的所有约数之和
+    while (i <= n) {
+        if (n % i == 0) {
+            sum_div = sum_div + i;
         }
-    } else {
-        return 2;
+        i = i + 1;
     }
+    return sum_div;
 }
+
