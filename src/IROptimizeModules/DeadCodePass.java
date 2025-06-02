@@ -26,31 +26,13 @@ public class DeadCodePass {
 
     public void run() {
         optimized = false;
-        markUnreachableBlocks();
+        checkBranches();
         removeUnreachableBlocks();
-        removeRedundantBranches();
+        removeTrivialBranches();
         mergeSinglePredecessorBlocks();
     }
 
-    private void removeRedundantBranches() {
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator == null) continue;
-            int numSuccessors = LLVMGetNumSuccessors(terminator);
-            if (numSuccessors == 2) {
-                LLVMBasicBlockRef succ0 = LLVMGetSuccessor(terminator, 0);
-                LLVMBasicBlockRef succ1 = LLVMGetSuccessor(terminator, 1);
-                if (succ0 != null && succ0.equals(succ1)) {
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, bb);
-                    LLVMBuildBr(builder, succ0);
-                    LLVMDisposeBuilder(builder);
-                    LLVMInstructionEraseFromParent(terminator);
-                    optimized = true;
-                }
-            }
-        }
-
+    private void removeTrivialBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
             if (term == null) continue;
@@ -84,7 +66,7 @@ public class DeadCodePass {
         return false;
     }
 
-    private void markUnreachableBlocks() {
+    private void checkBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null) continue;
