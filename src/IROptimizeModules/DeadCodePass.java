@@ -145,7 +145,7 @@ public class DeadCodePass {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
             LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
-            System.out.println("Trivial blocks found: " + trivialBlocks.size());
+            LLVMInstructionEraseFromParent(terminator);
             optimized = true;
         }
     }
