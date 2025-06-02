@@ -1,48 +1,15 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@SETTING = global i32 3
-@MAX_VALUE = global i32 10
-@MIN_VALUE = global i32 5
+@gc1 = global i32 2
+@gc2 = global i32 5
+@gc3 = global i32 7
+@g1 = global i32 3
+@g2 = global i32 11
+@g3 = global i32 13
+@g4 = global i32 17
 
 define i32 @main() {
 mainEntry:
-  %current = alloca i32, align 4
-  store i32 5, i32* %current, align 4
-  %result = alloca i32, align 4
-  store i32 0, i32* %result, align 4
-  br label %WhileCond
-
-WhileCond:                                        ; preds = %IfMerge21, %mainEntry
-  %AccessLoad1 = load i32, i32* %current, align 4
-  %LE = icmp sle i32 %AccessLoad1, 10
-  br i1 %LE, label %IfFalse11, label %WhileMerge
-
-IfFalse11:                                        ; preds = %WhileLoop, %WhileCond, %IfFalse
-  %AccessLoad12 = load i32, i32* %current, align 4
-  %Mod = srem i32 %AccessLoad12, 2
-  %Eq13 = icmp eq i32 %Mod, 0
-  br i1 %Eq13, label %IfTrue14, label %IfFalse17
-
-IfTrue14:                                         ; preds = %IfFalse11
-  %AccessLoad15 = load i32, i32* %result, align 4
-  %Add16 = add i32 %AccessLoad15, 1
-  store i32 %Add16, i32* %result, align 4
-  br label %IfMerge21
-
-IfFalse17:                                        ; preds = %IfFalse11
-  %AccessLoad18 = load i32, i32* %result, align 4
-  %Mul19 = mul i32 %AccessLoad18, 2
-  store i32 %Mul19, i32* %result, align 4
-  br label %IfMerge21
-
-IfMerge21:                                        ; preds = %IfTrue8, %IfMerge, %IfFalse17, %IfTrue14, %IfMerge20, %IfTrue
-  %AccessLoad22 = load i32, i32* %current, align 4
-  %Add23 = add i32 %AccessLoad22, 1
-  store i32 %Add23, i32* %current, align 4
-  br label %WhileCond
-
-WhileMerge:                                       ; preds = %WhileCond
-  %AccessLoad24 = load i32, i32* %result, align 4
-  ret i32 %AccessLoad24
+  ret i32 10753
 }
