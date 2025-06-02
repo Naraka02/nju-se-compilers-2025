@@ -109,6 +109,7 @@ public class UnusedVar {
                     case LLVMLoad:
                     case LLVMBr:
                     case LLVMRet:
+                    case LLVMStore:
                         if (op1Name.equals(varName)) {
                             count++;
                         }
@@ -124,7 +125,7 @@ public class UnusedVar {
                             count++;
                         }
                         break;
-                    case LLVMStore:
+
                     case LLVMZExt:
                     case LLVMSExt:
                     case LLVMAlloca:
