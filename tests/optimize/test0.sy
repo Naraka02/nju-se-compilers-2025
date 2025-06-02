@@ -1,16 +1,18 @@
 int main() {
-    int sum = 0;
-    int i = 0;
+    int a = 15;
+    int result = 0;
 
-    while (i < 3) {
-        sum = sum + i;
-        i = i + 1;
+    while (a > 0) {
+        if (a % 2 == 0) {
+            result = result + 1;
+        }
+        a = a - 1;
+
+        // 冗余跳转点
+        if (1) {
+            // 什么都不做
+        }
     }
 
-    // 冗余条件
-    if (sum > 0) {
-        return sum;
-    } else {
-        return 0;
-    }
+    return result;
 }
