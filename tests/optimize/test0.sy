@@ -1,11 +1,14 @@
 int main() {
-    int a = 1;
-    while (a > 0) {             // 恒真
-        int b = 2;
-        if (b < 3) {         // 恒假
-            a = b + 10;      // 死代码
-        }
-        a = -1;
+    int sum = 0;
+    int i = 0;
+
+    // 循环条件恒假
+    while (i < 0) {
+        int loop_invariant = 5;  // 循环不变量
+        sum = sum + loop_invariant;
+        i = i + 1;
     }
-    return a;
+
+    int dead = sum;  // 未使用（因循环未执行）
+    return 42;
 }
