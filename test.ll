@@ -10,7 +10,7 @@ mainEntry:
 WhileCond:                                        ; preds = %WhileLoop, %mainEntry
   %AccessLoad = load i32, i32* %i, align 4
   %LT = icmp slt i32 %AccessLoad, 0
-  br i32 0, label %WhileLoop, label %WhileMerge
+  br i1 false, label %WhileLoop, label %WhileMerge
 
 WhileLoop:                                        ; preds = %WhileCond
   %AccessLoad1 = load i32, i32* %i, align 4

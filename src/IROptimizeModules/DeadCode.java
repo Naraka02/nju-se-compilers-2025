@@ -28,7 +28,6 @@ public class DeadCode {
         optimized = false;
         boolean changed;
         do {
-            changed = false;
             changed = markUnreachableBlocks();
             while (removeUnreachableBlocks()) {
                 changed = true;

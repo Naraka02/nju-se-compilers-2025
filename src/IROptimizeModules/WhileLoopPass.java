@@ -50,12 +50,14 @@ public class WhileLoopPass {
             if (tripCount == 1) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
                 LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt1Type(), 0, 0));
+                optimized = true;
             } else if (tripCount == 2) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(header);
                 LLVMSetOperand(terminator, 0, LLVMConstInt(LLVMInt32Type(), 1, 0));
                 LLVMBasicBlockRef whileBody = LLVMGetSuccessor(terminator, 0);
                 LLVMBasicBlockRef whileExit = LLVMGetSuccessor(terminator, 1);
                 LLVMSetSuccessor(LLVMGetBasicBlockTerminator(whileBody), 0, whileExit);
+                optimized = true;
             }
         }
     }
