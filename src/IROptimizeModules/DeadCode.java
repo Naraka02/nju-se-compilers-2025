@@ -103,13 +103,11 @@ public class DeadCode {
 
     private void removeTrivialBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            System.out.println("Basic Block: " + bb);
-            System.out.println(LLVMGetFirstBasicBlock(mainFunc));
-            if (bb == LLVMGetFirstBasicBlock(mainFunc)) continue;
+            if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
 
-            if (LLVMIsATerminatorInst(firstInst) != null && LLVMGetNumSuccessors(terminator) == 1) {
+            if (terminator.equals(firstInst) && LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
                 optimized = true;
