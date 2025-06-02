@@ -108,6 +108,7 @@ public class DeadCode {
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
             System.out.println(LLVMPrintValueToString(firstInst).getString());
             System.out.println(LLVMPrintValueToString(terminator).getString());
+            System.out.println(firstInst == terminator);
 
             if (firstInst == terminator) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
