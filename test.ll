@@ -34,4 +34,7 @@ IfTrue:                                           ; preds = %WhileMerge
 
 IfFalse:                                          ; preds = %WhileMerge
   ret i32 2
+
+IfMerge:                                          ; No predecessors!
+  ret i32 2
 }
