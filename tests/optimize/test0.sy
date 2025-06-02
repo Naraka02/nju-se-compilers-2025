@@ -1,23 +1,26 @@
-int LOOP_LIMIT = 100;
-int DIVISOR = 7;
+int SETTING = 3;
+int MAX_VALUE = 10;
+int MIN_VALUE = 5;
 
 int main() {
-    int count = 0;
-    int total = 0;
+    int operation = 0;
+    int current = MIN_VALUE;
+    int result = 0;
 
-    while (count < LOOP_LIMIT) {
-        if (count % DIVISOR == 0) {
-            total = total + 1;
-        }
-        count = count + 1;
-
-        // 冗余条件
-        if (count <= LOOP_LIMIT) {
-            // 继续
+    while (current <= MAX_VALUE) {
+        if (SETTING == 1) {
+            result = result + current;
+        } else if (SETTING == 2) {
+            result = result * current;
         } else {
-            break;
+            if (current % 2 == 0) {
+                result = result + 1;
+            } else {
+                result = result * 2;
+            }
         }
+        current = current + 1;
     }
 
-    return total;
+    return result;
 }
