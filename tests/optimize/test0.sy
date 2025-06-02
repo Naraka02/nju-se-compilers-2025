@@ -1,19 +1,19 @@
-int global_var = 100;
-
 int main() {
-    int x = 10;
-    int y = 20;
-    int z = x + y;
-    int w = z * 2;
-    int unused1 = 5;
-    int unused2 = unused1 + 1;
+    int i = 0;
+    int sum = 0;
+    int flag = 1;
 
-    if (w > 50) {
-        int temp = w - 10;
-        int another_unused = temp + 5;
-        return temp;
-    } else {
-        int unused3 = 100;
-        return 0;
+    while (i < 10) {
+        if (flag > 0) {
+            sum = sum + i;
+            i = i + 1;
+        } else {
+            // 死代码分支
+            sum = sum - i;
+            i = i - 1;
+        }
     }
+
+    int unused = sum * 2;
+    return sum;
 }
