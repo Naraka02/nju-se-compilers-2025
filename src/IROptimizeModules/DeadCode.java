@@ -34,7 +34,7 @@ public class DeadCode {
                 changed = true;
             }
             changed |= removeRedundantBranches();
-            changed |= mergeSinglePredecessorBlocks();
+            //changed |= mergeSinglePredecessorBlocks();
             if (changed) optimized = true;
         } while (changed);
     }
