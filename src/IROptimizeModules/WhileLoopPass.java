@@ -352,33 +352,6 @@ public class WhileLoopPass {
                 }
             }
 
-            LLVMValueRef brInst = LLVMGetBasicBlockTerminator(header);
-            if (LLVMGetNumOperands(brInst) == 3) {
-                LLVMValueRef cond = LLVMGetOperand(brInst, 0);
-                if (LLVMGetInstructionOpcode(cond) == LLVMICmp) {
-                    int pred = LLVMGetICmpPredicate(cond);
-                    if (pred == LLVMIntSLT || pred == LLVMIntSLE) {
-                        LLVMValueRef var = LLVMGetOperand(cond, 0);
-                        boolean decOp = false;
-                        for (LLVMBasicBlockRef node : loopBody) {
-                            for (LLVMValueRef inst = LLVMGetFirstInstruction(node); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                                if (LLVMGetInstructionOpcode(inst) == LLVMSub
-                                        && LLVMGetOperand(inst, 0).equals(var)
-                                        && LLVMIsAConstantInt(LLVMGetOperand(inst, 1)) != null) {
-                                    decOp = true;
-                                    break;
-                                }
-                            }
-                            if (decOp) break;
-                        }
-                        if (decOp) {
-                            hasInfiniteLoops = true;
-                            continue;
-                        }
-                    }
-                }
-            }
-
             boolean hasExit = false;
             for (LLVMBasicBlockRef node : loopBody) {
                 List<LLVMBasicBlockRef> succs = cfg.get(node);
