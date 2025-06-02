@@ -114,6 +114,7 @@ public class ConstPropPass {
                             inVals.put(globalName, new Value((int) val));
                             outVals.put(globalName, new Value((int) val));
                         } else {
+                            System.out.println("hi");
                             inVals.put(globalName, Value.getUNDEF());
                             outVals.put(globalName, Value.getUNDEF());
                         }
