@@ -10,7 +10,7 @@ mainEntry:
   br label %WhileCond
 
 WhileCond:                                        ; preds = %WhileMerge, %mainEntry
-  br label %WhileLoop
+  br i1 true, label %WhileLoop, label %WhileMerge8
 
 WhileLoop:                                        ; preds = %WhileCond
   br label %WhileCond1
@@ -42,4 +42,7 @@ IfMerge:                                          ; preds = %IfTrue
 
 WhileMerge:                                       ; preds = %IfFalse, %WhileCond1
   br label %WhileCond
+
+WhileMerge8:                                      ; preds = %WhileCond
+  ret i32 2
 }
