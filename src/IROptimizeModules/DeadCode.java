@@ -115,7 +115,6 @@ public class DeadCode {
         }
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            System.out.println("Basic Block: " + LLVMGetBasicBlockName(bb).getString());
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
@@ -124,14 +123,15 @@ public class DeadCode {
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
                     }
-                    LLVMInstructionRemoveFromParent(terminator);
-
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, bb);
+//                    LLVMInstructionRemoveFromParent(terminator);
+//
+//                    LLVMBuilderRef builder = LLVMCreateBuilder();
+//                    LLVMPositionBuilderAtEnd(builder, bb);
 
                     for (LLVMValueRef inst : instructionsToMove) {
-                        LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilder(builder, inst);
+//                        LLVMInstructionRemoveFromParent(inst);
+//                        LLVMInsertIntoBuilder(builder, inst);
+                        System.out.println("Removing trivial branch: " + LLVMGetValueName(inst).getString());
                     }
                     optimized = true;
                 }
