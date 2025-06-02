@@ -7,19 +7,22 @@ source_filename = "module"
 define i32 @main() {
 mainEntry:
   store i32 15, i32* @global_c, align 4
-  br label %WhileCond1
+  br label %WhileLoop
 
-WhileCond1:                                       ; preds = %WhileCond1, %mainEntry, %IfTrue
+WhileLoop:                                        ; preds = %mainEntry, %IfTrue
   %AccessLoad = load i32, i32* @i, align 4
   %LT = icmp slt i32 %AccessLoad, 10
-  br i1 %LT, label %IfTrue, label %WhileCond1
+  br i1 %LT, label %IfTrue, label %IfFalse
 
-IfTrue:                                           ; preds = %WhileCond1
-  %AccessLoad3 = load i32, i32* @global_c, align 4
-  %Add = add i32 %AccessLoad3, 1
+IfTrue:                                           ; preds = %WhileLoop
+  %AccessLoad1 = load i32, i32* @global_c, align 4
+  %Add = add i32 %AccessLoad1, 1
   store i32 %Add, i32* @global_c, align 4
-  %AccessLoad4 = load i32, i32* @i, align 4
-  %Add5 = add i32 %AccessLoad4, 1
-  store i32 %Add5, i32* @i, align 4
-  br label %WhileCond1
+  %AccessLoad2 = load i32, i32* @i, align 4
+  %Add3 = add i32 %AccessLoad2, 1
+  store i32 %Add3, i32* @i, align 4
+  br label %WhileLoop
+
+IfFalse:                                          ; preds = %WhileLoop
+  ret i32 2
 }
