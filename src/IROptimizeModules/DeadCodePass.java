@@ -85,7 +85,6 @@ public class DeadCodePass {
             if (numSuccessors == 2 && LLVMIsAConstantInt(cond) != null) {
                 long condValue = LLVMConstIntGetZExtValue(cond);
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, condValue == 1 ? 0 : 1);
-
                 LLVMBuilderRef builder = LLVMCreateBuilder();
                 LLVMPositionBuilderAtEnd(builder, bb);
                 LLVMBuildBr(builder, target);
@@ -120,19 +119,11 @@ public class DeadCodePass {
             }
         }
 
-        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
-        LLVMBasicBlockRef current = LLVMGetFirstBasicBlock(mainFunc);
-        while (current != null) {
-            LLVMBasicBlockRef next = LLVMGetNextBasicBlock(current);
-            if (!reachableBlocks.contains(current)) {
-                blocksToRemove.add(current);
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (!reachableBlocks.contains(bb)) {
+                LLVMDeleteBasicBlock(bb);
+                optimized = true;
             }
-            current = next;
-        }
-
-        for (LLVMBasicBlockRef block : blocksToRemove) {
-            LLVMRemoveBasicBlockFromParent(block);
-            optimized = true;
         }
     }
 
