@@ -1,19 +1,17 @@
+int global1 = 10;
+int global2 = 20;
+
 int main() {
-    int i = 0;
-    int sum = 0;
-    int flag = 1;
+    int a = global1;
+    int b = global2;
+    int c = a + b;
 
-    while (i < 10) {
-        if (flag > 0) {
-            sum = sum + i;
-            i = i + 1;
-        } else {
-            // 死代码分支
-            sum = sum - i;
-            i = i - 1;
-        }
+    if (c > 25) {
+        int d = c * 2;
+        int unused = d + 5;
+        return d;
+    } else {
+        int e = c / 2;
+        return e;
     }
-
-    int unused = sum * 2;
-    return sum;
 }
