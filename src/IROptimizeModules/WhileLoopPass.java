@@ -57,7 +57,6 @@ public class WhileLoopPass {
             System.out.println("Loop Header: " + LLVMGetBasicBlockName(bb).getString());
             LoopInfo loopInfo = loopInfoMap.get(bb);
             System.out.println("  Body: " + loopInfo.body.size() + " blocks");
-            System.out.println("  Induction Vars: " + loopInfo.inductionVars.size());
         }
     }
 
@@ -141,7 +140,6 @@ public class WhileLoopPass {
     private void analyzeLoops() {
         for (LLVMBasicBlockRef header : loopHeaders) {
             LoopInfo loopInfo = loopInfoMap.get(header);
-
             analyzeLoopControl(loopInfo);
             analyzeInductionVars(loopInfo);
             calculateTripCount(loopInfo);
@@ -161,6 +159,7 @@ public class WhileLoopPass {
         int opcode = LLVMGetInstructionOpcode(condition);
 
         if (opcode != LLVMICmp) {
+            System.out.println("Unsupported loop condition: " + LLVMGetValueName(condition).getString());
             loopInfo.isInfinite = true;
             return;
         }
