@@ -8,10 +8,10 @@ int main() {
             int j = 0;
             while (j < 5) {
                 if (i % 2 == 0) {
-                    sum += i + j;
+                    sum = sum + i + j;
                 } else {
                     // 死代码分支
-                    sum -= i * j;
+                    sum = sum - i * j;
                 }
                 j = j + 1;
             }
