@@ -1,16 +1,13 @@
 int main() {
-    int x = 10;
-    int y = 20;
+    int a = 5;
+    int b = 10;
+    int c = 0;
 
-    if (x < y) {  // 恒真
-        x = 30;
+    if (a * 2 == b) {  // 恒真
+        c = (b * b - a * a) / (b - a);  // (100-25)/(5)=15
     } else {
-        y = 40;  // 死代码
+        c = a + b;  // 死代码
     }
 
-    if (x > 25) {  // 恒真
-        y = 50;
-    }
-
-    return y;  // 50
+    return c;  // 15
 }
