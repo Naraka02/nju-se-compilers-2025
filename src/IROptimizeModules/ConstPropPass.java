@@ -244,12 +244,12 @@ public class ConstPropPass {
             case LLVMSRem:
             case LLVMXor:
                 Value vx, vy;
-                if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
+                if (false) {
                     vx = new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)));
                 } else {
                     vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
                 }
-                if (LLVMIsAGlobalVariable(op2) != null && constGlobalVars.contains(op2)) {
+                if (false) {
                     vy = new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op2)));
                 } else {
                     vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op1Name);
