@@ -108,6 +108,7 @@ public class ConstPropPass {
 
                 for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                     String globalName = LLVMGetValueName(value).getString();
+                    System.out.println("Global Variable: " + globalName + constGlobalVars.contains(value));
                     if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
                         inVals.put(globalName, Value.getUNDEF());
                         outVals.put(globalName, Value.getUNDEF());
