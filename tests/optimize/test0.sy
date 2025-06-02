@@ -1,7 +1,19 @@
-int UNUSED_GLOBAL = 42;
-int USED_GLOBAL = 5;
+int MAX_VALUE = 100;
+int MIN_VALUE = 10;
 
 int main() {
-    int result = USED_GLOBAL * 2;
-    return result;
+    int counter = 0;
+    int sum = 0;
+
+    while (counter < MAX_VALUE) {
+        if (counter < MIN_VALUE) {
+            counter = counter + 1;
+            continue;
+        }
+
+        sum = sum + counter;
+        counter = counter + 1;
+    }
+
+    return sum;
 }

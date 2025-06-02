@@ -1,9 +1,10 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@GLOBAL_CONST = global i32 10
+@UNUSED_GLOBAL = global i32 42
+@USED_GLOBAL = global i32 5
 
 define i32 @main() {
 mainEntry:
-  ret i32 30
+  ret i32 10
 }
