@@ -100,22 +100,38 @@ public class UnusedVar {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
-                if (opcode == LLVMAlloca) {
-                    continue;
-                }
-                if (opcode == LLVMStore) {
-                    LLVMValueRef operand = LLVMGetOperand(inst, 0);
-                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
-                        count++;
-                    }
-                    continue;
-                }
-                int numOperands = LLVMGetNumOperands(inst);
-                for (int i = 0; i < numOperands; i++) {
-                    LLVMValueRef operand = LLVMGetOperand(inst, i);
-                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
-                        count++;
-                    }
+                LLVMValueRef op1 = LLVMGetOperand(inst, 0);
+                LLVMValueRef op2 = LLVMGetOperand(inst, 1);
+                String instName = LLVMGetValueName(inst).getString();
+                String op1Name = LLVMGetValueName(op1).getString();
+                String op2Name = LLVMGetValueName(op2).getString();
+                String varName = LLVMGetValueName(var).getString();
+                switch (opcode) {
+                    case LLVMLoad:
+                    case LLVMBr:
+                        if (op1Name.equals(varName)) {
+                            count++;
+                        }
+                        break;
+                    case LLVMAdd:
+                    case LLVMSub:
+                    case LLVMMul:
+                    case LLVMSDiv:
+                    case LLVMSRem:
+                    case LLVMXor:
+                    case LLVMICmp:
+                        if (op1Name.equals(varName) || op2Name.equals(varName)) {
+                            count++;
+                        }
+                        break;
+                    case LLVMStore:
+                    case LLVMZExt:
+                    case LLVMSExt:
+                    case LLVMAlloca:
+                    case LLVMRet:
+                        break;
+                    default:
+                        System.out.println("Unhandled instruction: " + LLVMGetValueName(inst).getString());
                 }
             }
         }

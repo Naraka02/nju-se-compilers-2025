@@ -29,7 +29,7 @@ public class DeadCode {
         boolean changed;
         do {
             changed = false;
-            changed |= markUnreachableBlocks();
+            changed = markUnreachableBlocks();
             while (removeUnreachableBlocks()) {
                 changed = true;
             }
