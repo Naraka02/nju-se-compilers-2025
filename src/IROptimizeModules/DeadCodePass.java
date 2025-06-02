@@ -130,17 +130,21 @@ public class DeadCodePass {
     }
 
     private void removeTrivialBlocks() {
+        List<LLVMBasicBlockRef> trivialBlocks = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            System.out.println("Checking block: " + LLVMGetBasicBlockName(bb).getString());
             if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
             if (terminator.equals(firstInst) && LLVMGetNumSuccessors(terminator) == 1) {
-                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                System.out.println(LLVMGetBasicBlockName(bb).getString() + " -> " + LLVMGetBasicBlockName(target).getString());
-                LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
-                optimized = true;
+                trivialBlocks.add(bb);
             }
+        }
+
+        for (LLVMBasicBlockRef bb : trivialBlocks) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+            LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
+            optimized = true;
         }
     }
 
