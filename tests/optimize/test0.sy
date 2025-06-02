@@ -92,16 +92,8 @@ int main() {
         a2 = a2 + 1;
     }
 
-    // 位运算：左移和右移异或累加
-    int limitBits2 = 16;
-    int x2 = 0;
-    int sumShift = 0;
-    while (x2 < limitBits2) {
-        sumShift = sumShift + ((x2 << 1) ^ (x2 >> 1));
-        x2 = x2 + 1;
-    }
 
     // 聚合所有结果
-    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd + countTriples + sumShift;
+    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd + countTriples;
     return result;
 }
