@@ -43,7 +43,7 @@ public class DeadCodePass {
                     if (succ != null && !succ.equals(bb)) {
                         LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
                         LLVMInstructionEraseFromParent(term);
-                        LLVMRemoveBasicBlockFromParent(bb);
+                        LLVMDeleteBasicBlock(bb);
                         optimized = true;
                     }
                 }
@@ -122,7 +122,7 @@ public class DeadCodePass {
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (!reachableBlocks.contains(bb)) {
-                LLVMRemoveBasicBlockFromParent(bb);
+                LLVMDeleteBasicBlock(bb);
                 optimized = true;
             }
         }
