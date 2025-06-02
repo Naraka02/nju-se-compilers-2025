@@ -42,8 +42,6 @@ public class DeadCodePass {
                     LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
                     if (succ != null && !succ.equals(bb)) {
                         LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
-                        LLVMInstructionEraseFromParent(term);
-                        LLVMDeleteBasicBlock(bb);
                         optimized = true;
                     }
                 }
