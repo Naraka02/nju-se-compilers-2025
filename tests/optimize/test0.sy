@@ -1,17 +1,23 @@
-int global1 = 10;
-int global2 = 20;
-
 int main() {
-    int a = global1;
-    int b = global2;
-    int c = a + b;
+    int x = 5;
+    int y = 10;
+    int z = x * y;
 
-    if (c > 25) {
-        int d = c * 2;
-        int unused = d + 5;
-        return d;
+    if (z > 40) {
+        int a = z - 20;
+        if (a > 20) {
+            int b = a / 5;
+            if (b > 4) {
+                int c = b * 2;
+                int unused = c + 10;
+                return c;
+            } else {
+                return 1;
+            }
+        } else {
+            return 2;
+        }
     } else {
-        int e = c / 2;
-        return e;
+        return 3;
     }
 }
