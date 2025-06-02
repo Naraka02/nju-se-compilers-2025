@@ -1,19 +1,19 @@
+int MAX_ITER = 10;
+int STEP = 2;
+
 int main() {
     int sum = 0;
-    int i = 0;
+    int count = 0;
 
-    while (i < 5) {
-        if (i == 3) {
-            // 提前结束循环但不是break
-            i = 5;  // 强制退出循环
-        } else {
-            sum = sum + i;
-        }
-        i = i + 1;
+    while (count < MAX_ITER) {
+        sum = sum + count;
+        count = count + STEP;
 
         // 冗余条件检查
-        if (i >= 5) {
-            // 什么都不做
+        if (count < MAX_ITER) {
+            // 继续循环
+        } else {
+            // 跳出循环
         }
     }
 
