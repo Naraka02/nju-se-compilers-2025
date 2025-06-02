@@ -2,6 +2,6 @@
 source_filename = "module"
 
 define i32 @main() {
-IfMerge:
+mainEntry:
   ret i32 6
 }
