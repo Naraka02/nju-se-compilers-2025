@@ -1,7 +1,6 @@
 import IROptimizeModules.ConstPropPass;
 import IROptimizeModules.DeadCodePass;
 import IROptimizeModules.UnusedVarPass;
-import IROptimizeModules.WhileLoopPass;
 import org.llvm4j.llvm4j.Module;
 
 public class IROptimizer {
