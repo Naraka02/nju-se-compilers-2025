@@ -3,7 +3,7 @@ int i = 0;
 int main() {
     global_c = 15;
     while (1) {
-        while (i < 2) {
+        while (1) {
             if (i < 10) {
                 global_c = global_c + 1;
                 i = i + 1;
