@@ -24,13 +24,6 @@ IfFalse:                                          ; preds = %WhileCond
   %Eq13 = icmp eq i32 %Mod, 0
   br i1 %Eq13, label %IfTrue14, label %IfFalse17
 
-IfTrue8:                                          ; No predecessors!
-  %AccessLoad9 = load i32, i32* %result, align 4
-  %AccessLoad10 = load i32, i32* %current, align 4
-  %Mul = mul i32 %AccessLoad9, %AccessLoad10
-  store i32 %Mul, i32* %result, align 4
-  br label %IfMerge20
-
 IfFalse11:                                        ; preds = <null operand!>
 
 IfTrue14:                                         ; preds = %IfFalse
@@ -48,7 +41,7 @@ IfFalse17:                                        ; preds = %IfFalse
 IfMerge:                                          ; preds = %IfFalse17, %IfTrue14
   br label %IfMerge20
 
-IfMerge20:                                        ; preds = %IfMerge, %IfTrue8
+IfMerge20:                                        ; preds = %IfMerge
   %AccessLoad22 = load i32, i32* %current, align 4
   %Add23 = add i32 %AccessLoad22, 1
   store i32 %Add23, i32* %current, align 4
