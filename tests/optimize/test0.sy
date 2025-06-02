@@ -1,13 +1,12 @@
+int g = 42;
 int main() {
-    // 测试常量传播与分支消除
-    int x = 5;
-    int y = x + 3;    // y = 8
-    int z = y * 2;    // z = 16
-    if (z > 10) {
-        x = z - 10;    // x = 6
+    // 测试常量传播对全局变量的处理
+    int x = g + 3;    // 45
+    int y = x * 2;    // 90
+    if (y == 90) {
+        return 1;
     } else {
-        x = z + 10;    // 不可达
+        return 0;
     }
-    return x;
 }
 
