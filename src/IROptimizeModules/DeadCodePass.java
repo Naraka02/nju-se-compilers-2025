@@ -120,12 +120,17 @@ public class DeadCodePass {
             }
         }
 
+        List<LLVMBasicBlockRef> unreachableBlocks = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             System.out.println("Checking block: " + LLVMGetBasicBlockName(bb).getString());
             if (!reachableBlocks.contains(bb)) {
-                //LLVMRemoveBasicBlockFromParent(bb);
+                unreachableBlocks.add(bb);
                 optimized = true;
             }
+        }
+
+        for (LLVMBasicBlockRef bb : unreachableBlocks) {
+            LLVMRemoveBasicBlockFromParent(bb);
         }
     }
 
