@@ -6,6 +6,8 @@ import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
 import org.llvm4j.llvm4j.Module;
 
+import static org.bytedeco.llvm.global.LLVM.*;
+
 public class IROptimizer {
     boolean optimized = false;
 
@@ -25,6 +27,9 @@ public class IROptimizer {
                     || whileLoopPass.isOptimized();
         } while (optimized);
 
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(LLVMGetFirstFunction(module.getRef())); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            System.out.println("Basic Block: " + LLVMGetBasicBlockName(bb).getString());
+        }
         return module;
     }
 }

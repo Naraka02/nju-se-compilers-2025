@@ -62,7 +62,7 @@ public class DeadCode {
     private void removeUnreachableBlocks() {
         List<LLVMBasicBlockRef> unreachableBlocks = getUnreachableBlocks();
         for (LLVMBasicBlockRef bb : unreachableBlocks) {
-            LLVMDeleteBasicBlock(bb);
+            LLVMRemoveBasicBlockFromParent(bb);
             optimized = true;
         }
         unreachableBlocks = getUnreachableBlocks();

@@ -5,6 +5,6 @@ define i32 @main() {
 mainEntry:
   br label %WhileMerge
 
-WhileMerge:                                       ; preds = %mainEntry, %WhileLoop, %WhileCond
+WhileMerge:                                       ; preds = %mainEntry
   ret i32 0
 }
