@@ -28,6 +28,7 @@ public class DeadCode {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
+
     }
 
     private void checkBranches() {
@@ -59,13 +60,25 @@ public class DeadCode {
     }
 
     private void removeUnreachableBlocks() {
+        List<LLVMBasicBlockRef> unreachableBlocks = getUnreachableBlocks();
+        for (LLVMBasicBlockRef bb : unreachableBlocks) {
+            LLVMRemoveBasicBlockFromParent(bb);
+            optimized = true;
+        }
+        unreachableBlocks = getUnreachableBlocks();
+        if (!unreachableBlocks.isEmpty()) {
+            removeUnreachableBlocks();
+        }
+    }
+
+    private List<LLVMBasicBlockRef> getUnreachableBlocks() {
+        List<LLVMBasicBlockRef> unreachableBlocks = new ArrayList<>();
         Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
         queue.add(LLVMGetFirstBasicBlock(mainFunc));
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef current = queue.poll();
-
             reachableBlocks.add(current);
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(current);
             if (terminator != null) {
@@ -81,12 +94,11 @@ public class DeadCode {
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (!reachableBlocks.contains(bb)) {
-                LLVMRemoveBasicBlockFromParent(bb);
-                optimized = true;
+                unreachableBlocks.add(bb);
             }
         }
+
+        return unreachableBlocks;
     }
-
-
 }
 
