@@ -95,12 +95,7 @@ public class WhileLoopPass {
         }
 
         worklist.add(LLVMGetFirstInstruction(LLVMGetEntryBasicBlock(mainFunc)));
-        int counter = 0;
         while (!worklist.isEmpty()) {
-            if (counter++ > 10000) {
-                System.out.println("Loop trip count calculation exceeded 1000 iterations, stopping to prevent infinite loop.");
-                break;
-            }
             LLVMValueRef inst = worklist.poll();
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
@@ -147,6 +142,9 @@ public class WhileLoopPass {
             if (successors != null) {
                 for (LLVMBasicBlockRef succ : successors) {
                     if (visited.contains(succ)) {
+                        if (succ == current) {
+                            continue;
+                        }
                         loopHeaders.add(succ);
                     } else {
                         queue.add(succ);
