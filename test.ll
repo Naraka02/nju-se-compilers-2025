@@ -18,6 +18,8 @@ WhileCond:                                        ; preds = %IfMerge21, %mainEnt
   %LE = icmp sle i32 %AccessLoad1, 10
   br i1 %LE, label %IfFalse11, label %WhileMerge
 
+WhileLoop:                                        ; No predecessors!
+
 IfFalse:                                          ; No predecessors!
 
 IfTrue8:                                          ; No predecessors!
