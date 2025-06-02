@@ -2,6 +2,6 @@
 source_filename = "module"
 
 define i32 @main() {
-mainEntry:
-  ret i32 42
+IfTrue8:
+  ret i32 2
 }
