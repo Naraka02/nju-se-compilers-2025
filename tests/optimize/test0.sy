@@ -1,14 +1,15 @@
-int GLOBAL_VAR = 10;
+int GLOBAL_CONST = 5;
+int GLOBAL_MUTABLE = 10;
 
 int main() {
-    int a = 5;
-    int result = 0;
+    int sum = 0;
+    int i = 0;
 
-    if (a < 3) {
-        // 死代码分支
-        result = GLOBAL_VAR * a;
-        GLOBAL_VAR = 20;
+    while (i < GLOBAL_CONST) {
+        sum = sum + GLOBAL_MUTABLE;
+        i = i + 1;
     }
 
-    return GLOBAL_VAR + result;
+    GLOBAL_MUTABLE = 20;
+    return sum;
 }
