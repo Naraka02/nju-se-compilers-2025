@@ -1,17 +1,20 @@
 int main() {
-    int a = 5;
-    int b = 10;
-    int c = a + b;
+    int x = 5;
+    int y = 3;
+    int z = x * y;  // 15
 
-    if (1) {
-        int d = c * 2;
-        if (d > 25) {
-            return d;
+    int unused1 = 10;
+
+    if (z > 10) {
+        int a = z + 5;  // 20
+        if (a < 25) {
+            int b = a * 2;  // 40
+            int unused2 = b + 10;
+            return b;
         } else {
-            return 0;
+            return 1;
         }
     } else {
-        int e = 100; // 死代码
-        return e;
+        return 2;
     }
 }
