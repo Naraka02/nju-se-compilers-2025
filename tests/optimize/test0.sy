@@ -1,29 +1,28 @@
-int MODE = 1;
-int VALUE_A = 5;
-int VALUE_B = 10;
+int BASE = 5;
+int MULTIPLIER = 3;
+int MAX_VAL = 30;
 
 int main() {
-    int result = 0;
+    int product = 1;
+    int count = 0;
+    int done = 0;
 
-    if (MODE > 0) {
-        while (VALUE_B > VALUE_A) {
-            if (VALUE_A % 2 == 0) {
-                result = result + VALUE_A;
-            } else {
-                result = result + 1;
-            }
-            VALUE_A = VALUE_A + 1;
+    while (!done) {
+        product = product * MULTIPLIER;
+        count = count + 1;
 
-            // 冗余控制点
-            if (VALUE_A < VALUE_B) {
-                // 继续
-            }
+        if (product >= MAX_VAL) {
+            done = 1;
         }
-    } else {
-        // 死代码分支
-        result = VALUE_B * 2;
+
+        // 冗余检查
+        if (product < MAX_VAL) {
+            // 继续
+        } else {
+            done = 1;
+        }
     }
 
-    // 全局变量修改后的状态
-    return result + MODE;
+    int final_result = count * BASE;
+    return final_result;
 }
