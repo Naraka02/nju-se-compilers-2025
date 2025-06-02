@@ -32,8 +32,8 @@ public class DeadCode {
             while (removeUnreachableBlocks()) {
                 changed = true;
             }
-            changed |= removeRedundantBranches();
-            //changed |= mergeSinglePredecessorBlocks();
+            //changed |= removeRedundantBranches();
+            changed |= mergeSinglePredecessorBlocks();
             if (changed) optimized = true;
         } while (changed);
     }
