@@ -33,7 +33,6 @@ public class DeadCodePass {
     }
 
     private void removeTrivialBranches() {
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
             if (term == null) continue;
