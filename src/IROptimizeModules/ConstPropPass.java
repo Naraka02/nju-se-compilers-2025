@@ -119,7 +119,6 @@ public class ConstPropPass {
 
         while (!worklist.isEmpty()) {
             LLVMValueRef inst = worklist.poll();
-            System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
             Map<String, Value> oldOut = out.get(inst);
             String instName = LLVMGetValueName(inst).getString();
 
@@ -128,7 +127,6 @@ public class ConstPropPass {
                 newIn = in.get(inst);
             } else {
                 for (LLVMValueRef pred : predecessors.get(inst)) {
-                    System.out.println(LLVMPrintValueToString(pred).getString());
                     Map<String, Value> predOut = out.get(pred);
                     for (String var : predOut.keySet()) {
                         if (!newIn.containsKey(var)) {
