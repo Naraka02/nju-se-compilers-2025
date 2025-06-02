@@ -3,7 +3,7 @@ int main() {
     while (a > 0) {             // 恒真
         int b = 2;
         if (b < 3) {         // 恒假
-            b = b + 10;      // 死代码
+            a = b + 10;      // 死代码
             break;
         }
     }
