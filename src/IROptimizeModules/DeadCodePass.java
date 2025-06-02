@@ -131,6 +131,7 @@ public class DeadCodePass {
 
     private void removeTrivialBlocks() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            System.out.println("Checking block: " + LLVMGetBasicBlockName(bb).getString());
             if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
