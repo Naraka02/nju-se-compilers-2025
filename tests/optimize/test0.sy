@@ -1,18 +1,26 @@
 int main() {
-    int a = 5;
-    int b = 10;
-    int result;
+    int x = 8;
+    int y = 0;
+    int continue_loop = 1;
 
-    if (a * 2 < b) {
-        result = 1;
-    } else {
-        result = 2;
+    while (continue_loop) {
+        if (x > 5) {
+            y = y + x;
+            x = x - 1;
+        } else {
+            continue_loop = 0;
+        }
+
+        // 冗余控制点
+        if (x > 5) {
+            // 继续
+        } else {
+            continue_loop = 0;
+        }
     }
 
-    // 永远不会执行的分支
-    if (0) {
-        result = result * 10;
+    if (1) {
+        return y;
     }
-
-    return result;
+    return 0;
 }
