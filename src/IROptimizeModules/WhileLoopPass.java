@@ -98,6 +98,7 @@ public class WhileLoopPass {
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
                 if (inst.equals(terminator)) {
+                    System.out.println("Processing loop header: " + LLVMGetBasicBlockName(bb).getString());
                     if (!loopTripCount.containsKey(bb)) {
                         loopTripCount.put(bb, 0);
                     }
