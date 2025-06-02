@@ -108,21 +108,9 @@ public class ConstPropPass {
 
                 for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                     String globalName = LLVMGetValueName(value).getString();
-                    if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
-                        if (LLVMGetInitializer(value) != null) {
-                            long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
-                            inVals.put(globalName, new Value((int) val));
-                            outVals.put(globalName, new Value((int) val));
-                        } else {
-                            System.out.println("hi");
-                            inVals.put(globalName, Value.getUNDEF());
-                            outVals.put(globalName, Value.getUNDEF());
-                        }
-                    } else if (constGlobalVars.contains(value)) {
-                        long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
-                        inVals.put(globalName, new Value((int) val));
-                        outVals.put(globalName, new Value((int) val));
-                    }
+                    long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
+                    inVals.put(globalName, new Value((int) val));
+                    outVals.put(globalName, new Value((int) val));
                 }
 
                 in.put(inst, inVals);
@@ -394,6 +382,20 @@ public class ConstPropPass {
             }
             if (count == 0) {
                 constGlobalVars.add(var);
+            }
+        }
+
+        for (LLVMValueRef var : constGlobalVars) {
+            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    if (LLVMGetInstructionOpcode(inst) == LLVMStore) {
+                        LLVMValueRef value = LLVMGetOperand(inst, 0);
+                        LLVMValueRef operand = LLVMGetOperand(inst, 1);
+                        if (operand.equals(var)) {
+                            LLVMSetInitializer(var, value);
+                        }
+                    }
+                }
             }
         }
     }
