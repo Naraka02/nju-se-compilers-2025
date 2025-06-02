@@ -222,6 +222,7 @@ public class ConstPropPass {
         String instName = LLVMGetValueName(inst).getString();
         String op1Name = LLVMGetValueName(op1).getString();
         String op2Name = LLVMGetValueName(op2).getString();
+        System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 if (LLVMIsAConstantInt(op1) != null) {
