@@ -3,8 +3,8 @@ source_filename = "module"
 
 define i32 @main() {
 mainEntry:
-  br label %WhileLoop2
+  br label %WhileCond1
 
-WhileLoop2:                                       ; preds = %WhileLoop2, %mainEntry
-  br label %WhileLoop2
+WhileCond1:                                       ; preds = %mainEntry, %WhileCond1
+  br label %WhileCond1
 }

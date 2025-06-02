@@ -102,27 +102,37 @@ public class DeadCodePass {
     }
 
     private void removeTrivialBranches() {
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (LLVMIsABranchInst(terminator) == null) continue;
-
-            if (LLVMGetNumSuccessors(terminator) == 1) {
-                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                if (getPredecessorsCount(target) == 1) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                }
+            }
+        }
+        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (bb.equals(entry)) continue;
+            List<LLVMBasicBlockRef> preds = predMap.get(bb);
+            if (preds != null && preds.size() == 1) {
+                LLVMBasicBlockRef predBB = preds.get(0);
+                LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
+                if (predTerm == null) continue;
+                if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
+                    LLVMInstructionRemoveFromParent(predTerm);
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, predBB);
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
                     }
-                    LLVMInstructionRemoveFromParent(terminator);
-
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, bb);
-
                     for (LLVMValueRef inst : instructionsToMove) {
                         LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilder(builder, inst);
+                        LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
                     }
-                    optimized = true;
                 }
             }
         }
@@ -142,22 +152,6 @@ public class DeadCodePass {
                 }
             }
         }
-    }
-
-    private int getPredecessorsCount(LLVMBasicBlockRef block) {
-        int count = 0;
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator != null) {
-                int numSuccessors = LLVMGetNumSuccessors(terminator);
-                for (int i = 0; i < numSuccessors; i++) {
-                    if (LLVMGetSuccessor(terminator, i).equals(block)) {
-                        count++;
-                    }
-                }
-            }
-        }
-        return count;
     }
 }
 
