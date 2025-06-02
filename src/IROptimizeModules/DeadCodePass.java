@@ -29,7 +29,7 @@ public class DeadCodePass {
         checkBranches();
         removeUnreachableBlocks();
         removeTrivialBranches();
-        removeTrivialBlocks();
+        //removeTrivialBlocks();
     }
 
     private void checkBranches() {
