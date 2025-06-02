@@ -118,6 +118,7 @@ public class DeadCode {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                System.out.println(getPredecessorsCount(target) );
                 if (getPredecessorsCount(target) == 1) {
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
@@ -141,7 +142,6 @@ public class DeadCode {
     private int getPredecessorsCount(LLVMBasicBlockRef block) {
         int count = 0;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            System.out.println("Checking block: " + LLVMGetBasicBlockName(bb).getString());
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator != null) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
