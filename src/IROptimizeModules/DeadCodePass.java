@@ -122,7 +122,7 @@ public class DeadCodePass {
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (!reachableBlocks.contains(bb)) {
-                LLVMDeleteBasicBlock(bb);
+                LLVMRemoveBasicBlockFromParent(bb);
                 optimized = true;
             }
         }
