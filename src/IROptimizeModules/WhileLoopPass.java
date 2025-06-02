@@ -55,6 +55,8 @@ public class WhileLoopPass {
         removeMarkedBlocks();
         for (LLVMBasicBlockRef bb : loopHeaders) {
             System.out.println("Loop Header: " + LLVMGetBasicBlockName(bb).getString());
+            LoopInfo loopInfo = loopInfoMap.get(bb);
+            System.out.println("  Body: " + loopInfo.body.size() + " blocks");
         }
     }
 
