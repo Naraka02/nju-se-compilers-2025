@@ -1,20 +1,23 @@
 int main() {
-    int i = 0;
-    int sum = 0;
+    int a = 5;
+    int b = 10;
 
-    while (i < 3) {
-        if (i < 2) {
-            sum = sum + i;
+    if (a < b) {
+        if (b > a) {
+            if (a == 5) {
+                if (b != 10) {
+                    return 1;
+                } else {
+                    int c = a * b; // 50
+                    return c;
+                }
+            } else {
+                return 2;
+            }
         } else {
-            // 死代码分支
-            sum = sum * 2;
+            return 3;
         }
-        i = i + 1;
-    }
-
-    if (sum > 2) {
-        return sum * 3;
     } else {
-        return 100;
+        return 4;
     }
 }
