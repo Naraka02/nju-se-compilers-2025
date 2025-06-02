@@ -228,8 +228,6 @@ public class ConstPropPass {
             case LLVMLoad:
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(op1)));
-                } else if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
-                    vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1))));
                 } else if (vals.get(op1Name).isConst()) {
                     vals.put(instName, new Value(vals.get(op1Name).getConstant()));
                 } else if (vals.get(op1Name).isNAC()) {
@@ -244,17 +242,8 @@ public class ConstPropPass {
             case LLVMSDiv:
             case LLVMSRem:
             case LLVMXor:
-                Value vx, vy;
-                if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
-                    vx = new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)));
-                } else {
-                    vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                }
-                if (LLVMIsAGlobalVariable(op2) != null && constGlobalVars.contains(op2)) {
-                    vy = new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op2)));
-                } else {
-                    vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
-                }
+                Value vx = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                Value vy = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
                 if (vx.isConst() && vy.isConst()) {
                     vals.put(instName, evaluateBinaryOp(inst, vx, vy));
                 } else if (vx.isNAC() || vy.isNAC()) {
@@ -266,8 +255,6 @@ public class ConstPropPass {
             case LLVMStore:
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(op1)));
-                }  else if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
-                    vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1))));
                 } else if (vals.get(op1Name).isConst()) {
                     vals.put(op2Name, new Value(vals.get(op1Name).getConstant()));
                 } else if (vals.get(op1Name).isNAC()) {
@@ -277,17 +264,9 @@ public class ConstPropPass {
                 }
                 break;
             case LLVMICmp:
-                Value cmpX, cmpY;
-                if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
-                    cmpX = new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)));
-                } else {
-                    cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                }
-                if (LLVMIsAGlobalVariable(op2) != null && constGlobalVars.contains(op2)) {
-                    cmpY = new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op2)));
-                } else {
-                    cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op1Name);
-                }
+                Value cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                Value  cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op1Name);
+
                 if (cmpX.isConst() && cmpY.isConst()) {
                     vals.put(instName, evaluateIcmp(inst, cmpX, cmpY));
                 } else if (cmpX.isNAC() || cmpY.isNAC()) {
@@ -298,12 +277,7 @@ public class ConstPropPass {
                 break;
             case LLVMZExt:
             case LLVMSExt:
-                Value extVal;
-                if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
-                    extVal =  new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)));
-                } else {
-                    extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                }
+                Value extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
                 if (extVal.isConst()) {
                     vals.put(instName, new Value(extVal.getConstant()));
                 } else {
