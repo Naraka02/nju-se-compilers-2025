@@ -42,13 +42,12 @@ public class DeadCodePass {
                     if (succ != null && !succ.equals(bb)) {
                         LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
                         LLVMInstructionEraseFromParent(term);
+                        LLVMDeleteBasicBlock(bb);
                         optimized = true;
                     }
                 }
             }
         }
-        removeUnreachableBlocks();
-
 
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
