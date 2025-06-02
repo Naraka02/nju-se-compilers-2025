@@ -488,6 +488,7 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
     public void generateIR(File outputFile) {
         IROptimizer optimizer = new IROptimizer();
-        optimizer.optimize(module).dump(Option.of(outputFile));
+        //optimizer.optimize(module).dump(Option.of(outputFile));
+        module.dump(Option.of(outputFile));
     }
 }

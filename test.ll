@@ -33,6 +33,5 @@ IfTrue:                                           ; preds = %WhileMerge
   ret i32 1
 
 IfFalse:                                          ; preds = %WhileMerge
-  store i32 3, i32* @global_c, align 4
   ret i32 2
 }
