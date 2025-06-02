@@ -53,7 +53,27 @@ int main() {
         steps = steps + 1;
     }
 
+    // 求 1 到 m 的平方和
+    int m = 10;
+    int sumSquares = 0;
+    int j = 1;
+    while (j <= m) {
+        sumSquares = sumSquares + j * j;
+        j = j + 1;
+    }
+
+    // 求 1 到 p 的奇数积
+    int p = 7;
+    int oddProd = 1;
+    j = 1;
+    while (j <= p) {
+        if (j % 2 != 0) {
+            oddProd = oddProd * j;
+        }
+        j = j + 1;
+    }
+
     // 聚合所有结果
-    int result = prime_sum + gcd + lcm + factorial + steps;
+    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd;
     return result;
 }
