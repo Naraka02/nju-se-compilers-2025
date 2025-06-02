@@ -130,23 +130,18 @@ public class DeadCodePass {
     }
 
     private void removeTrivialBlocks() {
-        List<LLVMBasicBlockRef> trivialBlocks = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
-            if (terminator.equals(firstInst) && LLVMGetNumSuccessors(terminator) == 1) {
-                trivialBlocks.add(bb);
+            if (terminator == null) continue;
+            if (LLVMGetNumSuccessors(terminator) == 1) {
+                LLVMValueRef first = LLVMGetFirstInstruction(bb);
+                if (first != null && first.equals(terminator) && LLVMGetNextInstruction(first) == null) {
+                    LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                    if (target!= null && !target.equals(bb)) {
+                        LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
+                    }
+                }
             }
-        }
-
-        for (LLVMBasicBlockRef bb : trivialBlocks) {
-            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-            LLVMInstructionEraseFromParent(terminator);
-            LLVMRemoveBasicBlockFromParent(bb);
-            LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
-            optimized = true;
         }
     }
 
