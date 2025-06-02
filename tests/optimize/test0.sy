@@ -2,16 +2,18 @@ int main() {
     int s = 0;
     int i = 0;
 
-    while (i < 5) {
-        int j = 0;
-        while (j < 0) {  // 内层循环条件恒假
-            s = s + i * j;  // 死代码
-            j = j + 1;
+    while (i < 10) {
+        if (i < 5) {         // 循环不变量?
+            s = s + 1;
+        } else {
+            s = s + 2;
         }
-        s = s + i;  // 活跃代码
         i = i + 1;
     }
 
-    int unused = s * 2;  // 未使用
-    return s;  // 0+1+2+3+4=10
+    // 后续改变条件
+    if (s > 15) {           // s=1*5+2*5=15 → 恒假
+        return s * 2;       // 死代码
+    }
+    return s;  // 15
 }
