@@ -11,16 +11,13 @@ public class IROptimizer {
         ConstPropPass constPropPass = new ConstPropPass(module.getRef());
         UnusedVarPass unusedVarPass = new UnusedVarPass(module.getRef());
         DeadCodePass deadCodePass = new DeadCodePass(module.getRef());
-        WhileLoopPass whileLoopPass = new WhileLoopPass(module.getRef());
 
         optimized = false;
         do {
             constPropPass.run();
             unusedVarPass.run();
             deadCodePass.run();
-            //whileLoopPass.run();
-            optimized = constPropPass.isOptimized() || unusedVarPass.isOptimized() || deadCodePass.isOptimized()
-                    || whileLoopPass.isOptimized();
+            optimized = constPropPass.isOptimized() || unusedVarPass.isOptimized() || deadCodePass.isOptimized();
         } while (optimized);
 
         return module;
