@@ -108,20 +108,10 @@ public class ConstPropPass {
 
                 for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                     String globalName = LLVMGetValueName(value).getString();
-                    if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
-                        if (LLVMGetInitializer(value) != null) {
-                            long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
-                            inVals.put(globalName, new Value((int) val));
-                            outVals.put(globalName, new Value((int) val));
-                        } else {
-                            inVals.put(globalName, Value.getUNDEF());
-                            outVals.put(globalName, Value.getUNDEF());
-                        }
-                    } else if (constGlobalVars.contains(value)) {
-                        long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
-                        inVals.put(globalName, new Value((int) val));
-                        outVals.put(globalName, new Value((int) val));
-                    }
+                    long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
+                    inVals.put(globalName, new Value((int) val));
+                    outVals.put(globalName, new Value((int) val));
+
                 }
 
                 in.put(inst, inVals);
