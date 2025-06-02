@@ -57,6 +57,7 @@ public class WhileLoopPass {
             System.out.println("Loop Header: " + LLVMGetBasicBlockName(bb).getString());
             LoopInfo loopInfo = loopInfoMap.get(bb);
             System.out.println("  Body: " + loopInfo.body.size() + " blocks");
+            System.out.println("  Induction Vars: " + loopInfo.inductionVars.size());
         }
     }
 
