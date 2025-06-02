@@ -1,7 +1,10 @@
+int flag = 1;
 int main() {
-    int i = 0;
-    while (i < 0) {   // 条件恒假
-        i = i + 1;    // 死代码
+    int x = 10;
+    if (flag) {        // 全局变量视为常量
+        x = x * 2;     // 20
+    } else {
+        x = 0;         // 死代码
     }
-    return 42;
+    return x;
 }
