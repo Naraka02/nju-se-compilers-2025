@@ -13,10 +13,12 @@ WhileCond:                                        ; preds = %WhileLoop, %mainEnt
   br i1 %GT, label %WhileLoop, label %WhileMerge
 
 WhileLoop:                                        ; preds = %WhileCond
-  store i32 20, i32* %i, align 4
+  %AccessLoad1 = load i32, i32* %i, align 4
+  %Add = add i32 %AccessLoad1, 1
+  store i32 %Add, i32* %i, align 4
   br label %WhileCond
 
 WhileMerge:                                       ; preds = %WhileCond
-  %AccessLoad1 = load i32, i32* %i, align 4
-  ret i32 %AccessLoad1
+  %AccessLoad2 = load i32, i32* %i, align 4
+  ret i32 %AccessLoad2
 }
