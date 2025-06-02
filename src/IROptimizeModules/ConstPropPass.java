@@ -128,6 +128,7 @@ public class ConstPropPass {
                 newIn = in.get(inst);
             } else {
                 for (LLVMValueRef pred : predecessors.get(inst)) {
+                    System.out.println(LLVMPrintValueToString(pred).getString());
                     Map<String, Value> predOut = out.get(pred);
                     for (String var : predOut.keySet()) {
                         if (!newIn.containsKey(var)) {
