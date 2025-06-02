@@ -28,7 +28,6 @@ public class DeadCodePass {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-        System.out.println("DeadCodePass: Checking branches");
         removeTrivialBranches();
     }
 
@@ -67,6 +66,9 @@ public class DeadCodePass {
             optimized = true;
         }
         if (!getUnreachableBlocks().isEmpty()) {
+            for (LLVMBasicBlockRef bb : getUnreachableBlocks()) {
+                LLVMRemoveBasicBlockFromParent(bb);
+            }
             removeUnreachableBlocks();
         }
     }
