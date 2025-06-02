@@ -48,6 +48,7 @@ public class DeadCodePass {
                 }
             }
         }
+        removeUnreachableBlocks();
 
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
