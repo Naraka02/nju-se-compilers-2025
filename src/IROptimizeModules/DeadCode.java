@@ -28,7 +28,7 @@ public class DeadCode {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-
+        removeTrivialBranches();
     }
 
     private void checkBranches() {
@@ -99,6 +99,19 @@ public class DeadCode {
         }
 
         return unreachableBlocks;
+    }
+
+    private void removeTrivialBranches() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (bb == LLVMGetFirstBasicBlock(mainFunc)) continue;
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
+
+            if (firstInst == terminator) {
+                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
+            }
+        }
     }
 }
 
