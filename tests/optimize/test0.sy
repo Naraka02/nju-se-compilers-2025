@@ -1,23 +1,22 @@
 int main() {
-    int a = 5;
-    int b = 10;
+    int a = 1;
+    int b = a + 2;  // 3
+    int unused1 = b * 2;
 
     if (a < b) {
-        if (b > a) {
-            if (a == 5) {
-                if (b != 10) {
-                    return 1;
-                } else {
-                    int c = a * b; // 50
-                    return c;
-                }
-            } else {
-                return 2;
-            }
+        int c = b * 3;  // 9
+        int d = c - 1;  // 8
+        int unused2 = d * 2;
+
+        if (d > 5) {
+            int e = d + 1;  // 9
+            int unused3 = e * 3;
+            return e;
         } else {
-            return 3;
+            return 10;
         }
     } else {
-        return 4;
+        int dead = 100;  // 死代码
+        return dead;
     }
 }
