@@ -1,16 +1,15 @@
 int main() {
-    int a = 5;
-    int b = 10;
+    const int max = 5;
+    int i = 0;
 
-    {  // 冗余块
-        int c = a + b;  // 15
-        {  // 嵌套冗余块
-            int d = c * 2;  // 30
-            if (d > 20) {   // 恒真
-                int e = d / 3;  // 10
-            }
-        }
+    while (i < max) {  // 循环5次
+        i = i + 1;
     }
 
-    return a;  // 5
+    // 死循环（条件恒真）
+    while (1) {
+        i = i + 1;
+    }
+
+    return i;  // 不可达
 }
