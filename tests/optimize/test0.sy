@@ -1,17 +1,21 @@
 int main() {
-    int a = 10;
-    int b = 20;
-    int result = 0;
+    int sum = 0;
+    int i = 0;
 
-    if (a > b) {
-        // 死代码分支
-        while (1) {
-            result = result + 1;
+    while (i < 5) {
+        if (i == 3) {
+            // 提前结束循环但不是break
+            i = 5;  // 强制退出循环
+        } else {
+            sum = sum + i;
         }
-        return 0;
-    } else {
-        result = a + b;
+        i = i + 1;
+
+        // 冗余条件检查
+        if (i >= 5) {
+            // 什么都不做
+        }
     }
 
-    return result;
+    return sum;
 }
