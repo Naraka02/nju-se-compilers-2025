@@ -1,22 +1,22 @@
 int main() {
-    int a = 10;
-    int b = 20;
-    int flag = 1;
+    int counter = 0;
+    int total = 0;
+    int continue_flag = 1;
 
-    while (flag) {
-        if (a < b) {
-            a = a + 5;
+    while (continue_flag) {
+        if (counter < 10) {
+            total = total + counter;
         } else {
-            flag = 0;
+            continue_flag = 0;
         }
 
-        // 冗余条件
-        if (a < b) {
-            // 继续
+        // 冗余条件判断
+        if (counter < 10) {
+            counter = counter + 1;
         } else {
-            flag = 0;
+            continue_flag = 0;
         }
     }
 
-    return a;
+    return total;
 }
