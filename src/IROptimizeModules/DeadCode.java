@@ -30,7 +30,9 @@ public class DeadCode {
         do {
             changed = false;
             changed |= markUnreachableBlocks();
-            changed |= removeUnreachableBlocks();
+            while (removeUnreachableBlocks()) {
+                changed = true;
+            }
             changed |= removeRedundantBranches();
             changed |= mergeSinglePredecessorBlocks();
             if (changed) optimized = true;
