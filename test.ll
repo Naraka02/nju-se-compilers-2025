@@ -1,54 +1,48 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@BASE = global i32 5
-@MULTIPLIER = global i32 3
-@MAX_VAL = global i32 30
+@STATE = global i32 0
+@COUNT = global i32 0
 
 define i32 @main() {
 mainEntry:
-  %product = alloca i32, align 4
-  store i32 1, i32* %product, align 4
-  %count = alloca i32, align 4
-  store i32 0, i32* %count, align 4
-  %done = alloca i32, align 4
-  store i32 0, i32* %done, align 4
+  %result = alloca i32, align 4
+  store i32 0, i32* %result, align 4
   br label %WhileCond
 
-WhileCond:                                        ; preds = %IfFalse9, %IfMerge, %mainEntry
-  %AccessLoad = load i32, i32* %done, align 4
-  %tobool = icmp ne i32 %AccessLoad, 0
-  br i1 %tobool, label %WhileMerge, label %WhileLoop
+WhileCond:                                        ; preds = %IfTrue, %IfFalse, %IfTrue5, %mainEntry
+  %AccessLoad = load i32, i32* @COUNT, align 4
+  %LT = icmp slt i32 %AccessLoad, 5
+  br i1 %LT, label %WhileLoop, label %WhileMerge
 
 WhileLoop:                                        ; preds = %WhileCond
-  %AccessLoad1 = load i32, i32* %product, align 4
-  %Mul = mul i32 %AccessLoad1, 3
-  store i32 %Mul, i32* %product, align 4
-  %AccessLoad3 = load i32, i32* %count, align 4
-  %Add = add i32 %AccessLoad3, 1
-  store i32 %Add, i32* %count, align 4
-  %AccessLoad4 = load i32, i32* %product, align 4
-  %GE = icmp sge i32 %AccessLoad4, 30
-  br i1 %GE, label %IfTrue, label %IfMerge
+  %AccessLoad1 = load i32, i32* @STATE, align 4
+  %Eq = icmp eq i32 %AccessLoad1, 0
+  br i1 %Eq, label %IfTrue, label %IfFalse
 
 IfTrue:                                           ; preds = %WhileLoop
-  store i32 1, i32* %done, align 4
-  br label %IfMerge
+  %AccessLoad2 = load i32, i32* %result, align 4
+  %Add = add i32 %AccessLoad2, 1
+  store i32 %Add, i32* %result, align 4
+  store i32 1, i32* @STATE, align 4
+  br label %WhileCond
 
-IfMerge:                                          ; preds = %WhileLoop, %IfTrue
-  %AccessLoad6 = load i32, i32* %product, align 4
-  %LT = icmp slt i32 %AccessLoad6, 30
-  br i1 %LT, label %WhileCond, label %IfFalse9
+IfFalse:                                          ; preds = %WhileLoop
+  %AccessLoad3 = load i32, i32* @STATE, align 4
+  %Eq4 = icmp eq i32 %AccessLoad3, 1
+  br i1 %Eq4, label %IfTrue5, label %WhileCond
 
-IfFalse9:                                         ; preds = %IfMerge
-  store i32 1, i32* %done, align 4
+IfTrue5:                                          ; preds = %IfFalse
+  %AccessLoad6 = load i32, i32* %result, align 4
+  %Mul = mul i32 %AccessLoad6, 2
+  store i32 %Mul, i32* %result, align 4
+  store i32 0, i32* @STATE, align 4
+  %AccessLoad7 = load i32, i32* @COUNT, align 4
+  %Add8 = add i32 %AccessLoad7, 1
+  store i32 %Add8, i32* @COUNT, align 4
   br label %WhileCond
 
 WhileMerge:                                       ; preds = %WhileCond
-  %final_result = alloca i32, align 4
-  %AccessLoad11 = load i32, i32* %count, align 4
-  %Mul13 = mul i32 %AccessLoad11, 5
-  store i32 %Mul13, i32* %final_result, align 4
-  %AccessLoad14 = load i32, i32* %final_result, align 4
-  ret i32 %AccessLoad14
+  %AccessLoad11 = load i32, i32* %result, align 4
+  ret i32 %AccessLoad11
 }
