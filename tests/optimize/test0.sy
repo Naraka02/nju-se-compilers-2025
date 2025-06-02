@@ -1,17 +1,16 @@
 int main() {
-    int x = 100;
+    int a = 5;
+    int b = 10;
 
-    if (x > 1000) {  // 恒假
-        x = x - 50;
+    if (a < b) {  // 恒真
+        a = b * 2; // 20
+    } else {
+        b = a * 2; // 死代码
     }
 
-    if (x == 100) {  // 恒真
-        if (x < 200) { // 恒真
-            return x * 2; // 200
-        } else {
-            x = x + 100; // 死代码
-        }
+    if (a == 20) { // 恒真
+        b = a / 2;  // 10
     }
 
-    return x; // 死代码
+    return a + b;   // 30
 }
