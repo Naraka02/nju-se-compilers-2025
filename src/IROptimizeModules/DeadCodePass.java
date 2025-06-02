@@ -49,7 +49,7 @@ public class DeadCodePass {
             }
         }
         for (LLVMBasicBlockRef bb : blocksToRemove) {
-            LLVMRemoveBasicBlockFromParent(bb);
+            LLVMDeleteBasicBlock(bb);
         }
 
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
@@ -131,7 +131,7 @@ public class DeadCodePass {
         }
 
         for (LLVMBasicBlockRef bb : unreachableBlocks) {
-            LLVMRemoveBasicBlockFromParent(bb);
+            LLVMDeleteBasicBlock(bb);
         }
     }
 
