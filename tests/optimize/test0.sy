@@ -1,18 +1,22 @@
 int main() {
-    int a = 15;
-    int result = 0;
+    int a = 10;
+    int b = 20;
+    int flag = 1;
 
-    while (a > 0) {
-        if (a % 2 == 0) {
-            result = result + 1;
+    while (flag) {
+        if (a < b) {
+            a = a + 5;
+        } else {
+            flag = 0;
         }
-        a = a - 1;
 
-        // 冗余跳转点
-        if (1) {
-            // 什么都不做
+        // 冗余条件
+        if (a < b) {
+            // 继续
+        } else {
+            flag = 0;
         }
     }
 
-    return result;
+    return a;
 }
