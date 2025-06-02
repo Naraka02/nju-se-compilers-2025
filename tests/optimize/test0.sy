@@ -6,8 +6,6 @@ int main() {
             b = b + 10;      // 死代码
             break;
         }
-    } else {
-        a = 100;             // 死代码
     }
     return a;
 }
