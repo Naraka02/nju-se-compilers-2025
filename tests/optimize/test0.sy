@@ -1,20 +1,24 @@
 int main() {
-    int x = 5;
-    int y = 3;
-    int z = x * y;  // 15
+    int a = 10;
+    int b = 5;
+    int c = a - b;  // 5
 
-    int unused1 = 10;
+    if (c > 3) {
+        int d = c * 2;  // 10
+        if (d > 8) {
+            int e = d + a;  // 20
+            int f = e - b;  // 15
 
-    if (z > 10) {
-        int a = z + 5;  // 20
-        if (a < 25) {
-            int b = a * 2;  // 40
-            int unused2 = b + 10;
-            return b;
+            if (f > 10) {
+                int g = f * 2;  // 30
+                return g;
+            } else {
+                return 1;
+            }
         } else {
-            return 1;
+            return 2;
         }
     } else {
-        return 2;
+        return 3;
     }
 }
