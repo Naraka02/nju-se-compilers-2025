@@ -1,25 +1,23 @@
-int MODE = 2;
-int MAX_DEPTH = 3;
-int STEP = 1;
+int LOOP_LIMIT = 100;
+int DIVISOR = 7;
 
 int main() {
-    int result = 0;
-    int depth = 0;
+    int count = 0;
+    int total = 0;
 
-    while (depth < MAX_DEPTH) {
-        if (MODE == 1) {
-            result = result * 2;
-        } else if (MODE == 2) {
-            int level = depth;
-            while (level > 0) {
-                result = result + STEP;
-                level = level - 1;
-            }
-            STEP = STEP + 1;
+    while (count < LOOP_LIMIT) {
+        if (count % DIVISOR == 0) {
+            total = total + 1;
         }
+        count = count + 1;
 
-        depth = depth + 1;
+        // 冗余条件
+        if (count <= LOOP_LIMIT) {
+            // 继续
+        } else {
+            break;
+        }
     }
 
-    return result;
+    return total;
 }

@@ -1,48 +1,54 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
-@STATE = global i32 0
-@COUNT = global i32 0
+@MODE = global i32 2
+@MAX_DEPTH = global i32 3
+@STEP = global i32 1
 
 define i32 @main() {
 mainEntry:
   %result = alloca i32, align 4
   store i32 0, i32* %result, align 4
+  %depth = alloca i32, align 4
+  store i32 0, i32* %depth, align 4
   br label %WhileCond
 
-WhileCond:                                        ; preds = %IfTrue, %IfFalse, %IfTrue5, %mainEntry
-  %AccessLoad = load i32, i32* @COUNT, align 4
-  %LT = icmp slt i32 %AccessLoad, 5
-  br i1 %LT, label %WhileLoop, label %WhileMerge
+WhileCond:                                        ; preds = %WhileMerge, %mainEntry
+  %AccessLoad = load i32, i32* %depth, align 4
+  %LT = icmp slt i32 %AccessLoad, 3
+  br i1 %LT, label %IfFalse, label %WhileMerge20
 
-WhileLoop:                                        ; preds = %WhileCond
-  %AccessLoad1 = load i32, i32* @STATE, align 4
-  %Eq = icmp eq i32 %AccessLoad1, 0
-  br i1 %Eq, label %IfTrue, label %IfFalse
+IfFalse:                                          ; preds = %WhileCond
+  %level = alloca i32, align 4
+  %AccessLoad7 = load i32, i32* %depth, align 4
+  store i32 %AccessLoad7, i32* %level, align 4
+  br label %WhileCond8
 
-IfTrue:                                           ; preds = %WhileLoop
-  %AccessLoad2 = load i32, i32* %result, align 4
-  %Add = add i32 %AccessLoad2, 1
-  store i32 %Add, i32* %result, align 4
-  store i32 1, i32* @STATE, align 4
-  br label %WhileCond
+WhileCond8:                                       ; preds = %WhileLoop10, %IfFalse
+  %AccessLoad9 = load i32, i32* %level, align 4
+  %GT = icmp sgt i32 %AccessLoad9, 0
+  br i1 %GT, label %WhileLoop10, label %WhileMerge
 
-IfFalse:                                          ; preds = %WhileLoop
-  %AccessLoad3 = load i32, i32* @STATE, align 4
-  %Eq4 = icmp eq i32 %AccessLoad3, 1
-  br i1 %Eq4, label %IfTrue5, label %WhileCond
-
-IfTrue5:                                          ; preds = %IfFalse
-  %AccessLoad6 = load i32, i32* %result, align 4
-  %Mul = mul i32 %AccessLoad6, 2
-  store i32 %Mul, i32* %result, align 4
-  store i32 0, i32* @STATE, align 4
-  %AccessLoad7 = load i32, i32* @COUNT, align 4
-  %Add8 = add i32 %AccessLoad7, 1
-  store i32 %Add8, i32* @COUNT, align 4
-  br label %WhileCond
-
-WhileMerge:                                       ; preds = %WhileCond
+WhileLoop10:                                      ; preds = %WhileCond8
   %AccessLoad11 = load i32, i32* %result, align 4
-  ret i32 %AccessLoad11
+  %AccessLoad12 = load i32, i32* @STEP, align 4
+  %Add = add i32 %AccessLoad11, %AccessLoad12
+  store i32 %Add, i32* %result, align 4
+  %AccessLoad13 = load i32, i32* %level, align 4
+  %Sub = sub i32 %AccessLoad13, 1
+  store i32 %Sub, i32* %level, align 4
+  br label %WhileCond8
+
+WhileMerge:                                       ; preds = %WhileCond8
+  %AccessLoad14 = load i32, i32* @STEP, align 4
+  %Add15 = add i32 %AccessLoad14, 1
+  store i32 %Add15, i32* @STEP, align 4
+  %AccessLoad18 = load i32, i32* %depth, align 4
+  %Add19 = add i32 %AccessLoad18, 1
+  store i32 %Add19, i32* %depth, align 4
+  br label %WhileCond
+
+WhileMerge20:                                     ; preds = %WhileCond
+  %AccessLoad21 = load i32, i32* %result, align 4
+  ret i32 %AccessLoad21
 }
