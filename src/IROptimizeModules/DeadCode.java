@@ -102,6 +102,7 @@ public class DeadCode {
     }
 
     private void removeTrivialBranches() {
+        System.out.println("DeadCode optimization completed. Optimized: " + optimized);
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (bb == LLVMGetFirstBasicBlock(mainFunc)) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
@@ -113,7 +114,7 @@ public class DeadCode {
                 optimized = true;
             }
         }
-        System.out.println("DeadCode optimization completed. Optimized: " + optimized);
+
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
