@@ -139,7 +139,7 @@ public class DeadCodePass {
                 trivialBlocks.add(bb);
             }
         }
-
+System.out.println("Trivial blocks found: " + trivialBlocks.size());
         for (LLVMBasicBlockRef bb : trivialBlocks) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
