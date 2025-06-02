@@ -1,20 +1,12 @@
 int main() {
-    int a = 5;
-    int b = a * 2;  // 10
-    int c = b + 3;  // 13
-    int d = c - 8;  // 5
-    int e = d * d;  // 25
+    int a = 2147483647;  // INT_MAX
+    int b = a + 1;       // 溢出(UB)
+    int c = b - 1;       // 依赖UB
 
-    {
-        int f = e + 10;  // 35
-        int g = f / 7;   // 5
-        int h = g * g;   // 25
-        {
-            int i = h - 20;  // 5
-            int j = i << 2;   // 20
-            int k = j | 0x0F; // 31
-        }
+    if (c > a) {         // 条件值依赖UB
+        int d = a * 2;   // 死代码
+        return d;
     }
 
-    return a;  // 5
+    return a;  // 实际不可达
 }
