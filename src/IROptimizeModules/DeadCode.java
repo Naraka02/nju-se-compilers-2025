@@ -28,9 +28,7 @@ public class DeadCode {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-        System.out.println("DeadCode optimization completed. Optimized: " + optimized);
         removeTrivialBranches();
-
     }
 
     private void checkBranches() {
@@ -115,6 +113,7 @@ public class DeadCode {
                 optimized = true;
             }
         }
+        System.out.println("DeadCode optimization completed. Optimized: " + optimized);
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
