@@ -275,47 +275,23 @@ WhileMerge129:                                    ; preds = %WhileCond102
   br label %WhileCond97
 
 WhileMerge132:                                    ; preds = %WhileCond97
-  %x2 = alloca i32, align 4
-  store i32 0, i32* %x2, align 4
-  %sumShift = alloca i32, align 4
-  store i32 0, i32* %sumShift, align 4
-  br label %WhileCond133
-
-WhileCond133:                                     ; preds = %WhileLoop136, %WhileMerge132
-  %AccessLoad134 = load i32, i32* %x2, align 4
-  %LT = icmp slt i32 %AccessLoad134, 16
-  br i1 %LT, label %WhileLoop136, label %WhileMerge143
-
-WhileLoop136:                                     ; preds = %WhileCond133
-  %AccessLoad137 = load i32, i32* %sumShift, align 4
-  %AccessLoad138 = load i32, i32* %x2, align 4
-  %Add139 = add i32 %AccessLoad137, %AccessLoad138
-  store i32 %Add139, i32* %sumShift, align 4
-  %AccessLoad141 = load i32, i32* %x2, align 4
-  %Add142 = add i32 %AccessLoad141, 1
-  store i32 %Add142, i32* %x2, align 4
-  br label %WhileCond133
-
-WhileMerge143:                                    ; preds = %WhileCond133
   %result = alloca i32, align 4
-  %AccessLoad144 = load i32, i32* %prime_sum, align 4
-  %AccessLoad145 = load i32, i32* %gcd, align 4
-  %Add146 = add i32 %AccessLoad144, %AccessLoad145
-  %AccessLoad147 = load i32, i32* %lcm, align 4
-  %Add148 = add i32 %Add146, %AccessLoad147
-  %AccessLoad149 = load i32, i32* %factorial, align 4
-  %Add150 = add i32 %Add148, %AccessLoad149
-  %AccessLoad151 = load i32, i32* %steps, align 4
-  %Add152 = add i32 %Add150, %AccessLoad151
-  %AccessLoad153 = load i32, i32* %sumSquares, align 4
-  %Add154 = add i32 %Add152, %AccessLoad153
-  %AccessLoad155 = load i32, i32* %oddProd, align 4
-  %Add156 = add i32 %Add154, %AccessLoad155
-  %AccessLoad157 = load i32, i32* %countTriples, align 4
-  %Add158 = add i32 %Add156, %AccessLoad157
-  %AccessLoad159 = load i32, i32* %sumShift, align 4
-  %Add160 = add i32 %Add158, %AccessLoad159
-  store i32 %Add160, i32* %result, align 4
-  %AccessLoad161 = load i32, i32* %result, align 4
-  ret i32 %AccessLoad161
+  %AccessLoad133 = load i32, i32* %prime_sum, align 4
+  %AccessLoad134 = load i32, i32* %gcd, align 4
+  %Add135 = add i32 %AccessLoad133, %AccessLoad134
+  %AccessLoad136 = load i32, i32* %lcm, align 4
+  %Add137 = add i32 %Add135, %AccessLoad136
+  %AccessLoad138 = load i32, i32* %factorial, align 4
+  %Add139 = add i32 %Add137, %AccessLoad138
+  %AccessLoad140 = load i32, i32* %steps, align 4
+  %Add141 = add i32 %Add139, %AccessLoad140
+  %AccessLoad142 = load i32, i32* %sumSquares, align 4
+  %Add143 = add i32 %Add141, %AccessLoad142
+  %AccessLoad144 = load i32, i32* %oddProd, align 4
+  %Add145 = add i32 %Add143, %AccessLoad144
+  %AccessLoad146 = load i32, i32* %countTriples, align 4
+  %Add147 = add i32 %Add145, %AccessLoad146
+  store i32 %Add147, i32* %result, align 4
+  %AccessLoad148 = load i32, i32* %result, align 4
+  ret i32 %AccessLoad148
 }

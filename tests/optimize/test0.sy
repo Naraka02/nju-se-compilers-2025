@@ -92,8 +92,47 @@ int main() {
         a2 = a2 + 1;
     }
 
+    // 复合逻辑：质因数分解计数
+    int n2 = 2310;
+    int factor = 2;
+    int pfCount = 0;
+    while (n2 > 1) {
+        if (n2 % factor == 0) {
+            pfCount = pfCount + 1;
+            n2 = n2 / factor;
+        } else {
+            factor = factor + 1;
+        }
+    }
+
+    // 幂运算：快速幂计算 base2^exp2
+    int base2 = 3;
+    int exp2 = 13;
+    int power = 1;
+    while (exp2 > 0) {
+        if (exp2 % 2 != 0) {
+            power = power * base2;
+        }
+        base2 = base2 * base2;
+        exp2 = exp2 / 2;
+    }
+
+    // 复杂条件嵌套（无位运算）
+    int computed = 0;
+    if (power % 3 == 0) {
+        computed = power / 3 + pfCount;
+        if (computed > sumSquares) {
+            computed = computed - sumSquares;
+        } else {
+            computed = computed + oddProd;
+        }
+    } else if (power % 5 == 0) {
+        computed = power * u - oddProd;
+    } else {
+        computed = pfCount * u + power;
+    }
 
     // 聚合所有结果
-    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd + countTriples;
+    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd + countTriples + pfCount + power + computed;
     return result;
 }
