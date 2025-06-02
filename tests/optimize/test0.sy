@@ -9,12 +9,12 @@ int main() {
         tmp = old_t - q * t; old_t = t; t = tmp;
     }
     int gcd = old_r;
-    // 斐波那契杂合计算：前10项奇偶累加或异或
+    // 斐波那契杂合计算：前10项奇偶累加或减法
     int f0 = 0, f1 = 1, sum = 0;
     int i = 2;
     while (i <= 10) {
         int fn = f0 + f1;
-        if (fn % 2 == 0) sum = sum + fn; else sum = sum ^ fn;
+        if (fn % 2 == 0) sum = sum + fn; else sum = sum - fn;
         f0 = f1; f1 = fn;
         i = i + 1;
     }
