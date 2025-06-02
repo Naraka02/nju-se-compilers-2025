@@ -123,6 +123,7 @@ public class DeadCode {
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
                     }
+                    LLVMInstructionRemoveFromParent(terminator);
 
                     LLVMBuilderRef builder = LLVMCreateBuilder();
                     LLVMPositionBuilderAtEnd(builder, bb);
