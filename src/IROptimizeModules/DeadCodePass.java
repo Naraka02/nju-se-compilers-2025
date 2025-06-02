@@ -28,8 +28,8 @@ public class DeadCodePass {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-        removeTrivialBranches();
         removeTrivialBlocks();
+        removeTrivialBranches();
     }
 
     private void checkBranches() {
