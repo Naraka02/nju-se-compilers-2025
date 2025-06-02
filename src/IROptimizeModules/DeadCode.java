@@ -28,8 +28,9 @@ public class DeadCode {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-        removeTrivialBranches();
         System.out.println("DeadCode optimization completed. Optimized: " + optimized);
+        removeTrivialBranches();
+
     }
 
     private void checkBranches() {
