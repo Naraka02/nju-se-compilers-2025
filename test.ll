@@ -12,7 +12,7 @@ mainEntry:
   %AccessLoad = load i32, i32* %a, align 4
   %AccessLoad1 = load i32, i32* %b, align 4
   %GT = icmp sgt i32 %AccessLoad, %AccessLoad1
-  br i1 %GT, label %IfTrue, label %IfFalse
+  br i1 %GT, label %IfTrue, label %IfMerge
 
 IfTrue:                                           ; preds = %mainEntry
   %AccessLoad2 = load i32, i32* %a, align 4
@@ -29,10 +29,7 @@ IfTrue:                                           ; preds = %mainEntry
   store i32 %Div, i32* %c, align 4
   br label %IfMerge
 
-IfFalse:                                          ; preds = %mainEntry
-  br label %IfMerge
-
-IfMerge:                                          ; preds = %IfFalse, %IfTrue
+IfMerge:                                          ; preds = %mainEntry, %IfTrue
   %AccessLoad10 = load i32, i32* %c, align 4
   %AccessLoad11 = load i32, i32* %a, align 4
   %AccessLoad12 = load i32, i32* %b, align 4
@@ -47,8 +44,5 @@ IfTrue13:                                         ; preds = %IfMerge
   ret i32 %Div16
 
 IfFalse17:                                        ; preds = %IfMerge
-  br label %IfMerge18
-
-IfMerge18:                                        ; preds = %IfFalse17
   ret i32 0
 }
