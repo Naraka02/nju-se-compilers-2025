@@ -15,6 +15,7 @@ public class ConstPropPass {
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
+    private final Set<LLVMValueRef> constGlobalVars = new HashSet<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -107,9 +108,14 @@ public class ConstPropPass {
 
                 for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                     String globalName = LLVMGetValueName(value).getString();
-                    int initVal = (int) LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
-                    inVals.put(globalName, new Value(initVal));
-                    outVals.put(globalName, new Value(initVal));
+                    if (!constGlobalVars.contains(value) && !globalName.isEmpty() && !inVals.containsKey(globalName)) {
+                        inVals.put(globalName, Value.getUNDEF());
+                        outVals.put(globalName, Value.getUNDEF());
+                    } else if (constGlobalVars.contains(value)) {
+                        long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
+                        inVals.put(globalName, new Value((int) val));
+                        outVals.put(globalName, new Value((int) val));
+                    }
                 }
 
                 in.put(inst, inVals);
@@ -264,8 +270,7 @@ public class ConstPropPass {
                 break;
             case LLVMICmp:
                 Value cmpX = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                Value  cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op1Name);
-
+                Value cmpY = LLVMIsAConstant(op2) != null ? new Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
                 if (cmpX.isConst() && cmpY.isConst()) {
                     vals.put(instName, evaluateIcmp(inst, cmpX, cmpY));
                 } else if (cmpX.isNAC() || cmpY.isNAC()) {
@@ -381,9 +386,7 @@ public class ConstPropPass {
                 }
             }
             if (count == 0) {
-                long initVal = LLVMConstIntGetZExtValue(LLVMGetInitializer(var));
-                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), initVal, 0);
-                LLVMReplaceAllUsesWith(var, constInst);
+                constGlobalVars.add(var);
             }
         }
     }
