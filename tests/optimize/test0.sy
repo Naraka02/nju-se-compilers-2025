@@ -1,25 +1,27 @@
 int main() {
-    int a = 1;
-    int b = a + 2;
-    int c = b * 3;
+    int sum = 0;
+    int i = 0;
+    int flag = 1;
 
-    {
-        int d = c - 4;
-        int e = d / 5;
-        int f = e % 6;
-
-        {
-            int g = f + 7;
-            int h = g * 8;
-            int i = h - 9;
-
-            if (i > 50) {
-                int j = i + 10;
-                return j;
-            } else {
-                int k = i - 10;
-                return k;
+    while (i < 10) {
+        if (flag > 0) {
+            int j = 0;
+            while (j < 5) {
+                if (i % 2 == 0) {
+                    sum += i + j;
+                } else {
+                    // 死代码分支
+                    sum -= i * j;
+                }
+                j++;
             }
+        } else {
+            // 完全死代码
+            sum = sum * 2;
         }
+        i = i + 1;
     }
+
+    int unused = sum * 3;
+    return sum;
 }
