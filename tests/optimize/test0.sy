@@ -1,9 +1,10 @@
 int main() {
     int a = 1;
-    if (a > 0) {             // 恒真
+    while (a > 0) {             // 恒真
         int b = 2;
-        if (b < 1) {         // 恒假
+        if (b < 2) {         // 恒假
             b = b + 10;      // 死代码
+            break;
         }
     } else {
         a = 100;             // 死代码
