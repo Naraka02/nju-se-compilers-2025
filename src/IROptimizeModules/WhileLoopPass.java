@@ -238,6 +238,7 @@ public class WhileLoopPass {
 
     private void calculateTripCount(LoopInfo loopInfo) {
         if (loopInfo.isInfinite || loopInfo.step == 0) {
+            System.out.println("Infinite loop detected or step is zero.");
             loopInfo.tripCount = -1;
             return;
         }
