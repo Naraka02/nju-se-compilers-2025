@@ -110,8 +110,46 @@ public class DeadCode {
             if (LLVMIsATerminatorInst(firstInst) != null && LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
+                optimized = true;
             }
         }
+
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (LLVMGetNumSuccessors(terminator) == 1) {
+                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                if (getPredescessorsCount(target) == 1) {
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
+                    }
+
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, bb);
+
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilder(builder, inst);
+                    }
+                }
+            }
+        }
+    }
+
+    private int getPredescessorsCount(LLVMBasicBlockRef block) {
+        int count = 0;
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+                for (int i = 0; i < numSuccessors; i++) {
+                    if (LLVMGetSuccessor(terminator, i) == block) {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
     }
 }
 
