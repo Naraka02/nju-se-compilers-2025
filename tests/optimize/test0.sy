@@ -1,12 +1,11 @@
 int main() {
-    int a = 5;            // 实际使用
-    int b = a * 2;        // 10 → 未使用
-    int c = b + 1;        // 11 → 未使用
-    int d = (c > 10);     // 1 → 未使用
+    int x = 5;
+    int y = 10;
 
-    if (d) {              // 恒真
-        int e = a * 3;    // 15
-        return e;         // 15
+    if (0) {              // 死代码
+        y = x * 2;        // 看似活跃，实际死代码
     }
-    return a;             // 死代码
+
+    int z = y + 1;        // 11（不使用死代码结果）
+    return z;
 }
