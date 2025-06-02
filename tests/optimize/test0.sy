@@ -1,6 +1,7 @@
 int main() {
-    int x = 10;     // 未使用
-    int y = 20;     // 未使用
-    int z = 30;
-    return z;
+    int a = 1;
+    if (0) {          // 条件为 false
+        a = 100;      // 死代码
+    }
+    return a;
 }
