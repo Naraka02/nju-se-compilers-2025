@@ -1,6 +1,6 @@
-int global = 5;
 int main() {
-    int a = global * 2;
-    int b = a + 1;
-    return b;
+    int x = 10;     // 未使用
+    int y = 20;     // 未使用
+    int z = 30;
+    return z;
 }
