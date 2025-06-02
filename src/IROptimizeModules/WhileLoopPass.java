@@ -12,7 +12,6 @@ public class WhileLoopPass {
     private final LLVMValueRef mainFunc;
     private final LLVMModuleRef module;
     private boolean optimized = false;
-    private boolean hasInfiniteLoop = false;
 
     private final Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = new HashMap<>();
     private final Set<LLVMBasicBlockRef> loopHeaders = new HashSet<>();
@@ -37,10 +36,10 @@ public class WhileLoopPass {
         buildCFG();
         getLoopHeaders();
         detectInfiniteLoops();
-        if (hasInfiniteLoop) {
-            return;
-        }
         getLoopTripCount();
+        for (LLVMBasicBlockRef header : loopHeaders) {
+            System.out.println("LoopTripCount for header " + LLVMGetBasicBlockName(header).getString() + ": " + loopTripCount.getOrDefault(header, 0));
+        }
         optimizeWhileLoop();
     }
 
@@ -130,16 +129,18 @@ public class WhileLoopPass {
     private void getLoopHeaders() {
         loopHeaders.clear();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        Set<LLVMBasicBlockRef> visited = new HashSet<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef current = queue.poll();
+            visited.add(current);
 
             List<LLVMBasicBlockRef> successors = cfg.get(current);
             if (successors != null) {
                 for (LLVMBasicBlockRef succ : successors) {
-                    if (cfg.get(succ).contains(current)) {
-                        if (cfg.get(succ).size() == 1) {
+                    if (visited.contains(succ)) {
+                        if (succ == current) {
                             continue;
                         }
                         loopHeaders.add(succ);
@@ -331,6 +332,7 @@ public class WhileLoopPass {
         for (LLVMBasicBlockRef header : loopHeaders) {
             Set<LLVMBasicBlockRef> loopBody = new HashSet<>();
             Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+            // 找到所有指向 header 的回边前驱
             for (LLVMBasicBlockRef bb : cfg.keySet()) {
                 if (cfg.get(bb).contains(header)) {
                     loopBody.add(bb);
@@ -338,6 +340,7 @@ public class WhileLoopPass {
                 }
             }
             loopBody.add(header);
+            // 扩展自然环节点集合
             while (!queue.isEmpty()) {
                 LLVMBasicBlockRef node = queue.poll();
                 for (LLVMBasicBlockRef bb : cfg.keySet()) {
@@ -347,6 +350,7 @@ public class WhileLoopPass {
                     }
                 }
             }
+            // 检查是否存在环外出口
             boolean hasExit = false;
             for (LLVMBasicBlockRef node : loopBody) {
                 List<LLVMBasicBlockRef> succs = cfg.get(node);
@@ -361,7 +365,8 @@ public class WhileLoopPass {
                 if (hasExit) break;
             }
             if (!hasExit) {
-                System.out.println("Infinite loop detected at header: " + LLVMGetBasicBlockName(header).getString());
+                System.out.println("Detected infinite loop at header "
+                    + LLVMGetBasicBlockName(header).getString());
             }
         }
     }
