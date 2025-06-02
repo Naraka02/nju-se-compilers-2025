@@ -94,6 +94,7 @@ public class WhileLoopPass {
 
         worklist.add(LLVMGetFirstInstruction(LLVMGetEntryBasicBlock(mainFunc)));
         while (!worklist.isEmpty()) {
+            System.out.println("Processing instruction: " + LLVMGetValueName(worklist.peek()).getString());
             LLVMValueRef inst = worklist.poll();
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
@@ -332,7 +333,6 @@ public class WhileLoopPass {
         for (LLVMBasicBlockRef header : loopHeaders) {
             Set<LLVMBasicBlockRef> loopBody = new HashSet<>();
             Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
-            // 找到所有指向 header 的回边前驱
             for (LLVMBasicBlockRef bb : cfg.keySet()) {
                 if (cfg.get(bb).contains(header)) {
                     loopBody.add(bb);
@@ -340,7 +340,6 @@ public class WhileLoopPass {
                 }
             }
             loopBody.add(header);
-            // 扩展自然环节点集合
             while (!queue.isEmpty()) {
                 LLVMBasicBlockRef node = queue.poll();
                 for (LLVMBasicBlockRef bb : cfg.keySet()) {
@@ -350,7 +349,6 @@ public class WhileLoopPass {
                     }
                 }
             }
-            // 检查是否存在环外出口
             boolean hasExit = false;
             for (LLVMBasicBlockRef node : loopBody) {
                 List<LLVMBasicBlockRef> succs = cfg.get(node);
