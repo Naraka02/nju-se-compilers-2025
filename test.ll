@@ -1,33 +1,56 @@
-; ModuleID = 'module'
-source_filename = "module"
+int main() {
+  int i = 0;
+  int max = 5;
+  int count = 0;
 
-define i32 @main() {
-IfMerge:
-  %sum = alloca i32, align 4
-  store i32 0, i32* %sum, align 4
-  %n = alloca i32, align 4
-  store i32 0, i32* %n, align 4
-  br label %WhileCond
+  while (i < max) {
 
-WhileCond:                                        ; preds = %WhileLoop, %IfMerge
-  %AccessLoad12 = load i32, i32* %n, align 4
-  %LT = icmp slt i32 %AccessLoad12, 5
-  br i1 %LT, label %WhileLoop, label %WhileMerge
+    int x1  = 10;
+    int x2  = 10;
+    int x3  = 10;
+    int x4  = 10;
+    int x5  = 10;
+    int x6  = 10;
+    int x7  = 10;
+    int x8  = 10;
+    int x9  = 10;
+    int x10 = 10;
+    int x11 = 10;
+    int x12 = 10;
+    int x13 = 10;
+    int x14 = 10;
+    int x15 = 10;
+    int x16 = 10;
+    int x17 = 10;
+    int x18 = 10;
+    int x19 = 10;
+    int x20 = 10;
+    int x21 = 10;
+    int x22 = 10;
+    int x23 = 10;
+    int x24 = 10;
+    int x25 = 10;
+    int x26 = 10;
+    int x27 = 10;
+    int x28 = 10;
+    int x29 = 10;
+    int x30 = 10;
+    int x31 = 10;
+    int x32 = 10;
 
-WhileLoop:                                        ; preds = %WhileCond
-  %AccessLoad13 = load i32, i32* %sum, align 4
-  %AccessLoad14 = load i32, i32* %n, align 4
-  %Add15 = add i32 %AccessLoad13, %AccessLoad14
-  store i32 %Add15, i32* %sum, align 4
-  %AccessLoad16 = load i32, i32* %n, align 4
-  %Add17 = add i32 %AccessLoad16, 1
-  store i32 %Add17, i32* %n, align 4
-  br label %WhileCond
+    count = count + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9;
+    count = count + x10 + x11 + x12 + x13 + x14 + x15 + x16 + x17 + x18 + x19;
+    count = count + x20 + x21 + x22 + x23 + x24 + x25 + x26 + x27 + x28 + x29;
+    count = count + x30 + x31 + x32;
+    
+    i = i + 1;
+  }
 
-WhileMerge:                                       ; preds = %WhileCond
-  %AccessLoad28 = load i32, i32* %sum, align 4
-  %Sub29 = sub i32 %AccessLoad28, 10
-  %Add30 = add i32 0, %Sub29
-  %Add33 = add i32 %Add30, 0
-  ret i32 %Add33
+  if (count % i) {
+    count = count + 1;
+  } else {
+    count = count - 1;
+  }
+
+  return count;
 }
