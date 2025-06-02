@@ -1,21 +1,17 @@
 int main() {
-    int a = 1;
-    int b = 2;
+    int s = 0;
+    int i = 0;
 
-    // 第1轮：常量传播 a=1, b=2
-    if (a < b) {  // 恒真 → 死代码消除
-        int c = a + b;  // 3
+    while (i < 5) {
+        int j = 0;
+        while (j < 0) {  // 内层循环条件恒假
+            s = s + i * j;  // 死代码
+            j = j + 1;
+        }
+        s = s + i;  // 活跃代码
+        i = i + 1;
     }
 
-    // 第2轮：未使用变量消除删除c
-    // 第3轮：空块删除导致新死代码...
-
-    // 循环依赖优化
-    int d = 0;
-    while (d < 1) {
-        d = d + 1;
-        int e = d * 2;  // 2
-    }
-
-    return d;  // 1
+    int unused = s * 2;  // 未使用
+    return s;  // 0+1+2+3+4=10
 }
