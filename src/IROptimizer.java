@@ -17,8 +17,8 @@ public class IROptimizer {
         do {
             constPropPass.run();
             //unusedVarPass.run();
-            //deadCodePass.run();
-            whileLoopPass.run();
+            deadCodePass.run();
+            //whileLoopPass.run();
             optimized = constPropPass.isOptimized() || unusedVarPass.isOptimized() || deadCodePass.isOptimized()
                     || whileLoopPass.isOptimized();
         } while (optimized);
