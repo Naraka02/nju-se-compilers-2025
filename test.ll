@@ -1,31 +1,43 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
+@g1 = global i32 2
+@g2 = global i32 3
+
 define i32 @main() {
 mainEntry:
-  %counter = alloca i32, align 4
-  store i32 0, i32* %counter, align 4
-  %temp = alloca i32, align 4
-  store i32 0, i32* %temp, align 4
+  %i = alloca i32, align 4
+  store i32 0, i32* %i, align 4
+  %a = alloca i32, align 4
+  store i32 0, i32* %a, align 4
+  %b = alloca i32, align 4
+  store i32 1, i32* %b, align 4
+  %t = alloca i32, align 4
+  store i32 0, i32* %t, align 4
   br label %WhileCond
 
-WhileCond:                                        ; preds = %mainEntry, %WhileLoop
-  %AccessLoad14 = load i32, i32* %counter, align 4
-  %LT = icmp slt i32 %AccessLoad14, 3
+WhileCond:                                        ; preds = %WhileLoop, %mainEntry
+  %AccessLoad = load i32, i32* %i, align 4
+  %LT = icmp slt i32 %AccessLoad, 15
   br i1 %LT, label %WhileLoop, label %WhileMerge
 
 WhileLoop:                                        ; preds = %WhileCond
-  %AccessLoad19 = load i32, i32* %temp, align 4
-  %Add21 = add i32 %AccessLoad19, 10
-  store i32 %Add21, i32* %temp, align 4
-  %AccessLoad30 = load i32, i32* %counter, align 4
-  %Add31 = add i32 %AccessLoad30, 1
-  store i32 %Add31, i32* %counter, align 4
+  %AccessLoad1 = load i32, i32* %a, align 4
+  %AccessLoad2 = load i32, i32* %b, align 4
+  %Add = add i32 %AccessLoad1, %AccessLoad2
+  store i32 %Add, i32* %t, align 4
+  %AccessLoad3 = load i32, i32* %b, align 4
+  store i32 %AccessLoad3, i32* %a, align 4
+  %AccessLoad4 = load i32, i32* %t, align 4
+  store i32 %AccessLoad4, i32* %b, align 4
+  %AccessLoad5 = load i32, i32* %i, align 4
+  %Add6 = add i32 %AccessLoad5, 1
+  store i32 %Add6, i32* %i, align 4
   br label %WhileCond
 
 WhileMerge:                                       ; preds = %WhileCond
-  %AccessLoad36 = load i32, i32* %temp, align 4
-  %Add37 = add i32 5, %AccessLoad36
-  %Add39 = add i32 %Add37, 3
-  ret i32 %Add39
+  %AccessLoad7 = load i32, i32* %a, align 4
+  %AccessLoad8 = load i32, i32* %b, align 4
+  %Add9 = add i32 %AccessLoad7, %AccessLoad8
+  ret i32 %Add9
 }
