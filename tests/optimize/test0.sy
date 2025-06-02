@@ -1,138 +1,23 @@
 int main() {
-    int limit = 100;
-    int prime_sum = 0;
-    int num = 2;
-    // 计算不超过 limit 的所有质数之和
-    while (num <= limit) {
-        int is_prime = 1;
-        int d = 2;
-        while (d * d <= num) {
-            if (num % d == 0) {
-                is_prime = 0;
-                break;
-            }
-            d = d + 1;
-        }
-        if (is_prime == 1) {
-            prime_sum = prime_sum + num;
-        }
-        num = num + 1;
+    int a = 48, b = 18;
+    // 扩展欧几里得算法：计算 gcd 及 Bezout 系数
+    int old_r = a, r = b, old_s = 1, s = 0, old_t = 0, t = 1;
+    while (r != 0) {
+        int q = old_r / r;
+        int tmp = old_r - q * r; old_r = r; r = tmp;
+        tmp = old_s - q * s; old_s = s; s = tmp;
+        tmp = old_t - q * t; old_t = t; t = tmp;
     }
-
-    // 计算 a 和 b 的最大公约数和最小公倍数
-    int a = 48;
-    int b = 18;
-    int x = a;
-    int y = b;
-    while (y != 0) {
-        int tmp = y;
-        y = x % y;
-        x = tmp;
-    }
-    int gcd = x;
-    int lcm = (a / gcd) * b;
-
-    // 计算 10 的阶乘
-    int n = 10;
-    int factorial = 1;
-    int i = 1;
-    while (i <= n) {
-        factorial = factorial * i;
+    int gcd = old_r;
+    // 斐波那契杂合计算：前10项奇偶累加或异或
+    int f0 = 0, f1 = 1, sum = 0;
+    int i = 2;
+    while (i <= 10) {
+        int fn = f0 + f1;
+        if (fn % 2 == 0) sum = sum + fn; else sum = sum ^ fn;
+        f0 = f1; f1 = fn;
         i = i + 1;
     }
-
-    // Collatz 序列：计算起始值 27 的步数
-    int start = 27;
-    int steps = 0;
-    while (start != 1) {
-        if (start % 2 == 0) {
-            start = start / 2;
-        } else {
-            start = 3 * start + 1;
-        }
-        steps = steps + 1;
-    }
-
-    // 求 1 到 m 的平方和
-    int m = 10;
-    int sumSquares = 0;
-    int j = 1;
-    while (j <= m) {
-        sumSquares = sumSquares + j * j;
-        j = j + 1;
-    }
-
-    // 求 1 到 p 的奇数积
-    int p = 7;
-    int oddProd = 1;
-    j = 1;
-    while (j <= p) {
-        if (j % 2 != 0) {
-            oddProd = oddProd * j;
-        }
-        j = j + 1;
-    }
-
-    // 三重循环：统计1到u范围内i+j+k<=u的解数
-    int u = 20;
-    int countTriples = 0;
-    int a2 = 1;
-    while (a2 <= u) {
-        int b2 = 1;
-        while (b2 <= u) {
-            int c2 = 1;
-            while (c2 <= u) {
-                if (a2 + b2 + c2 <= u) {
-                    countTriples = countTriples + 1;
-                }
-                c2 = c2 + 1;
-            }
-            b2 = b2 + 1;
-        }
-        a2 = a2 + 1;
-    }
-
-    // 复合逻辑：质因数分解计数
-    int n2 = 2310;
-    int factor = 2;
-    int pfCount = 0;
-    while (n2 > 1) {
-        if (n2 % factor == 0) {
-            pfCount = pfCount + 1;
-            n2 = n2 / factor;
-        } else {
-            factor = factor + 1;
-        }
-    }
-
-    // 幂运算：快速幂计算 base2^exp2
-    int base2 = 3;
-    int exp2 = 13;
-    int power = 1;
-    while (exp2 > 0) {
-        if (exp2 % 2 != 0) {
-            power = power * base2;
-        }
-        base2 = base2 * base2;
-        exp2 = exp2 / 2;
-    }
-
-    // 复杂条件嵌套（无位运算）
-    int computed = 0;
-    if (power % 3 == 0) {
-        computed = power / 3 + pfCount;
-        if (computed > sumSquares) {
-            computed = computed - sumSquares;
-        } else {
-            computed = computed + oddProd;
-        }
-    } else if (power % 5 == 0) {
-        computed = power * u - oddProd;
-    } else {
-        computed = pfCount * u + power;
-    }
-
-    // 聚合所有结果
-    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd + countTriples + pfCount + power + computed;
-    return result;
+    // 最终返回值融合 gcd 和 sum
+    return gcd * 100 + (sum % gcd);
 }
