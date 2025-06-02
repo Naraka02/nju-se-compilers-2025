@@ -12,6 +12,7 @@ public class WhileLoopPass {
     private final LLVMValueRef mainFunc;
     private final LLVMModuleRef module;
     private boolean optimized = false;
+    private boolean hasInfiniteLoops = false;
 
     private final Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = new HashMap<>();
     private final Set<LLVMBasicBlockRef> loopHeaders = new HashSet<>();
@@ -36,10 +37,10 @@ public class WhileLoopPass {
         buildCFG();
         getLoopHeaders();
         detectInfiniteLoops();
-        getLoopTripCount();
-        for (LLVMBasicBlockRef header : loopHeaders) {
-            System.out.println("LoopTripCount for header " + LLVMGetBasicBlockName(header).getString() + ": " + loopTripCount.getOrDefault(header, 0));
+        if (hasInfiniteLoops) {
+            return ;
         }
+        getLoopTripCount();
         optimizeWhileLoop();
     }
 
@@ -332,7 +333,7 @@ public class WhileLoopPass {
         for (LLVMBasicBlockRef header : loopHeaders) {
             Set<LLVMBasicBlockRef> loopBody = new HashSet<>();
             Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
-            // 找到所有指向 header 的回边前驱
+
             for (LLVMBasicBlockRef bb : cfg.keySet()) {
                 if (cfg.get(bb).contains(header)) {
                     loopBody.add(bb);
@@ -340,7 +341,7 @@ public class WhileLoopPass {
                 }
             }
             loopBody.add(header);
-            // 扩展自然环节点集合
+
             while (!queue.isEmpty()) {
                 LLVMBasicBlockRef node = queue.poll();
                 for (LLVMBasicBlockRef bb : cfg.keySet()) {
@@ -350,7 +351,7 @@ public class WhileLoopPass {
                     }
                 }
             }
-            // 检查是否存在环外出口
+
             boolean hasExit = false;
             for (LLVMBasicBlockRef node : loopBody) {
                 List<LLVMBasicBlockRef> succs = cfg.get(node);
@@ -365,8 +366,7 @@ public class WhileLoopPass {
                 if (hasExit) break;
             }
             if (!hasExit) {
-                System.out.println("Detected infinite loop at header "
-                    + LLVMGetBasicBlockName(header).getString());
+                hasInfiniteLoops = true;
             }
         }
     }
