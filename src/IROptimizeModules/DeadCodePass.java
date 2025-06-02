@@ -33,6 +33,7 @@ public class DeadCodePass {
     }
 
     private void removeTrivialBranches() {
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
             if (term == null) continue;
@@ -40,7 +41,7 @@ public class DeadCodePass {
                 LLVMValueRef first = LLVMGetFirstInstruction(bb);
                 if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
                     LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
-                    if (succ != null && !succ.equals(bb) && hasPred(bb)) {
+                    if (succ != null && !succ.equals(bb)) {
                         LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
                         LLVMInstructionEraseFromParent(term);
                         LLVMRemoveBasicBlockFromParent(bb);
@@ -49,21 +50,6 @@ public class DeadCodePass {
                 }
             }
         }
-    }
-
-    private boolean hasPred(LLVMBasicBlockRef bb) {
-        for (LLVMBasicBlockRef pred = LLVMGetFirstBasicBlock(mainFunc); pred != null; pred = LLVMGetNextBasicBlock(pred)) {
-            LLVMValueRef term = LLVMGetBasicBlockTerminator(pred);
-            if (term != null) {
-                int numSucc = LLVMGetNumSuccessors(term);
-                for (int i = 0; i < numSucc; i++) {
-                    if (LLVMGetSuccessor(term, i).equals(bb)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
     }
 
     private void checkBranches() {
@@ -128,17 +114,8 @@ public class DeadCodePass {
     }
 
     private void mergeSinglePredecessorBlocks() {
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
-            if (term != null) {
-                int numSucc = LLVMGetNumSuccessors(term);
-                for (int i = 0; i < numSucc; i++) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
-                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
-                }
-            }
-        }
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
+
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (bb.equals(entry)) continue;
@@ -163,6 +140,21 @@ public class DeadCodePass {
                 }
             }
         }
+    }
+
+    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> getPredMap() {
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                }
+            }
+        }
+        return predMap;
     }
 }
 
