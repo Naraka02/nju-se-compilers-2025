@@ -28,26 +28,26 @@ public class DeadCodePass {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-        //removeTrivialBranches();
+        removeTrivialBranches();
     }
 
     private void removeTrivialBranches() {
-//        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-//            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
-//            if (term == null) continue;
-//            if (LLVMGetNumSuccessors(term) == 1) {
-//                LLVMValueRef first = LLVMGetFirstInstruction(bb);
-//                if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
-//                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
-//                    if (succ != null && !succ.equals(bb)) {
-//                        LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
-//                        LLVMInstructionEraseFromParent(term);
-//                        LLVMRemoveBasicBlockFromParent(bb);
-//                        optimized = true;
-//                    }
-//                }
-//            }
-//        }
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term == null) continue;
+            if (LLVMGetNumSuccessors(term) == 1) {
+                LLVMValueRef first = LLVMGetFirstInstruction(bb);
+                if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
+                    if (succ != null && !succ.equals(bb)) {
+                        LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
+                        LLVMInstructionEraseFromParent(term);
+                        LLVMRemoveBasicBlockFromParent(bb);
+                        optimized = true;
+                    }
+                }
+            }
+        }
 
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
