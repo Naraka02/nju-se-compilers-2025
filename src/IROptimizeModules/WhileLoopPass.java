@@ -94,7 +94,6 @@ public class WhileLoopPass {
 
         worklist.add(LLVMGetFirstInstruction(LLVMGetEntryBasicBlock(mainFunc)));
         while (!worklist.isEmpty()) {
-            System.out.println("Processing instruction: " + LLVMGetValueName(worklist.peek()).getString());
             LLVMValueRef inst = worklist.poll();
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
@@ -140,8 +139,8 @@ public class WhileLoopPass {
             List<LLVMBasicBlockRef> successors = cfg.get(current);
             if (successors != null) {
                 for (LLVMBasicBlockRef succ : successors) {
-                    if (visited.contains(succ)) {
-                        if (succ == current) {
+                    if (cfg.get(succ).contains(current)) {
+                        if (cfg.get(succ).size() == 1) {
                             continue;
                         }
                         loopHeaders.add(succ);
