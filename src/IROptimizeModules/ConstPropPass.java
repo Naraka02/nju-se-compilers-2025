@@ -224,7 +224,7 @@ public class ConstPropPass {
         String op2Name = LLVMGetValueName(op2).getString();
         System.out.println("Processing instruction: " + LLVMPrintValueToString(inst).getString());
         for (String key : vals.keySet()) {
-            System.out.println("  " + key + " = " + vals.get(key));
+            System.out.println("  " + key + " = " + (vals.get(key).isConst() ? vals.get(key).getConstant() : (vals.get(key).isNAC() ? "NAC" : "UNDEF")));
         }
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
