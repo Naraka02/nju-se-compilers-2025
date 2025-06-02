@@ -102,14 +102,13 @@ public class DeadCodePass {
 
     private void removeTrivialBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            System.out.println("Processing block: " + LLVMGetValueName(LLVMBasicBlockAsValue(bb)).getString());
             if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
 
             if (terminator.equals(firstInst) && LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
+                //LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
                 optimized = true;
             }
         }
