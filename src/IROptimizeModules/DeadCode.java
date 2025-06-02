@@ -107,7 +107,7 @@ public class DeadCode {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
 
-            if (LLVMIsATerminatorInst(firstInst) != null) {
+            if (LLVMIsATerminatorInst(firstInst) != null && LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
             }
