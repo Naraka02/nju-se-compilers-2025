@@ -159,7 +159,6 @@ public class WhileLoopPass {
         int opcode = LLVMGetInstructionOpcode(condition);
 
         if (opcode != LLVMICmp) {
-            System.out.println("Unsupported loop condition: " + LLVMGetValueName(condition).getString());
             loopInfo.isInfinite = true;
             return;
         }
@@ -203,10 +202,7 @@ public class WhileLoopPass {
 
     private void analyzeInductionVars(LoopInfo loopInfo) {
         for (LLVMBasicBlockRef bb : loopInfo.body) {
-            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb);
-                 inst != null;
-                 inst = LLVMGetNextInstruction(inst)) {
-
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                 int opcode = LLVMGetInstructionOpcode(inst);
                 if (LLVMIsABinaryOperator(inst) != null) {
                     String varName = LLVMGetValueName(inst).getString();
@@ -228,7 +224,6 @@ public class WhileLoopPass {
         }
     }
 
-
     private int analyzeStep(LLVMValueRef inst) {
         int opcode = LLVMGetInstructionOpcode(inst);
         if (opcode == LLVMAdd) {
@@ -243,7 +238,7 @@ public class WhileLoopPass {
 
     private void calculateTripCount(LoopInfo loopInfo) {
         if (loopInfo.isInfinite || loopInfo.step == 0) {
-            loopInfo.tripCount = -1; // 未知
+            loopInfo.tripCount = -1;
             return;
         }
 
@@ -277,6 +272,7 @@ public class WhileLoopPass {
     private void optimizeLoops() {
         for (LLVMBasicBlockRef header : loopHeaders) {
             LoopInfo loopInfo = loopInfoMap.get(header);
+            System.out.println(loopInfo.tripCount);
 
             if (loopInfo.tripCount == 0) {
                 optimizeUnreachableLoop(loopInfo);
