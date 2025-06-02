@@ -1,23 +1,20 @@
 int main() {
-    int x = 10;
-    int y = 20;
+    int a = 5;
+    int b = a * 2;  // 10
+    int c = b + 3;  // 13
+    int d = c - 8;  // 5
+    int e = d * d;  // 25
 
-    if (x < y) {  // 恒真
-        x = x * 2;  // 20
-        y = y / 2;  // 10
-    }
-
-    if (x > y) {  // 20>10→恒真
-        int z = x - y;  // 10
-        if (z == 10) {  // 恒真
-            x = z * 3;  // 30
-        } else {
-            y = z * 2;  // 死代码
+    {
+        int f = e + 10;  // 35
+        int g = f / 7;   // 5
+        int h = g * g;   // 25
+        {
+            int i = h - 20;  // 5
+            int j = i << 2;   // 20
+            int k = j | 0x0F; // 31
         }
     }
 
-    if (x == 30) {  // 恒真
-        return x + y;  // 30+10=40
-    }
-    return 0;
+    return a;  // 5
 }
