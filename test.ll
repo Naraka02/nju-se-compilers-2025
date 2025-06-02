@@ -1,32 +1,48 @@
 ; ModuleID = 'module'
 source_filename = "module"
 
+@SETTING = global i32 3
+@MAX_VALUE = global i32 10
+@MIN_VALUE = global i32 5
+
 define i32 @main() {
 mainEntry:
-  %counter = alloca i32, align 4
-  store i32 0, i32* %counter, align 4
-  %temp = alloca i32, align 4
-  store i32 0, i32* %temp, align 4
-  store i32 5, i32* %temp, align 4
+  %current = alloca i32, align 4
+  store i32 5, i32* %current, align 4
+  %result = alloca i32, align 4
+  store i32 0, i32* %result, align 4
   br label %WhileCond
 
-WhileCond:                                        ; preds = %IfTrue, %IfMerge, %IfFalse12, %mainEntry, %IfTrue18, %IfMerge13
-  %AccessLoad14 = load i32, i32* %counter, align 4
-  %LT = icmp slt i32 %AccessLoad14, 3
-  br i1 %LT, label %IfTrue18, label %WhileMerge
+WhileCond:                                        ; preds = %IfMerge21, %mainEntry
+  %AccessLoad1 = load i32, i32* %current, align 4
+  %LE = icmp sle i32 %AccessLoad1, 10
+  br i1 %LE, label %IfFalse11, label %WhileMerge
 
-IfTrue18:                                         ; preds = %WhileCond, %WhileLoop
-  %AccessLoad19 = load i32, i32* %temp, align 4
-  %Add21 = add i32 %AccessLoad19, 10
-  store i32 %Add21, i32* %temp, align 4
-  %AccessLoad30 = load i32, i32* %counter, align 4
-  %Add31 = add i32 %AccessLoad30, 1
-  store i32 %Add31, i32* %counter, align 4
+IfFalse11:                                        ; preds = %WhileLoop, %WhileCond, %IfFalse
+  %AccessLoad12 = load i32, i32* %current, align 4
+  %Mod = srem i32 %AccessLoad12, 2
+  %Eq13 = icmp eq i32 %Mod, 0
+  br i1 %Eq13, label %IfTrue14, label %IfFalse17
+
+IfTrue14:                                         ; preds = %IfFalse11
+  %AccessLoad15 = load i32, i32* %result, align 4
+  %Add16 = add i32 %AccessLoad15, 1
+  store i32 %Add16, i32* %result, align 4
+  br label %IfMerge21
+
+IfFalse17:                                        ; preds = %IfFalse11
+  %AccessLoad18 = load i32, i32* %result, align 4
+  %Mul19 = mul i32 %AccessLoad18, 2
+  store i32 %Mul19, i32* %result, align 4
+  br label %IfMerge21
+
+IfMerge21:                                        ; preds = %IfTrue8, %IfMerge, %IfFalse17, %IfTrue14, %IfMerge20, %IfTrue
+  %AccessLoad22 = load i32, i32* %current, align 4
+  %Add23 = add i32 %AccessLoad22, 1
+  store i32 %Add23, i32* %current, align 4
   br label %WhileCond
 
 WhileMerge:                                       ; preds = %WhileCond
-  %AccessLoad36 = load i32, i32* %temp, align 4
-  %Add37 = add i32 10, %AccessLoad36
-  %Add39 = add i32 %Add37, 3
-  ret i32 %Add39
+  %AccessLoad24 = load i32, i32* %result, align 4
+  ret i32 %AccessLoad24
 }

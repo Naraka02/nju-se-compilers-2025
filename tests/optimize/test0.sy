@@ -1,26 +1,21 @@
-int SETTING = 3;
-int MAX_VALUE = 10;
-int MIN_VALUE = 5;
+int LOG_LEVEL = 0; // 0 = no logging
+int MAX_COUNT = 5;
+int BASE_VALUE = 10;
 
 int main() {
-    int operation = 0;
-    int current = MIN_VALUE;
-    int result = 0;
+    int count = 0;
+    int sum = 0;
 
-    while (current <= MAX_VALUE) {
-        if (SETTING == 1) {
-            result = result + current;
-        } else if (SETTING == 2) {
-            result = result * current;
-        } else {
-            if (current % 2 == 0) {
-                result = result + 1;
-            } else {
-                result = result * 2;
-            }
+    while (count < MAX_COUNT) {
+        // 日志操作 - 死代码
+        if (LOG_LEVEL > 0) {
+            int temp = count * 10;
+            sum = sum - temp; // 无效操作
         }
-        current = current + 1;
+
+        sum = sum + (count * BASE_VALUE);
+        count = count + 1;
     }
 
-    return result;
+    return sum;
 }
