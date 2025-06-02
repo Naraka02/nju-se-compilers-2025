@@ -361,7 +361,7 @@ public class WhileLoopPass {
                 if (hasExit) break;
             }
             if (!hasExit) {
-                hasInfiniteLoop = true;
+                System.out.println("Infinite loop detected at header: " + LLVMGetValueName(header).getString());
             }
         }
     }
