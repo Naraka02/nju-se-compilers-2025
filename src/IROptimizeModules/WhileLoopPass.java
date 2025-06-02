@@ -12,6 +12,7 @@ public class WhileLoopPass {
     private final LLVMValueRef mainFunc;
     private final LLVMModuleRef module;
     private boolean optimized = false;
+    private boolean hasInfiniteLoop = false;
 
     private final Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> cfg = new HashMap<>();
     private final Set<LLVMBasicBlockRef> loopHeaders = new HashSet<>();
@@ -36,10 +37,10 @@ public class WhileLoopPass {
         buildCFG();
         getLoopHeaders();
         detectInfiniteLoops();
-        getLoopTripCount();
-        for (LLVMBasicBlockRef header : loopHeaders) {
-            System.out.println("LoopTripCount for header " + LLVMGetBasicBlockName(header).getString() + ": " + loopTripCount.getOrDefault(header, 0));
+        if (hasInfiniteLoop) {
+            return;
         }
+        getLoopTripCount();
         optimizeWhileLoop();
     }
 
@@ -98,7 +99,6 @@ public class WhileLoopPass {
             for (LLVMBasicBlockRef bb : loopHeaders) {
                 LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
                 if (inst.equals(terminator)) {
-                    System.out.println("Processing loop header: " + LLVMGetBasicBlockName(bb).getString());
                     if (!loopTripCount.containsKey(bb)) {
                         loopTripCount.put(bb, 0);
                     }
@@ -130,12 +130,10 @@ public class WhileLoopPass {
     private void getLoopHeaders() {
         loopHeaders.clear();
         Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
-        Set<LLVMBasicBlockRef> visited = new HashSet<>();
         queue.add(LLVMGetEntryBasicBlock(mainFunc));
 
         while (!queue.isEmpty()) {
             LLVMBasicBlockRef current = queue.poll();
-            visited.add(current);
 
             List<LLVMBasicBlockRef> successors = cfg.get(current);
             if (successors != null) {
@@ -363,7 +361,7 @@ public class WhileLoopPass {
                 if (hasExit) break;
             }
             if (!hasExit) {
-                loopHeaders.remove(header);
+                hasInfiniteLoop = true;
             }
         }
     }
