@@ -28,7 +28,8 @@ public class DeadCodePass {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-        //removeTrivialBranches();
+        removeTrivialBranches();
+        removeTrivialBlocks();
     }
 
     private void checkBranches() {
@@ -102,6 +103,33 @@ public class DeadCodePass {
 
     private void removeTrivialBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (LLVMIsABranchInst(terminator) == null) continue;
+
+            if (LLVMGetNumSuccessors(terminator) == 1) {
+                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
+                if (getPredecessorsCount(target) == 1) {
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
+                    }
+                    LLVMInstructionRemoveFromParent(terminator);
+
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, bb);
+
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilder(builder, inst);
+                    }
+                    optimized = true;
+                }
+            }
+        }
+    }
+
+    private void removeTrivialBlocks() {
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
@@ -111,34 +139,7 @@ public class DeadCodePass {
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
                 optimized = true;
             }
-
         }
-
-
-//        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-//            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-//            if (LLVMIsABranchInst(terminator) == null) continue;
-//
-//            if (LLVMGetNumSuccessors(terminator) == 1) {
-//                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-//                if (getPredecessorsCount(target) == 1) {
-//                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-//                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
-//                        instructionsToMove.add(inst);
-//                    }
-//                    LLVMInstructionRemoveFromParent(terminator);
-//
-//                    LLVMBuilderRef builder = LLVMCreateBuilder();
-//                    LLVMPositionBuilderAtEnd(builder, bb);
-//
-//                    for (LLVMValueRef inst : instructionsToMove) {
-//                        LLVMInstructionRemoveFromParent(inst);
-//                        LLVMInsertIntoBuilder(builder, inst);
-//                    }
-//                    optimized = true;
-//                }
-//            }
-//        }
     }
 
     private int getPredecessorsCount(LLVMBasicBlockRef block) {
