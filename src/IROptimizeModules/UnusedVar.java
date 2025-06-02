@@ -108,7 +108,7 @@ public class UnusedVar {
                 switch (opcode) {
                     case LLVMLoad:
                     case LLVMBr:
-                        System.out.println(op1Name);
+                    case LLVMRet:
                         if (op1Name.equals(varName)) {
                             count++;
                         }
@@ -128,7 +128,6 @@ public class UnusedVar {
                     case LLVMZExt:
                     case LLVMSExt:
                     case LLVMAlloca:
-                    case LLVMRet:
                         break;
                     default:
                         System.out.println("Unhandled instruction: " + LLVMGetValueName(inst).getString());
