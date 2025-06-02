@@ -227,6 +227,8 @@ public class ConstPropPass {
             case LLVMLoad:
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(op1)));
+                } else if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
+                    vals.put(instName, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1))));
                 } else if (vals.get(op1Name).isConst()) {
                     vals.put(instName, new Value(vals.get(op1Name).getConstant()));
                 } else if (vals.get(op1Name).isNAC()) {
@@ -254,6 +256,8 @@ public class ConstPropPass {
             case LLVMStore:
                 if (LLVMIsAConstantInt(op1) != null) {
                     vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(op1)));
+                }  else if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
+                    vals.put(op2Name, new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1))));
                 } else if (vals.get(op1Name).isConst()) {
                     vals.put(op2Name, new Value(vals.get(op1Name).getConstant()));
                 } else if (vals.get(op1Name).isNAC()) {

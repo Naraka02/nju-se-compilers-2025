@@ -2,19 +2,19 @@
 source_filename = "module"
 
 @i = global i32 0
-@max = global i32 0
+@max = global i32 5
 @count = global i32 0
 
 define i32 @main() {
 mainEntry:
   store i32 0, i32* @i, align 4
-  store i32 5, i32* @max, align 4
   store i32 0, i32* @count, align 4
   br label %WhileCond
 
 WhileCond:                                        ; preds = %WhileLoop, %mainEntry
   %AccessLoad = load i32, i32* @i, align 4
-  %LT = icmp slt i32 %AccessLoad, 5
+  %AccessLoad1 = load i32, i32* @max, align 4
+  %LT = icmp slt i32 %AccessLoad, %AccessLoad1
   br i1 %LT, label %WhileLoop, label %WhileMerge
 
 WhileLoop:                                        ; preds = %WhileCond
