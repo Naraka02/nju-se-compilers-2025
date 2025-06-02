@@ -2,6 +2,21 @@
 source_filename = "module"
 
 define i32 @main() {
-WhileCond1:
-  br label %WhileCond1
+mainEntry:
+  %i = alloca i32, align 4
+  store i32 0, i32* %i, align 4
+  br label %WhileCond
+
+WhileCond:                                        ; preds = %WhileLoop, %mainEntry
+  %AccessLoad = load i32, i32* %i, align 4
+  %GT = icmp sgt i32 %AccessLoad, 0
+  br i1 %GT, label %WhileLoop, label %WhileMerge
+
+WhileLoop:                                        ; preds = %WhileCond
+  store i32 20, i32* %i, align 4
+  br label %WhileCond
+
+WhileMerge:                                       ; preds = %WhileCond
+  %AccessLoad1 = load i32, i32* %i, align 4
+  ret i32 %AccessLoad1
 }
