@@ -15,7 +15,6 @@ public class ConstPropPass {
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
-    private final Set<LLVMValueRef> constGlobalVars = new HashSet<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -25,7 +24,6 @@ public class ConstPropPass {
     public ConstPropPass(LLVMModuleRef moduleRef) {
         this.module = moduleRef;
         this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
-        handleGlobalVars();
     }
 
     static class Value {
@@ -111,7 +109,6 @@ public class ConstPropPass {
                     long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
                     inVals.put(globalName, new Value((int) val));
                     outVals.put(globalName, new Value((int) val));
-
                 }
 
                 in.put(inst, inVals);
@@ -366,25 +363,6 @@ public class ConstPropPass {
     private void addEdge(LLVMValueRef from, LLVMValueRef to) {
         successors.computeIfAbsent(from, k -> new HashSet<>()).add(to);
         predecessors.computeIfAbsent(to, k -> new HashSet<>()).add(from);
-    }
-
-    private void handleGlobalVars() {
-        for (LLVMValueRef var = LLVMGetFirstGlobal(module); var!= null; var= LLVMGetNextGlobal(var)) {
-            int count = 0;
-            for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-                for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                    if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
-                        count++;
-                    } else if (LLVMGetInstructionOpcode(inst) == LLVMStore &&
-                            LLVMGetValueName(var).getString().equals(LLVMGetValueName(LLVMGetOperand(inst, 1)).getString())) {
-                        count++;
-                    }
-                }
-            }
-            if (count == 0) {
-                constGlobalVars.add(var);
-            }
-        }
     }
 }
 
