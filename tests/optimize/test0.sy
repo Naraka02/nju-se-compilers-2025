@@ -1,22 +1,35 @@
+int g1 = 5;
+int g2 = 10;
+
 int main() {
-    int a = 5;
-    int b = a * 2;
-    int c = b + 10;
-    int d = c - a;
-    int e = d / 5;
+    int a = g1;
+    int b = g2;
+    int c = a + b;
 
-    if (e > 2) {
-        int f = e * e;
-        int g = f + a;
-        int h = g - b;
-        int i = h / c;
+    {
+        int d = c * 2;
+        int e = d - a;
 
-        int temp1 = i * 2;
-        int temp2 = temp1 + 5;
-        int temp3 = temp2 - i;
+        if (e > 20) {
+            int f = e / 5;
+            int g = f + 10;
 
-        return temp3;
-    } else {
-        return 0;
+            {
+                int h = g * 2;
+                int i = h - f;
+
+                if (i < 30) {
+                    int j = i + 5;
+                    int unused1 = j * 3;
+                    return j;
+                } else {
+                    // 死代码
+                    int k = i - 5;
+                    return k;
+                }
+            }
+        } else {
+            return 0;
+        }
     }
 }
