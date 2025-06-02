@@ -1,26 +1,29 @@
-int INIT = 5;
-int STEP = 3;
-int THRESHOLD = 15;
+int MODE = 1;
+int VALUE_A = 5;
+int VALUE_B = 10;
 
 int main() {
-    int current = INIT;
-    int sum = 0;
+    int result = 0;
 
-    while (1) {
-        if (current < THRESHOLD) {
-            sum = sum + current;
-            current = current + STEP;
-        } else {
-            break;
-        }
+    if (MODE > 0) {
+        while (VALUE_B > VALUE_A) {
+            if (VALUE_A % 2 == 0) {
+                result = result + VALUE_A;
+            } else {
+                result = result + 1;
+            }
+            VALUE_A = VALUE_A + 1;
 
-        // 冗余检查
-        if (current <= THRESHOLD) {
-            // 继续
-        } else {
-            break;
+            // 冗余控制点
+            if (VALUE_A < VALUE_B) {
+                // 继续
+            }
         }
+    } else {
+        // 死代码分支
+        result = VALUE_B * 2;
     }
 
-    return sum;
+    // 全局变量修改后的状态
+    return result + MODE;
 }
