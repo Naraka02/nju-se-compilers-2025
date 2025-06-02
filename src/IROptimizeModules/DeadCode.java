@@ -118,7 +118,7 @@ public class DeadCode {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
-                if (getPredescessorsCount(target) == 1) {
+                if (getPredecessorsCount(target) == 1) {
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
                     for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
@@ -132,12 +132,13 @@ public class DeadCode {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilder(builder, inst);
                     }
+                    optimized = true;
                 }
             }
         }
     }
 
-    private int getPredescessorsCount(LLVMBasicBlockRef block) {
+    private int getPredecessorsCount(LLVMBasicBlockRef block) {
         int count = 0;
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
