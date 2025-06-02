@@ -29,7 +29,6 @@ public class DeadCodePass {
         checkBranches();
         removeUnreachableBlocks();
         removeTrivialBranches();
-        mergeSinglePredecessorBlocks();
     }
 
     private void removeTrivialBranches() {
@@ -49,6 +48,32 @@ public class DeadCodePass {
                 }
             }
         }
+
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
+        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (bb.equals(entry)) continue;
+            List<LLVMBasicBlockRef> preds = predMap.get(bb);
+            if (preds != null && preds.size() == 1) {
+                LLVMBasicBlockRef predBB = preds.get(0);
+                LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
+                if (predTerm == null) continue;
+                if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
+                    LLVMInstructionRemoveFromParent(predTerm);
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, predBB);
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
+                    }
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
+                    }
+                    optimized = true;
+                }
+            }
+        }
     }
 
     private void checkBranches() {
@@ -56,11 +81,10 @@ public class DeadCodePass {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (terminator == null) continue;
             int numSuccessors = LLVMGetNumSuccessors(terminator);
-            if (numSuccessors == 2 && LLVMIsAConstantInt(LLVMGetOperand(terminator, 0)) != null) {
-                long condValue = LLVMConstIntGetZExtValue(LLVMGetOperand(terminator, 0));
-                LLVMBasicBlockRef target = (condValue != 0) ?
-                        LLVMGetSuccessor(terminator, 0) :
-                        LLVMGetSuccessor(terminator, 1);
+            LLVMValueRef cond = LLVMGetOperand(terminator, 0);
+            if (numSuccessors == 2 && LLVMIsAConstantInt(cond) != null) {
+                long condValue = LLVMConstIntGetZExtValue(cond);
+                LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, condValue == 1 ? 0 : 1);
 
                 LLVMBuilderRef builder = LLVMCreateBuilder();
                 LLVMPositionBuilderAtEnd(builder, bb);
@@ -109,35 +133,6 @@ public class DeadCodePass {
         for (LLVMBasicBlockRef block : blocksToRemove) {
             LLVMRemoveBasicBlockFromParent(block);
             optimized = true;
-        }
-    }
-
-    private void mergeSinglePredecessorBlocks() {
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
-
-        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            if (bb.equals(entry)) continue;
-            List<LLVMBasicBlockRef> preds = predMap.get(bb);
-            if (preds != null && preds.size() == 1) {
-                LLVMBasicBlockRef predBB = preds.get(0);
-                LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
-                if (predTerm == null) continue;
-                if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
-                    LLVMInstructionRemoveFromParent(predTerm);
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, predBB);
-                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                        instructionsToMove.add(inst);
-                    }
-                    for (LLVMValueRef inst : instructionsToMove) {
-                        LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
-                    }
-                    optimized = true;
-                }
-            }
         }
     }
 
