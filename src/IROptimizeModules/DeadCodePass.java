@@ -29,7 +29,7 @@ public class DeadCodePass {
         checkBranches();
         removeUnreachableBlocks();
         removeTrivialBranches();
-        System.out.println("Removed " + unreachableBlocks.size() + " unreachable blocks.");
+        System.out.println("Removed ");
     }
 
     private void checkBranches() {
