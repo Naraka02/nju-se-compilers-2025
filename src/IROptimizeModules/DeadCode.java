@@ -115,6 +115,7 @@ public class DeadCode {
         }
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            System.out.println("Basic Block: " + LLVMGetBasicBlockName(bb).getString());
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
