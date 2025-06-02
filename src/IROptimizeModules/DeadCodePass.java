@@ -67,7 +67,7 @@ public class DeadCodePass {
         }
         if (!getUnreachableBlocks().isEmpty()) {
             for (LLVMBasicBlockRef bb : getUnreachableBlocks()) {
-                LLVMRemoveBasicBlockFromParent(bb);
+                System.out.println("Unreachable block found: " + LLVMGetBasicBlockName(bb).getString());
             }
             removeUnreachableBlocks();
         }
