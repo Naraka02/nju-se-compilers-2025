@@ -47,13 +47,16 @@ public class UnusedVar {
             for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
                 for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
                     int opcode = LLVMGetInstructionOpcode(inst);
+                    String varName = LLVMGetValueName(var).getString();
+                    String instName = LLVMGetValueName(inst).getString();
                     if (opcode == LLVMStore) {
                         LLVMValueRef operand = LLVMGetOperand(inst, 1);
-                        if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(operand).getString())) {
+                        String operandName = LLVMGetValueName(operand).getString();
+                        if (operandName.equals(varName)) {
                             toRemove.add(inst);
                         }
-                    } else if (!LLVMGetValueName(inst).getString().isEmpty()) {
-                        if (LLVMGetValueName(var).getString().equals(LLVMGetValueName(inst).getString())) {
+                    } else if (!instName.isEmpty()) {
+                        if (varName.equals(instName)) {
                             toRemove.add(inst);
                         }
                     }
@@ -62,8 +65,6 @@ public class UnusedVar {
         }
         for (LLVMValueRef inst : toRemove) {
             LLVMInstructionRemoveFromParent(inst);
-        }
-        if (!toRemove.isEmpty()) {
             optimized = true;
         }
     }

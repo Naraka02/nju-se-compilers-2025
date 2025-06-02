@@ -1,7 +1,14 @@
+int global_c = 0;
 int main() {
-    int i = 10;
-    while (i < 12) {
-        i = i - 1;
+    global_c = 15;
+    int i = 0;
+    while (i < 5) {
+        global_c = global_c + i;
+        i = i + 1;
     }
-    return i;
+    if (global_c > 20) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
