@@ -124,7 +124,6 @@ public class DeadCodePass {
 
         List<LLVMBasicBlockRef> unreachableBlocks = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            System.out.println("Checking block: " + LLVMGetBasicBlockName(bb).getString());
             if (!reachableBlocks.contains(bb)) {
                 unreachableBlocks.add(bb);
                 optimized = true;
