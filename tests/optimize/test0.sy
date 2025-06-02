@@ -1,21 +1,19 @@
-int main() {
-    int a = 5;
-    int b = 10;
-    int c = 0;
+int global_var = 100;
 
-    if (a < b) {
-        c = a + b;
-        if (c > 10) {
-            int d = c * 2;
-            if (d > 20) {
-                return d;
-            } else {
-                return 0;
-            }
-        } else {
-            return 1;
-        }
+int main() {
+    int x = 10;
+    int y = 20;
+    int z = x + y;
+    int w = z * 2;
+    int unused1 = 5;
+    int unused2 = unused1 + 1;
+
+    if (w > 50) {
+        int temp = w - 10;
+        int another_unused = temp + 5;
+        return temp;
     } else {
-        return 2;
+        int unused3 = 100;
+        return 0;
     }
 }
