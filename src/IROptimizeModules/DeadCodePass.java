@@ -118,11 +118,16 @@ public class DeadCodePass {
             }
         }
 
+       List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (!reachableBlocks.contains(bb)) {
-                LLVMDeleteBasicBlock(bb);
-                optimized = true;
+                blocksToRemove.add(bb);
             }
+        }
+
+        for (LLVMBasicBlockRef bb : blocksToRemove) {
+            LLVMDeleteBasicBlock(bb);
+            optimized = true;
         }
     }
 
