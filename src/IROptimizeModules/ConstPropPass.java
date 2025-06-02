@@ -297,7 +297,12 @@ public class ConstPropPass {
                 break;
             case LLVMZExt:
             case LLVMSExt:
-                Value extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                Value extVal;
+                if (LLVMIsAGlobalVariable(op1) != null && constGlobalVars.contains(op1)) {
+                    extVal =  new Value((int) LLVMConstIntGetZExtValue(LLVMGetInitializer(op1)));
+                } else {
+                    extVal = LLVMIsAConstant(op1) != null ? new Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                }
                 if (extVal.isConst()) {
                     vals.put(instName, new Value(extVal.getConstant()));
                 } else {
