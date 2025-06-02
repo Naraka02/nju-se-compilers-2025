@@ -1,14 +1,18 @@
-int INIT = 10;
-int STEP = 2;
-
 int main() {
-    int result = 0;
-    int current = INIT;
+    int a = 10;
+    int b = 20;
 
-    while (current < 20) {
-        result = result + current;
-        current = current + STEP;
+    if (a < b) {
+        // 真实分支
+        a = a + 5;
+    } else {
+        // 假分支
+        b = b + 5;
     }
 
-    return result;
+    // 冗余控制块
+    if (1) {
+        return a + b;
+    }
+    return 0;
 }
