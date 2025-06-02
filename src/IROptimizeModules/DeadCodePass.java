@@ -110,6 +110,7 @@ public class DeadCodePass {
             if (terminator.equals(firstInst) && LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
+                System.out.println("mark");
                 optimized = true;
             }
         }
