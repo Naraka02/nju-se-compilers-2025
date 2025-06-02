@@ -1,8 +1,14 @@
-int mutableGlobal = 5;
+int GLOBAL_VAR = 10;
 
 int main() {
-    int a = mutableGlobal + 1;
-    mutableGlobal = 10;
-    int b = mutableGlobal * 2;
-    return a + b;
+    int a = 5;
+    int result = 0;
+
+    if (a < 3) {
+        // 死代码分支
+        result = GLOBAL_VAR * a;
+        GLOBAL_VAR = 20;
+    }
+
+    return GLOBAL_VAR + result;
 }
