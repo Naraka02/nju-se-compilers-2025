@@ -1,19 +1,17 @@
 int main() {
-    int a = 1;
-    int b = 2;
-    int c = 3;
+    int x = 0;
 
-    if (a < b) {         // 恒真
-        if (b > c) {     // 恒假
-            int x = 10;  // 死代码
-        } else {
-            if (c > a + b) {  // 3>3? 恒假
-                int y = 20;    // 死代码
-            } else {
-                c = c * 2;    // 6
-            }
+    while (x < 5) {
+        x = x + 1;
+        if (x == 3) {
+            break;
         }
     }
 
-    return a + b + c;  // 1+2+6=9
+    if (x > 10) {  // 恒假
+        int y = x * 2;  // 死代码中的伪活跃变量
+        return y;
+    }
+
+    return x;  // 3
 }
