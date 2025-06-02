@@ -29,7 +29,6 @@ public class DeadCodePass {
         checkBranches();
         removeUnreachableBlocks();
         removeTrivialBranches();
-        System.out.println("Removed ");
     }
 
     private void checkBranches() {
@@ -103,6 +102,7 @@ public class DeadCodePass {
 
     private void removeTrivialBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            System.out.println("Processing block: " + LLVMGetValueName(LLVMBasicBlockAsValue(bb)).getString());
             if (bb.equals(LLVMGetFirstBasicBlock(mainFunc))) continue;
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
