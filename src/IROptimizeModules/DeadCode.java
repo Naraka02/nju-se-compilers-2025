@@ -32,8 +32,8 @@ public class DeadCode {
             while (removeUnreachableBlocks()) {
                 changed = true;
             }
-            //changed |= removeRedundantBranches();
-            //changed |= mergeSinglePredecessorBlocks();
+            changed |= removeRedundantBranches();
+            changed |= mergeSinglePredecessorBlocks();
             if (changed) optimized = true;
         } while (changed);
     }
@@ -58,17 +58,17 @@ public class DeadCode {
             }
         }
 
-        for (LLVMBasicBlockRef bb2 = LLVMGetFirstBasicBlock(mainFunc); bb2 != null; bb2 = LLVMGetNextBasicBlock(bb2)) {
-            LLVMValueRef term2 = LLVMGetBasicBlockTerminator(bb2);
-            if (term2 == null) continue;
-            if (LLVMGetNumSuccessors(term2) == 1) {
-                LLVMValueRef first2 = LLVMGetFirstInstruction(bb2);
-                if (first2 != null && first2.equals(term2) && LLVMGetNextInstruction(first2) == null) {
-                    LLVMBasicBlockRef succ2 = LLVMGetSuccessor(term2, 0);
-                    if (succ2 != null && !succ2.equals(bb2)) {
-                        LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb2), LLVMBasicBlockAsValue(succ2));
-                        LLVMInstructionEraseFromParent(term2);
-                        LLVMRemoveBasicBlockFromParent(bb2);
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term == null) continue;
+            if (LLVMGetNumSuccessors(term) == 1) {
+                LLVMValueRef first = LLVMGetFirstInstruction(bb);
+                if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
+                    if (succ != null && !succ.equals(bb) && hasPred(bb)) {
+                        LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
+                        LLVMInstructionEraseFromParent(term);
+                        LLVMRemoveBasicBlockFromParent(bb);
                         localOpt = true;
                     }
                 }
@@ -76,6 +76,21 @@ public class DeadCode {
         }
         optimized = optimized || localOpt;
         return localOpt;
+    }
+
+    private boolean hasPred(LLVMBasicBlockRef bb) {
+        for (LLVMBasicBlockRef pred = LLVMGetFirstBasicBlock(mainFunc); pred != null; pred = LLVMGetNextBasicBlock(pred)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(pred);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    if (LLVMGetSuccessor(term, i).equals(bb)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private boolean markUnreachableBlocks() {

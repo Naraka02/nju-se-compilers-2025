@@ -20,7 +20,7 @@ public class IROptimizer {
             constProp.run();
             unusedVar.run();
             deadCode.run();
-            //whileLoopPass.run();
+            whileLoopPass.run();
             optimized = constProp.isOptimized() || unusedVar.isOptimized() || deadCode.isOptimized()
                     || whileLoopPass.isOptimized();
         } while (optimized);
