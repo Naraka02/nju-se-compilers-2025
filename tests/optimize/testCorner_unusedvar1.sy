@@ -1,7 +1,0 @@
-int main() {
-    // 未使用的变量 x，应当被删除
-    int x;
-    x = 5;
-    return 0;
-}
-

@@ -1,12 +1,18 @@
-int g = 42;
 int main() {
-    // 测试常量传播对全局变量的处理
-    int x = g + 3;    // 45
-    int y = x * 2;    // 90
-    if (y == 90) {
-        return 1;
-    } else {
-        return 0;
-    }
-}
+    int a = 2147483647; // INT_MAX
+    int b = a - 1000000000;
+    int c = b * 2;
+    int d = c / 3;
 
+    if (d > 100000000) { // 恒真
+        if (a > d) {     // 恒真
+            if (b < a) { // 恒真
+                int e = d + 1000;
+                if (e % 5 == 0) { // 恒真
+                    return e / 5;
+                }
+            }
+        }
+    }
+    return 0;
+}
