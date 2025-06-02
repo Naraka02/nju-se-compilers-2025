@@ -102,13 +102,13 @@ public class UnusedVar {
                 int opcode = LLVMGetInstructionOpcode(inst);
                 LLVMValueRef op1 = LLVMGetOperand(inst, 0);
                 LLVMValueRef op2 = LLVMGetOperand(inst, 1);
-                String instName = LLVMGetValueName(inst).getString();
                 String op1Name = LLVMGetValueName(op1).getString();
                 String op2Name = LLVMGetValueName(op2).getString();
                 String varName = LLVMGetValueName(var).getString();
                 switch (opcode) {
                     case LLVMLoad:
                     case LLVMBr:
+                        System.out.println(op1Name);
                         if (op1Name.equals(varName)) {
                             count++;
                         }
