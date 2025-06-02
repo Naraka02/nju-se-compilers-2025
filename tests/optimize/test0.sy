@@ -1,19 +1,8 @@
-int MAX_VALUE = 100;
-int MIN_VALUE = 10;
+int mutableGlobal = 5;
 
 int main() {
-    int counter = 0;
-    int sum = 0;
-
-    while (counter < MAX_VALUE) {
-        if (counter < MIN_VALUE) {
-            counter = counter + 1;
-            continue;
-        }
-
-        sum = sum + counter;
-        counter = counter + 1;
-    }
-
-    return sum;
+    int a = mutableGlobal + 1;
+    mutableGlobal = 10;
+    int b = mutableGlobal * 2;
+    return a + b;
 }
