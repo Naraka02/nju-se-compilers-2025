@@ -120,18 +120,17 @@ public class DeadCode {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 if (getPredecessorsCount(target) == 1) {
                     List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(target); inst != null; inst = LLVMGetNextInstruction(inst)) {
                         instructionsToMove.add(inst);
                     }
-//                    LLVMInstructionRemoveFromParent(terminator);
-//
-//                    LLVMBuilderRef builder = LLVMCreateBuilder();
-//                    LLVMPositionBuilderAtEnd(builder, bb);
+                    LLVMInstructionRemoveFromParent(terminator);
+
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, bb);
 
                     for (LLVMValueRef inst : instructionsToMove) {
-//                        LLVMInstructionRemoveFromParent(inst);
-//                        LLVMInsertIntoBuilder(builder, inst);
-                        System.out.println("Removing trivial branch: " + LLVMGetValueName(inst).getString());
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilder(builder, inst);
                     }
                     optimized = true;
                 }
