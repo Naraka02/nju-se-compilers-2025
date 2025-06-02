@@ -117,6 +117,7 @@ public class DeadCode {
 
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (LLVMIsABranchInst(terminator) == null) continue;
             if (LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 if (getPredecessorsCount(target) == 1) {
