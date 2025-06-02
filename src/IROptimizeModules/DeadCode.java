@@ -110,7 +110,7 @@ public class DeadCode {
             System.out.println(LLVMPrintValueToString(terminator).getString());
             System.out.println(firstInst == terminator);
 
-            if (firstInst == terminator) {
+            if (LLVMIsATerminatorInst(firstInst) != null) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
             }
