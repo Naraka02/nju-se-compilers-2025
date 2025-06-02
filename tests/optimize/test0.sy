@@ -1,7 +1,7 @@
-int GLOBAL_CONST = 10;
+int UNUSED_GLOBAL = 42;
+int USED_GLOBAL = 5;
 
 int main() {
-    int a = GLOBAL_CONST * 2;
-    int b = a + GLOBAL_CONST;
-    return b;
+    int result = USED_GLOBAL * 2;
+    return result;
 }
