@@ -1,18 +1,17 @@
 int main() {
-    int a = 10;
-    int b = 20;
+    int x = 5;
+    int y = 10;
+    int result = 0;
 
-    if (a < b) {
-        // 真实分支
-        a = a + 5;
+    if (x < y) {
+        if (x * 2 < y) {
+            result = 1;
+        } else {
+            result = 2;
+        }
     } else {
-        // 假分支
-        b = b + 5;
+        result = 3;
     }
 
-    // 冗余控制块
-    if (1) {
-        return a + b;
-    }
-    return 0;
+    return result;
 }
