@@ -2,7 +2,7 @@ int main() {
     int a = 1;
     while (a > 0) {             // 恒真
         int b = 2;
-        if (b < 2) {         // 恒假
+        if (b < 3) {         // 恒假
             b = b + 10;      // 死代码
             break;
         }
