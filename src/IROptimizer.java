@@ -27,9 +27,6 @@ public class IROptimizer {
                     || whileLoopPass.isOptimized();
         } while (optimized);
 
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(LLVMGetFirstFunction(module.getRef())); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            System.out.println("Basic Block: " + LLVMGetBasicBlockName(bb).getString());
-        }
         return module;
     }
 }
