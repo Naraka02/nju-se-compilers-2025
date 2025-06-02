@@ -1,7 +1,10 @@
 int main() {
-    int a = 1;
-    if (0) {          // 条件为 false
-        a = 100;      // 死代码
+    int a = 5;
+    int b = 10;
+    if (a < b) {        // 条件恒真
+        int c = a * b;  // 50
+    } else {
+        int d = 100;    // 死代码
     }
-    return a;
+    return a + 1;       // 6
 }
