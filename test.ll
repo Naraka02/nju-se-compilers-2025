@@ -1,9 +1,15 @@
-; ModuleID = 'module'
-source_filename = "module"
-
-@g = global i32 42
-
-define i32 @main() {
-mainEntry:
-  ret i32 1
+int main() {
+    int a = 100;
+    int b = (a * 3 - 50) / 2; // (300-50)/2=125
+    int c = b + a * 2;        // 125+200=325
+    int d = (c - 25) * 3 / 5; // (300)*3/5=180
+    int e = d % 100;          // 80
+    int f = e * 2 + 10;       // 170
+    
+    if (f == 170) { // 恒真
+        int g = f / 10 - 5; // 17-5=12
+        int h = g * g;      // 144
+        return h + 1;       // 145
+    }
+    return 0;
 }
