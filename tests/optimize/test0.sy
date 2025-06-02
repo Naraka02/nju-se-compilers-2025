@@ -1,15 +1,17 @@
-int GLOBAL_CONST = 5;
-int GLOBAL_MUTABLE = 10;
+int FLAG = 1;
+int VALUE_A = 10;
+int VALUE_B = 20;
 
 int main() {
-    int sum = 0;
-    int i = 0;
+    int result = 0;
 
-    while (i < GLOBAL_CONST) {
-        sum = sum + GLOBAL_MUTABLE;
-        i = i + 1;
+    if (FLAG > 0) {
+        result = VALUE_A * VALUE_A;
+        FLAG = 0;
+    } else {
+        result = VALUE_B * VALUE_B;
+        FLAG = 1;
     }
 
-    GLOBAL_MUTABLE = 20;
-    return sum;
+    return result + FLAG;
 }
