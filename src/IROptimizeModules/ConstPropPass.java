@@ -15,7 +15,6 @@ public class ConstPropPass {
     Map<LLVMValueRef, Map<String, Value>> out = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> predecessors = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
-    private final Set<LLVMValueRef> constGlobalVars = new HashSet<>();
     private boolean optimized = false;
 
     public boolean isOptimized() {
@@ -382,7 +381,9 @@ public class ConstPropPass {
                 }
             }
             if (count == 0) {
-                constGlobalVars.add(var);
+                long initVal = LLVMConstIntGetZExtValue(LLVMGetInitializer(var));
+                LLVMValueRef constInst = LLVMConstInt(LLVMTypeOf(var), initVal, 0);
+                LLVMReplaceAllUsesWith(var, constInst);
             }
         }
     }
