@@ -28,8 +28,8 @@ public class DeadCodePass {
         optimized = false;
         checkBranches();
         removeUnreachableBlocks();
-        System.out.println("DeadCodePass: Checking branches and removing unreachable blocks");
         removeTrivialBranches();
+        System.out.println("Removed " + unreachableBlocks.size() + " unreachable blocks.");
     }
 
     private void checkBranches() {
