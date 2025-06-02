@@ -1,21 +1,22 @@
-int MAX_ITER = 10;
-int STEP = 2;
+int UNUSED_GLOBAL = 5;
+int VALUE_A = 10;
+int VALUE_B = 20;
 
 int main() {
-    int sum = 0;
-    int count = 0;
+    int result;
+    int flag = 1;
 
-    while (count < MAX_ITER) {
-        sum = sum + count;
-        count = count + STEP;
-
-        // 冗余条件检查
-        if (count < MAX_ITER) {
-            // 继续循环
-        } else {
-            // 跳出循环
-        }
+    if (flag > 0) {
+        result = VALUE_A;
+    } else {
+        // 死代码分支
+        result = VALUE_B;
+        VALUE_A = VALUE_B;  // 不会执行
     }
 
-    return sum;
+    // 冗余跳转点
+    if (1) {
+        return result;
+    }
+    return 0;
 }
