@@ -41,13 +41,13 @@ IfFalse17:                                        ; preds = %IfFalse
 IfMerge:                                          ; preds = %IfFalse17, %IfTrue14
   br label %IfMerge20
 
-IfMerge20:                                        ; preds = %IfMerge
+IfMerge20:                                        ; preds = %IfMerge, %IfTrue8
   %AccessLoad22 = load i32, i32* %current, align 4
   %Add23 = add i32 %AccessLoad22, 1
   store i32 %Add23, i32* %current, align 4
   br label %WhileCond
 
-IfMerge21:                                        ; preds = <null operand!>
+IfMerge21:                                        ; preds = <null operand!>, %IfTrue
 
 WhileMerge:                                       ; preds = %WhileCond
   %AccessLoad24 = load i32, i32* %result, align 4
