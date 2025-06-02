@@ -107,7 +107,6 @@ public class DeadCodePass {
             LLVMValueRef firstInst = LLVMGetFirstInstruction(bb);
 
             if (terminator.equals(firstInst) && LLVMGetNumSuccessors(terminator) == 1) {
-                System.out.println("Removing trivial branch in block: " + LLVMGetBasicBlockName(bb).getString());
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(target));
                 optimized = true;
