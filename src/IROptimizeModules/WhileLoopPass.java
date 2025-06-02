@@ -1,11 +1,8 @@
 package IROptimizeModules;
 
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
-import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
 import org.bytedeco.llvm.LLVM.LLVMModuleRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
-import org.llvm4j.llvm4j.BasicBlock;
-import org.llvm4j.llvm4j.Module;
 
 import java.util.*;
 
@@ -38,6 +35,7 @@ public class WhileLoopPass {
         initialize();
         buildCFG();
         getLoopHeaders();
+        detectInfiniteLoops();
         getLoopTripCount();
         for (LLVMBasicBlockRef header : loopHeaders) {
             System.out.println("LoopTripCount for header " + LLVMGetBasicBlockName(header).getString() + ": " + loopTripCount.getOrDefault(header, 0));
@@ -327,6 +325,49 @@ public class WhileLoopPass {
                 return new ConstProp.Value(vx.getConstant() ^ vy.getConstant());
             default:
                 return ConstProp.Value.UNDEF;
+        }
+    }
+
+    private void detectInfiniteLoops() {
+        for (LLVMBasicBlockRef header : loopHeaders) {
+            Set<LLVMBasicBlockRef> loopBody = new HashSet<>();
+            Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+            // 找到所有指向 header 的回边前驱
+            for (LLVMBasicBlockRef bb : cfg.keySet()) {
+                if (cfg.get(bb).contains(header)) {
+                    loopBody.add(bb);
+                    queue.add(bb);
+                }
+            }
+            loopBody.add(header);
+            // 扩展自然环节点集合
+            while (!queue.isEmpty()) {
+                LLVMBasicBlockRef node = queue.poll();
+                for (LLVMBasicBlockRef bb : cfg.keySet()) {
+                    if (cfg.get(bb).contains(node) && !loopBody.contains(bb)) {
+                        loopBody.add(bb);
+                        queue.add(bb);
+                    }
+                }
+            }
+            // 检查是否存在环外出口
+            boolean hasExit = false;
+            for (LLVMBasicBlockRef node : loopBody) {
+                List<LLVMBasicBlockRef> succs = cfg.get(node);
+                if (succs != null) {
+                    for (LLVMBasicBlockRef succ : succs) {
+                        if (!loopBody.contains(succ)) {
+                            hasExit = true;
+                            break;
+                        }
+                    }
+                }
+                if (hasExit) break;
+            }
+            if (!hasExit) {
+                System.out.println("Detected infinite loop at header "
+                    + LLVMGetBasicBlockName(header).getString());
+            }
         }
     }
 }
