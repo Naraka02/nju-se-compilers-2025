@@ -73,7 +73,35 @@ int main() {
         j = j + 1;
     }
 
+    // 三重循环：统计1到u范围内i+j+k<=u的解数
+    int u = 20;
+    int countTriples = 0;
+    int a2 = 1;
+    while (a2 <= u) {
+        int b2 = 1;
+        while (b2 <= u) {
+            int c2 = 1;
+            while (c2 <= u) {
+                if (a2 + b2 + c2 <= u) {
+                    countTriples = countTriples + 1;
+                }
+                c2 = c2 + 1;
+            }
+            b2 = b2 + 1;
+        }
+        a2 = a2 + 1;
+    }
+
+    // 位运算：左移和右移异或累加
+    int limitBits2 = 16;
+    int x2 = 0;
+    int sumShift = 0;
+    while (x2 < limitBits2) {
+        sumShift = sumShift + ((x2 << 1) ^ (x2 >> 1));
+        x2 = x2 + 1;
+    }
+
     // 聚合所有结果
-    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd;
+    int result = prime_sum + gcd + lcm + factorial + steps + sumSquares + oddProd + countTriples + sumShift;
     return result;
 }
