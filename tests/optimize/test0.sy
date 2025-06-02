@@ -1,18 +1,17 @@
 int main() {
-    int x = 0;
-    int y = 10;
+    int a = 5;
+    int b = 10;
+    int c = 0;
 
-    while (y > 0) {
-        x = x + 1;
-        y = y - 1;
-
-        if (x == 5) {
-            int z = y * 2;  // 第5次：z=10
-            break;          // 提前退出
-        }
+    if (a < b) {  // 恒真
+        c = a + b;  // 15
+    } else {
+        c = a * b;  // 死代码
     }
 
-    // 循环后不可达代码
-    int dead = x + y;
-    return dead;  // 实际返回z?
+    int d = c * 2;  // 30
+    return d;
+
+    // 后续死代码
+    int unused = d + 100;
 }
