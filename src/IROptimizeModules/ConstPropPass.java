@@ -1,16 +1,14 @@
 package IROptimizeModules;
 
 import org.bytedeco.llvm.LLVM.LLVMBasicBlockRef;
-import org.bytedeco.llvm.LLVM.LLVMBuilderRef;
 import org.bytedeco.llvm.LLVM.LLVMModuleRef;
 import org.bytedeco.llvm.LLVM.LLVMValueRef;
-import org.llvm4j.llvm4j.Module;
 
 import java.util.*;
 
 import static org.bytedeco.llvm.global.LLVM.*;
 
-public class ConstProp {
+public class ConstPropPass {
     private final LLVMValueRef mainFunc;
     private final LLVMModuleRef module;
     Map<LLVMValueRef, Map<String, Value>> in = new HashMap<>();
@@ -24,7 +22,7 @@ public class ConstProp {
         return optimized;
     }
 
-    public ConstProp(LLVMModuleRef moduleRef) {
+    public ConstPropPass(LLVMModuleRef moduleRef) {
         this.module = moduleRef;
         this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
         handleGlobalVars();

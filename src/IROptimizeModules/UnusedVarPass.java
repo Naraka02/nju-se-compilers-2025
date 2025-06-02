@@ -11,7 +11,7 @@ import java.util.Set;
 
 import static org.bytedeco.llvm.global.LLVM.*;
 
-public class UnusedVar {
+public class UnusedVarPass {
     private final LLVMValueRef mainFunc;
     private final LLVMModuleRef moduleRef;
     private final Set<LLVMValueRef> allVars = new HashSet<>();
@@ -21,7 +21,7 @@ public class UnusedVar {
         return optimized;
     }
 
-    public UnusedVar(LLVMModuleRef moduleRef) {
+    public UnusedVarPass(LLVMModuleRef moduleRef) {
         this.moduleRef = moduleRef;
         this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
     }

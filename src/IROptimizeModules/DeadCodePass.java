@@ -10,7 +10,7 @@ import java.util.*;
 import static org.bytedeco.llvm.global.LLVM.*;
 import static org.bytedeco.llvm.global.LLVM.LLVMRemoveBasicBlockFromParent;
 
-public class DeadCode {
+public class DeadCodePass {
     private final LLVMValueRef mainFunc;
     private final LLVMModuleRef moduleRef;
     private boolean optimized = false;
@@ -19,7 +19,7 @@ public class DeadCode {
         return optimized;
     }
 
-    public DeadCode(LLVMModuleRef moduleRef) {
+    public DeadCodePass(LLVMModuleRef moduleRef) {
         this.moduleRef = moduleRef;
         this.mainFunc = LLVMGetNamedFunction(moduleRef, "main");
     }
@@ -34,7 +34,7 @@ public class DeadCode {
     private void checkBranches() {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
-            if (terminator == null) continue;
+            if (LLVMIsABranchInst(terminator) == null) continue;
 
             int numSuccessors = LLVMGetNumSuccessors(terminator);
             if (numSuccessors == 2) {
@@ -65,8 +65,7 @@ public class DeadCode {
             LLVMRemoveBasicBlockFromParent(bb);
             optimized = true;
         }
-        unreachableBlocks = getUnreachableBlocks();
-        if (!unreachableBlocks.isEmpty()) {
+        if (!getUnreachableBlocks().isEmpty()) {
             removeUnreachableBlocks();
         }
     }
@@ -81,7 +80,7 @@ public class DeadCode {
             LLVMBasicBlockRef current = queue.poll();
             reachableBlocks.add(current);
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(current);
-            if (terminator != null) {
+            if (LLVMIsABranchInst(terminator) != null) {
                 int numSuccessors = LLVMGetNumSuccessors(terminator);
                 for (int i = 0; i < numSuccessors; i++) {
                     LLVMBasicBlockRef successor = LLVMGetSuccessor(terminator, i);
@@ -118,6 +117,7 @@ public class DeadCode {
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
             if (LLVMIsABranchInst(terminator) == null) continue;
+
             if (LLVMGetNumSuccessors(terminator) == 1) {
                 LLVMBasicBlockRef target = LLVMGetSuccessor(terminator, 0);
                 if (getPredecessorsCount(target) == 1) {

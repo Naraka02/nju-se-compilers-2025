@@ -30,8 +30,8 @@ Current thread (0x000079e1e8015800):  JavaThread "main" [_thread_in_native, id=5
 Stack: [0x000079e1f0d00000,0x000079e1f0e00000],  sp=0x000079e1f0dfe6c8,  free space=1017k
 Native frames: (J=compiled Java code, A=aot compiled Java code, j=interpreted, Vv=VM code, C=native code)
 C  [libLLVM-13.so+0xcbae90]  llvm::Instruction::getNumSuccessors() const+0x0
-j  IROptimizeModules.DeadCode.removeTrivialBranches()V+105
-j  IROptimizeModules.DeadCode.run()V+14
+j  IROptimizeModules.DeadCodePass.removeTrivialBranches()V+105
+j  IROptimizeModules.DeadCodePass.run()V+14
 j  IROptimizer.optimize(Lorg/llvm4j/llvm4j/Module;)Lorg/llvm4j/llvm4j/Module;+65
 j  IRGenerator.generateIR(Ljava/io/File;)V+13
 j  Main.main([Ljava/lang/String;)V+126
@@ -45,8 +45,8 @@ C  [libc.so.6+0x9caa4]
 
 Java frames: (J=compiled Java code, j=interpreted, Vv=VM code)
 j  org.bytedeco.llvm.global.LLVM.LLVMGetNumSuccessors(Lorg/bytedeco/llvm/LLVM/LLVMValueRef;)I+0
-j  IROptimizeModules.DeadCode.removeTrivialBranches()V+105
-j  IROptimizeModules.DeadCode.run()V+14
+j  IROptimizeModules.DeadCodePass.removeTrivialBranches()V+105
+j  IROptimizeModules.DeadCodePass.run()V+14
 j  IROptimizer.optimize(Lorg/llvm4j/llvm4j/Module;)Lorg/llvm4j/llvm4j/Module;+65
 j  IRGenerator.generateIR(Ljava/io/File;)V+13
 j  Main.main([Ljava/lang/String;)V+126

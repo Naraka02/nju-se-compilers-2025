@@ -18,7 +18,7 @@ public class WhileLoopPass {
     private final Set<LLVMBasicBlockRef> loopHeaders = new HashSet<>();
     private final Map<LLVMBasicBlockRef, Integer> loopTripCount = new HashMap<>();
 
-    Map<String, ConstProp.Value> values = new HashMap<>();
+    Map<String, ConstPropPass.Value> values = new HashMap<>();
     Map<LLVMValueRef, Set<LLVMValueRef>> successors = new HashMap<>();
     private final Set<LLVMValueRef> constGlobalVars = new HashSet<>();
 
@@ -64,7 +64,7 @@ public class WhileLoopPass {
                 String instName = LLVMGetValueName(inst).getString();
 
                 if (!instName.isEmpty()) {
-                    values.put(instName, ConstProp.Value.getUNDEF());
+                    values.put(instName, ConstPropPass.Value.getUNDEF());
                 }
 
                 int numOperands = LLVMGetNumOperands(inst);
@@ -72,17 +72,17 @@ public class WhileLoopPass {
                     LLVMValueRef operand = LLVMGetOperand(inst, i);
                     String operandName = LLVMGetValueName(operand).getString();
                     if (!operandName.isEmpty() && LLVMIsABasicBlock(operand) == null) {
-                        values.putIfAbsent(operandName, ConstProp.Value.getUNDEF());
+                        values.putIfAbsent(operandName, ConstPropPass.Value.getUNDEF());
                     }
                 }
 
                 for (LLVMValueRef value = LLVMGetFirstGlobal(module); value != null; value = LLVMGetNextGlobal(value)) {
                     String globalName = LLVMGetValueName(value).getString();
                     if (!constGlobalVars.contains(value) && !globalName.isEmpty()) {
-                        values.putIfAbsent(globalName, ConstProp.Value.getUNDEF());
+                        values.putIfAbsent(globalName, ConstPropPass.Value.getUNDEF());
                     } else if (constGlobalVars.contains(value)) {
                         long val = LLVMConstIntGetZExtValue(LLVMGetInitializer(value));
-                        values.putIfAbsent(globalName, new ConstProp.Value((int) val));
+                        values.putIfAbsent(globalName, new ConstPropPass.Value((int) val));
                     }
                 }
             }
@@ -206,8 +206,8 @@ public class WhileLoopPass {
         }
     }
 
-    private Map<String, ConstProp.Value> transfer(LLVMValueRef inst, Map<String, ConstProp.Value> inVals) {
-        Map<String, ConstProp.Value> vals = new HashMap<>(inVals);
+    private Map<String, ConstPropPass.Value> transfer(LLVMValueRef inst, Map<String, ConstPropPass.Value> inVals) {
+        Map<String, ConstPropPass.Value> vals = new HashMap<>(inVals);
         LLVMValueRef op1 = LLVMGetOperand(inst, 0);
         LLVMValueRef op2 = LLVMGetOperand(inst, 1);
         String instName = LLVMGetValueName(inst).getString();
@@ -216,13 +216,13 @@ public class WhileLoopPass {
         switch (LLVMGetInstructionOpcode(inst)) {
             case LLVMLoad:
                 if (LLVMIsAConstantInt(op1) != null) {
-                    vals.put(instName, new ConstProp.Value((int) LLVMConstIntGetZExtValue(op1)));
+                    vals.put(instName, new ConstPropPass.Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (vals.get(op1Name).isConst()) {
-                    vals.put(instName, new ConstProp.Value(vals.get(op1Name).getConstant()));
+                    vals.put(instName, new ConstPropPass.Value(vals.get(op1Name).getConstant()));
                 } else if (vals.get(op1Name).isNAC()) {
-                    vals.put(instName, ConstProp.Value.NAC);
+                    vals.put(instName, ConstPropPass.Value.NAC);
                 } else {
-                    vals.put(instName, ConstProp.Value.UNDEF);
+                    vals.put(instName, ConstPropPass.Value.UNDEF);
                 }
                 break;
             case LLVMAdd:
@@ -231,45 +231,45 @@ public class WhileLoopPass {
             case LLVMSDiv:
             case LLVMSRem:
             case LLVMXor:
-                ConstProp.Value vx = LLVMIsAConstant(op1) != null ? new ConstProp.Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                ConstProp.Value vy = LLVMIsAConstant(op2) != null ? new ConstProp.Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
+                ConstPropPass.Value vx = LLVMIsAConstant(op1) != null ? new ConstPropPass.Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                ConstPropPass.Value vy = LLVMIsAConstant(op2) != null ? new ConstPropPass.Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
                 if (vx.isConst() && vy.isConst()) {
                     vals.put(instName, evaluateBinaryOp(inst, vx, vy));
                 } else if (vx.isNAC() || vy.isNAC()) {
-                    vals.put(instName, ConstProp.Value.NAC);
+                    vals.put(instName, ConstPropPass.Value.NAC);
                 } else {
-                    vals.put(instName, ConstProp.Value.UNDEF);
+                    vals.put(instName, ConstPropPass.Value.UNDEF);
                 }
                 break;
             case LLVMStore:
                 if (LLVMIsAConstantInt(op1) != null) {
-                    vals.put(op2Name, new ConstProp.Value((int) LLVMConstIntGetZExtValue(op1)));
+                    vals.put(op2Name, new ConstPropPass.Value((int) LLVMConstIntGetZExtValue(op1)));
                 } else if (vals.get(op1Name).isConst()) {
-                    vals.put(op2Name, new ConstProp.Value(vals.get(op1Name).getConstant()));
+                    vals.put(op2Name, new ConstPropPass.Value(vals.get(op1Name).getConstant()));
                 } else if (vals.get(op1Name).isNAC()) {
-                    vals.put(op2Name, ConstProp.Value.NAC);
+                    vals.put(op2Name, ConstPropPass.Value.NAC);
                 } else {
-                    vals.put(op2Name, ConstProp.Value.UNDEF);
+                    vals.put(op2Name, ConstPropPass.Value.UNDEF);
                 }
                 break;
             case LLVMICmp:
-                ConstProp.Value cmpX = LLVMIsAConstant(op1) != null ? new ConstProp.Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
-                ConstProp.Value cmpY = LLVMIsAConstant(op2) != null ? new ConstProp.Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
+                ConstPropPass.Value cmpX = LLVMIsAConstant(op1) != null ? new ConstPropPass.Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                ConstPropPass.Value cmpY = LLVMIsAConstant(op2) != null ? new ConstPropPass.Value((int) LLVMConstIntGetZExtValue(op2)) : vals.get(op2Name);
                 if (cmpX.isConst() && cmpY.isConst()) {
                     vals.put(instName, evaluateIcmp(inst, cmpX, cmpY));
                 } else if (cmpX.isNAC() || cmpY.isNAC()) {
-                    vals.put(instName, ConstProp.Value.NAC);
+                    vals.put(instName, ConstPropPass.Value.NAC);
                 } else {
-                    vals.put(instName, ConstProp.Value.UNDEF);
+                    vals.put(instName, ConstPropPass.Value.UNDEF);
                 }
                 break;
             case LLVMZExt:
             case LLVMSExt:
-                ConstProp.Value extVal = LLVMIsAConstant(op1) != null ? new ConstProp.Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
+                ConstPropPass.Value extVal = LLVMIsAConstant(op1) != null ? new ConstPropPass.Value((int) LLVMConstIntGetZExtValue(op1)) : vals.get(op1Name);
                 if (extVal.isConst()) {
-                    vals.put(instName, new ConstProp.Value(extVal.getConstant()));
+                    vals.put(instName, new ConstPropPass.Value(extVal.getConstant()));
                 } else {
-                    vals.put(instName, ConstProp.Value.UNDEF);
+                    vals.put(instName, ConstPropPass.Value.UNDEF);
                 }
                 break;
             case LLVMAlloca:
@@ -282,45 +282,45 @@ public class WhileLoopPass {
         return vals;
     }
 
-    private ConstProp.Value evaluateIcmp(LLVMValueRef inst, ConstProp.Value cmpX, ConstProp.Value cmpY) {
+    private ConstPropPass.Value evaluateIcmp(LLVMValueRef inst, ConstPropPass.Value cmpX, ConstPropPass.Value cmpY) {
         int opcode = LLVMGetICmpPredicate(inst);
         switch (opcode) {
             case LLVMIntEQ:
-                return new ConstProp.Value(cmpX.getConstant() == cmpY.getConstant() ? 1 : 0);
+                return new ConstPropPass.Value(cmpX.getConstant() == cmpY.getConstant() ? 1 : 0);
             case LLVMIntNE:
-                return new ConstProp.Value(cmpX.getConstant() != cmpY.getConstant() ? 1 : 0);
+                return new ConstPropPass.Value(cmpX.getConstant() != cmpY.getConstant() ? 1 : 0);
             case LLVMIntSGT:
-                return new ConstProp.Value(cmpX.getConstant() > cmpY.getConstant() ? 1 : 0);
+                return new ConstPropPass.Value(cmpX.getConstant() > cmpY.getConstant() ? 1 : 0);
             case LLVMIntSGE:
-                return new ConstProp.Value(cmpX.getConstant() >= cmpY.getConstant() ? 1 : 0);
+                return new ConstPropPass.Value(cmpX.getConstant() >= cmpY.getConstant() ? 1 : 0);
             case LLVMIntSLT:
-                return new ConstProp.Value(cmpX.getConstant() < cmpY.getConstant() ? 1 : 0);
+                return new ConstPropPass.Value(cmpX.getConstant() < cmpY.getConstant() ? 1 : 0);
             case LLVMIntSLE:
-                return new ConstProp.Value(cmpX.getConstant() <= cmpY.getConstant() ? 1 : 0);
+                return new ConstPropPass.Value(cmpX.getConstant() <= cmpY.getConstant() ? 1 : 0);
             default:
-                return ConstProp.Value.UNDEF;
+                return ConstPropPass.Value.UNDEF;
         }
     }
 
-    private ConstProp.Value evaluateBinaryOp(LLVMValueRef inst, ConstProp.Value vx, ConstProp.Value vy) {
+    private ConstPropPass.Value evaluateBinaryOp(LLVMValueRef inst, ConstPropPass.Value vx, ConstPropPass.Value vy) {
         int opcode = LLVMGetInstructionOpcode(inst);
         switch (opcode) {
             case LLVMAdd:
-                return new ConstProp.Value(vx.getConstant() + vy.getConstant());
+                return new ConstPropPass.Value(vx.getConstant() + vy.getConstant());
             case LLVMSub:
-                return new ConstProp.Value(vx.getConstant() - vy.getConstant());
+                return new ConstPropPass.Value(vx.getConstant() - vy.getConstant());
             case LLVMMul:
-                return new ConstProp.Value(vx.getConstant() * vy.getConstant());
+                return new ConstPropPass.Value(vx.getConstant() * vy.getConstant());
             case LLVMSDiv:
-                if (vy.getConstant() == 0) return ConstProp.Value.NAC;
-                return new ConstProp.Value(vx.getConstant() / vy.getConstant());
+                if (vy.getConstant() == 0) return ConstPropPass.Value.NAC;
+                return new ConstPropPass.Value(vx.getConstant() / vy.getConstant());
             case LLVMSRem:
-                if (vy.getConstant() == 0) return ConstProp.Value.NAC;
-                return new ConstProp.Value(vx.getConstant() % vy.getConstant());
+                if (vy.getConstant() == 0) return ConstPropPass.Value.NAC;
+                return new ConstPropPass.Value(vx.getConstant() % vy.getConstant());
             case LLVMXor:
-                return new ConstProp.Value(vx.getConstant() ^ vy.getConstant());
+                return new ConstPropPass.Value(vx.getConstant() ^ vy.getConstant());
             default:
-                return ConstProp.Value.UNDEF;
+                return ConstPropPass.Value.UNDEF;
         }
     }
 
