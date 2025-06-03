@@ -52,6 +52,7 @@ public class DeadCodePass {
             LLVMDeleteBasicBlock(bb);
         }
 
+        blocksToRemove.clear();
         Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(mainFunc);
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
@@ -73,9 +74,13 @@ public class DeadCodePass {
                         LLVMInstructionRemoveFromParent(inst);
                         LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
                     }
+                    blocksToRemove.add(bb);
                     optimized = true;
                 }
             }
+        }
+        for (LLVMBasicBlockRef bb : blocksToRemove) {
+            LLVMDeleteBasicBlock(bb);
         }
     }
 
