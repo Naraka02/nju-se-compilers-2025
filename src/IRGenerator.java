@@ -149,9 +149,9 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
     @Override
     public Value visitBlockItem(SysYParser.BlockItemContext ctx) {
-        if (blockTerminatorMap.get(currentBlockStack.peek())) {
-            return null;
-        }
+//        if (blockTerminatorMap.get(currentBlockStack.peek())) {
+//            return null;
+//        }
         return visitChildren(ctx);
     }
 
