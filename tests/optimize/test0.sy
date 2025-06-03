@@ -18,4 +18,9 @@ int main() {
     }
 
     return sum;
+
+    if (LOG_LEVEL > 0) {
+        // 这部分代码永远不会被执行
+        int unused = 100; // 死代码
+    }
 }
