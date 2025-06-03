@@ -29,6 +29,20 @@ public class DeadCodePass {
         checkBranches();
         removeUnreachableBlocks();
         removeTrivialBranches();
+        removeEmptyBlocks();
+    }
+
+    private void removeEmptyBlocks() {
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (LLVMGetFirstInstruction(bb) == null && LLVMGetBasicBlockTerminator(bb) == null) {
+                blocksToRemove.add(bb);
+                optimized = true;
+            }
+        }
+        for (LLVMBasicBlockRef bb : blocksToRemove) {
+            LLVMRemoveBasicBlockFromParent(bb);
+        }
     }
 
     private void removeTrivialBranches() {
