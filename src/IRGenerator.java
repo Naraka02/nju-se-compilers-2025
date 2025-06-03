@@ -104,13 +104,13 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         leaveScope();
         currentFunction = null;
 
-        if (!blockTerminatorMap.get(entry)) {
-            if (returnType.isVoidType()) {
-                builder.buildReturn(Option.empty());
-            } else {
-                builder.buildReturn(Option.of(i32.getConstant(0, false)));
-            }
-        }
+//        if (!blockTerminatorMap.get(entry)) {
+//            if (returnType.isVoidType()) {
+//                builder.buildReturn(Option.empty());
+//            } else {
+//                builder.buildReturn(Option.of(i32.getConstant(0, false)));
+//            }
+//        }
 
         return func;
     }
@@ -341,9 +341,10 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         builder.positionAfter(trueBlock);
         currentBlockStack.push(trueBlock);
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
-            builder.buildBranch(exitBlock);
-        }
+//        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
+//            builder.buildBranch(exitBlock);
+//        }
+        builder.buildBranch(exitBlock);
         currentBlockStack.pop();
 
         currentFunction.addBasicBlock(falseBlock);
@@ -352,9 +353,10 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         if (ctx.ELSE() != null) {
             visit(ctx.stmt(1));
         }
-        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
-            builder.buildBranch(exitBlock);
-        }
+//        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
+//            builder.buildBranch(exitBlock);
+//        }
+        builder.buildBranch(exitBlock);
         currentBlockStack.pop();
 
         currentFunction.addBasicBlock(exitBlock);
@@ -385,9 +387,10 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         builder.positionAfter(bodyBlock);
         currentBlockStack.push(bodyBlock);
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
-            builder.buildBranch(condBlock);
-        }
+//        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
+//            builder.buildBranch(condBlock);
+//        }
+        builder.buildBranch(condBlock);
         currentBlockStack.pop();
 
         currentFunction.addBasicBlock(exitBlock);
