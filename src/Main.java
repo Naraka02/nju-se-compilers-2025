@@ -67,13 +67,9 @@ public class Main {
         ParseTree tree = sysYParser.program();
         IRGenerator irGenerator = new IRGenerator();
         irGenerator.visit(tree);
-        //irGenerator.generateIR(new File(output));
 
         IROptimizer optimizer = new IROptimizer();
         optimizer.optimize(irGenerator.getModule());
-
-        AsmGenerator asmGenerator = new AsmGenerator();
-        asmGenerator.visitModule(irGenerator.getModule());
-        asmGenerator.generateAsm(new File(output));
+        irGenerator.generateIR(new File(output));
     }
 }
