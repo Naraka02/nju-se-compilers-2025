@@ -43,6 +43,23 @@ public class DeadCodePass {
         for (LLVMBasicBlockRef bb : blocksToRemove) {
             LLVMRemoveBasicBlockFromParent(bb);
         }
+
+        List<LLVMValueRef> instructionsToRemove = new ArrayList<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            boolean foundTerminator = false;
+            for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                if (foundTerminator) {
+                    instructionsToRemove.add(inst);
+                }
+                if (LLVMIsATerminatorInst(inst) != null) {
+                    foundTerminator = true;
+                }
+            }
+        }
+        for (LLVMValueRef inst : instructionsToRemove) {
+            LLVMInstructionEraseFromParent(inst);
+            optimized = true;
+        }
     }
 
     private void removeTrivialBranches() {

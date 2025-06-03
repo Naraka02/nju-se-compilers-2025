@@ -35,6 +35,4 @@ WhileMerge:                                       ; preds = %WhileCond
   %AccessLoad13 = load i32, i32* %sum, align 4
   %GT14 = icmp sgt i32 %AccessLoad13, 0
   br i1 %GT14, label %IfMerge17, label %IfMerge17
-
-IfMerge17:                                        ; preds = %WhileMerge, %WhileMerge
 }
