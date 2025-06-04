@@ -23,10 +23,8 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
     private final Deque<BasicBlock> breakTargets = new ArrayDeque<>();
     private final Deque<BasicBlock> continueTargets = new ArrayDeque<>();
     private final Map<String, FunctionType> functionTypes = new HashMap<>();
-    private final Map<BasicBlock, Boolean> blockTerminatorMap = new HashMap<>();
 
     private Function currentFunction;
-    private final Deque<BasicBlock> currentBlockStack = new ArrayDeque<>();
 
     public IRGenerator() {
         enterScope();
@@ -84,8 +82,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         currentFunction = func;
 
         BasicBlock entry = context.newBasicBlock(func.getName() + "Entry");
-        currentBlockStack.push(entry);
-        blockTerminatorMap.put(entry, false);
         func.addBasicBlock(entry);
         builder.positionAfter(entry);
 
@@ -103,14 +99,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
         leaveScope();
         currentFunction = null;
-
-        if (!blockTerminatorMap.get(entry)) {
-            if (returnType.isVoidType()) {
-                builder.buildReturn(Option.empty());
-            } else {
-                builder.buildReturn(Option.of(i32.getConstant(0, false)));
-            }
-        }
 
         return func;
     }
@@ -174,7 +162,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
             if (retVal != null && retVal.getType().getRef().equals(i1.getRef())) {
                 retVal = builder.buildZeroExt(retVal, i32, Option.of("zext"));
             }
-            blockTerminatorMap.put(currentBlockStack.peek(), true);
             builder.buildReturn(Option.of(retVal));
         } else if (ctx.IF() != null) {
             handleIfStmt(ctx);
@@ -189,11 +176,9 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
             builder.buildStore(lhs, rhs);
         } else if (ctx.BREAK() != null) {
             BasicBlock breakBlock = breakTargets.peek();
-            blockTerminatorMap.put(currentBlockStack.peek(), true);
             builder.buildBranch(breakBlock);
         } else if (ctx.CONTINUE() != null) {
             BasicBlock continueBlock = continueTargets.peek();
-            blockTerminatorMap.put(currentBlockStack.peek(), true);
             builder.buildBranch(continueBlock);
         } else if (ctx.block() != null) {
             enterScope();
@@ -329,9 +314,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         BasicBlock trueBlock = context.newBasicBlock("IfTrue");
         BasicBlock falseBlock = context.newBasicBlock("IfFalse");
         BasicBlock exitBlock = context.newBasicBlock("IfMerge");
-        blockTerminatorMap.put(trueBlock, false);
-        blockTerminatorMap.put(falseBlock, false);
-        blockTerminatorMap.put(exitBlock, false);
 
         BranchPatchInfo condInfo = generateBranchPatch(ctx.cond());
         backPatch(condInfo.trueList, trueBlock);
@@ -339,24 +321,15 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
         currentFunction.addBasicBlock(trueBlock);
         builder.positionAfter(trueBlock);
-        currentBlockStack.push(trueBlock);
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(trueBlock)) {
-            builder.buildBranch(exitBlock);
-        }
-        //builder.buildBranch(exitBlock);
-        currentBlockStack.pop();
+        builder.buildBranch(exitBlock);
 
         currentFunction.addBasicBlock(falseBlock);
         builder.positionAfter(falseBlock);
-        currentBlockStack.push(falseBlock);
         if (ctx.ELSE() != null) {
             visit(ctx.stmt(1));
         }
-        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
-            builder.buildBranch(exitBlock);
-        }
-        currentBlockStack.pop();
+        builder.buildBranch(exitBlock);
 
         currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
@@ -366,9 +339,6 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         BasicBlock condBlock = context.newBasicBlock("WhileCond");
         BasicBlock bodyBlock = context.newBasicBlock("WhileLoop");
         BasicBlock exitBlock = context.newBasicBlock("WhileMerge");
-        blockTerminatorMap.put(condBlock, false);
-        blockTerminatorMap.put(bodyBlock, false);
-        blockTerminatorMap.put(exitBlock, false);
 
         breakTargets.push(exitBlock);
         continueTargets.push(condBlock);
@@ -384,12 +354,8 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
 
         currentFunction.addBasicBlock(bodyBlock);
         builder.positionAfter(bodyBlock);
-        currentBlockStack.push(bodyBlock);
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
-            builder.buildBranch(condBlock);
-        }
-        currentBlockStack.pop();
+        builder.buildBranch(condBlock);
 
         currentFunction.addBasicBlock(exitBlock);
         builder.positionAfter(exitBlock);
