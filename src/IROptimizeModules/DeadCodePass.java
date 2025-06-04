@@ -177,13 +177,29 @@ public class DeadCodePass {
         }
     }
 
+    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> getPredMap(LLVMValueRef mainFunc) {
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                }
+            }
+        }
+        return predMap;
+    }
+
     private void mergeBlocks(LLVMValueRef func) {
-        flowRecord(func);
         List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
+
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(func);
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (bb.equals(entry)) continue;
-            List<LLVMBasicBlockRef> preds = predecessors.get(bb);
+            List<LLVMBasicBlockRef> preds = predMap.get(bb);
             if (preds != null && preds.size() == 1) {
                 LLVMBasicBlockRef predBB = preds.get(0);
                 LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
@@ -204,8 +220,8 @@ public class DeadCodePass {
                 }
             }
         }
-        for (LLVMBasicBlockRef block : blocksToRemove) {
-            LLVMRemoveBasicBlockFromParent(block);
+        for (LLVMBasicBlockRef bb : blocksToRemove) {
+            LLVMDeleteBasicBlock(bb);
         }
     }
 
