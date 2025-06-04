@@ -34,6 +34,7 @@ public class DeadCodePass {
 
             removeDeadBlock(func);
 
+            mergeBlocks(func);
 
             removeTrivialBranch(func);
             cutUnreachable(func);
@@ -42,69 +43,31 @@ public class DeadCodePass {
     }
 
     private void removeTrivialBranch(LLVMValueRef func) {
-        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
+        tobeDelete.clear();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
-            if (term == null) continue;
-            if (LLVMGetNumSuccessors(term) == 1) {
-                LLVMValueRef first = LLVMGetFirstInstruction(bb);
-                if (first != null && first.equals(term) && LLVMGetNextInstruction(first) == null) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, 0);
-                    if (succ != null && !succ.equals(bb)) {
-                        LLVMReplaceAllUsesWith(LLVMBasicBlockAsValue(bb), LLVMBasicBlockAsValue(succ));
-                        blocksToRemove.add(bb);
+            if (bb.equals(LLVMGetFirstBasicBlock(func))) {
+                continue;
+            }
+            if (isTrivial(bb)) {
+                LLVMValueRef branchInst = LLVMGetFirstInstruction(bb);
+                // System.out.println("parsing: " + LLVMGetBasicBlockName(bb).getString()+ " " +
+                // LLVMPrintValueToString(branchInst).getString());
+                LLVMValueRef target = LLVMGetOperand(branchInst, 0);
+                LLVMValueRef stand = LLVMBasicBlockAsValue(bb);
+                if (!target.equals(stand)) {
+                    LLVMReplaceAllUsesWith(stand, target);
+                    if (!tobeDelete.contains(bb)) {
+                        tobeDelete.add(bb);
                     }
                 }
+                // System.out.println("parsing finish: " +
+                // LLVMGetBasicBlockName(bb).getString());
             }
-        }
-        for (LLVMBasicBlockRef bb : blocksToRemove) {
-            LLVMDeleteBasicBlock(bb);
         }
 
-        blocksToRemove.clear();
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap(func);
-        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(func);
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            if (bb.equals(entry)) continue;
-            List<LLVMBasicBlockRef> preds = predMap.get(bb);
-            if (preds != null && preds.size() == 1) {
-                LLVMBasicBlockRef predBB = preds.get(0);
-                LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
-                if (predTerm == null) continue;
-                if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
-                    LLVMInstructionRemoveFromParent(predTerm);
-                    LLVMBuilderRef builder = LLVMCreateBuilder();
-                    LLVMPositionBuilderAtEnd(builder, predBB);
-                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
-                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
-                        instructionsToMove.add(inst);
-                    }
-                    for (LLVMValueRef inst : instructionsToMove) {
-                        LLVMInstructionRemoveFromParent(inst);
-                        LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
-                    }
-                    blocksToRemove.add(bb);
-                }
-            }
+        for (LLVMBasicBlockRef BB : tobeDelete) {
+            LLVMRemoveBasicBlockFromParent(BB);
         }
-        for (LLVMBasicBlockRef bb : blocksToRemove) {
-            LLVMDeleteBasicBlock(bb);
-        }
-    }
-
-    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> getPredMap(LLVMValueRef func) {
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
-            if (term != null) {
-                int numSucc = LLVMGetNumSuccessors(term);
-                for (int i = 0; i < numSucc; i++) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
-                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
-                }
-            }
-        }
-        return predMap;
     }
 
     private boolean isTrivial(LLVMBasicBlockRef block) {
@@ -224,29 +187,51 @@ public class DeadCodePass {
     }
 
     private void mergeBlocks(LLVMValueRef func) {
-        flowRecord(func);
-        boolean merged = false;
-        for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(func); block != null; block = LLVMGetNextBasicBlock(
-                block)) {
-            if (successors.get(block).size() == 1) {
-                LLVMBasicBlockRef succ = successors.get(block).get(0);
-                if (predecessors.get(succ).size() == 1 && predecessors.get(succ).get(0).equals(block)) {
-                    LLVMValueRef lastInst = LLVMGetBasicBlockTerminator(block);
-                    connectInst.add(lastInst);
-                    merge(block, succ);
-                    LLVMRemoveBasicBlockFromParent(succ);
-                    merged = true;
-                    break;
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
+
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
+        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(func);
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (bb.equals(entry)) continue;
+            List<LLVMBasicBlockRef> preds = predMap.get(bb);
+            if (preds != null && preds.size() == 1) {
+                LLVMBasicBlockRef predBB = preds.get(0);
+                LLVMValueRef predTerm = LLVMGetBasicBlockTerminator(predBB);
+                if (predTerm == null) continue;
+                if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
+                    LLVMInstructionRemoveFromParent(predTerm);
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, predBB);
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
+                    }
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
+                    }
+                    blocksToRemove.add(bb);
                 }
             }
         }
-        for (LLVMValueRef inst : connectInst) {
-            LLVMInstructionEraseFromParent(inst);
+        for (LLVMBasicBlockRef bb : blocksToRemove) {
+            LLVMDeleteBasicBlock(bb);
         }
-        connectInst.clear();
-        if (merged) {
-            mergeBlocks(func);
+    }
+
+    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> getPredMap(LLVMValueRef func) {
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                }
+            }
         }
+        return predMap;
     }
 
     private void merge(LLVMBasicBlockRef rootBlock, LLVMBasicBlockRef targetBlock) {
