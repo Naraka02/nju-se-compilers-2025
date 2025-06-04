@@ -191,13 +191,13 @@ public class DeadCodePass {
         flowRecord(func);
         List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(func); block != null; block = LLVMGetNextBasicBlock(block)) {
-            if (successors.get(block).size() == 1) {
-                LLVMBasicBlockRef succ = successors.get(block).get(0);
-                if (predecessors.get(succ).size() == 1 && predecessors.get(succ).get(0).equals(block)) {
+            if (predecessors.get(block).size() == 1) {
+                LLVMBasicBlockRef pred = predecessors.get(block).get(0);
+                if (successors.get(block).size() == 1 && successors.get(pred).get(0).equals(block)) {
                     LLVMValueRef lastInst = LLVMGetBasicBlockTerminator(block);
                     LLVMInstructionEraseFromParent(lastInst);
-                    merge(block, succ);
-                    blocksToRemove.add(succ);
+                    merge(pred, block);
+                    blocksToRemove.add(block);
                 }
             }
         }
