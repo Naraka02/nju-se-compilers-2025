@@ -160,7 +160,7 @@ public class DeadCodePass {
                         LLVMBasicBlockRef succ = LLVMGetSuccessor(inst, num);
 
                         // System.out.println(predecessors.get(succ));
-                        // System.out.println(LLVMGetBasicBlockName(succ).getString());
+                         System.out.println(LLVMGetBasicBlockName(succ).getString());
 
                         predecessors.get(succ).add(bb);
                         successors.get(bb).add(succ);
