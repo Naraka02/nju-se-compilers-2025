@@ -16,7 +16,7 @@ public class DeadCodePass {
     private ArrayList<LLVMValueRef> connectInst = new ArrayList<>();
     private Set<LLVMValueRef> deadInst = new HashSet<>();
 
-    public LLVMModuleRef run(LLVMModuleRef module) {
+    public void run(LLVMModuleRef module) {
         reachable.clear();
         tobeDelete.clear();
         successors.clear();
@@ -28,7 +28,7 @@ public class DeadCodePass {
             if (LLVMCountBasicBlocks(func) == 1) {
                 continue;
             }
-            cutUnreachable(func);
+
 
             judgeBranch(func);
 
@@ -37,10 +37,9 @@ public class DeadCodePass {
             mergeBlocks(func);
 
             removeTrivialBranch(func);
-
+            cutUnreachable(func);
         }
 
-        return module;
     }
 
     private void removeTrivialBranch(LLVMValueRef func) {
@@ -171,19 +170,39 @@ public class DeadCodePass {
     }
 
     private void removeDeadBlock(LLVMValueRef func) {
-        tobeDelete.clear();
-        LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func);
-        bb = LLVMGetNextBasicBlock(bb);
-        buildCFG(func);
-        for (; bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            if (!reachable.contains(bb)) {
-                tobeDelete.add(bb);
+        LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(func);
+        if (entry == null) return;
+
+        Set<LLVMBasicBlockRef> reachableBlocks = new HashSet<>();
+        Queue<LLVMBasicBlockRef> queue = new LinkedList<>();
+        queue.add(entry);
+        reachableBlocks.add(entry);
+
+        while (!queue.isEmpty()) {
+            LLVMBasicBlockRef bb = queue.poll();
+            LLVMValueRef terminator = LLVMGetBasicBlockTerminator(bb);
+            if (terminator != null) {
+                int numSuccessors = LLVMGetNumSuccessors(terminator);
+
+                for (int i = 0; i < numSuccessors; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(terminator, i);
+                    if (succ != null && !reachableBlocks.contains(succ)) {
+                        reachableBlocks.add(succ);
+                        queue.add(succ);
+                    }
+                }
             }
         }
-        if (!tobeDelete.isEmpty()) {
-            for (LLVMBasicBlockRef inst : tobeDelete) {
-                LLVMRemoveBasicBlockFromParent(inst);
+
+        List<LLVMBasicBlockRef> unreachableBlocks = new ArrayList<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            if (!reachableBlocks.contains(bb)) {
+                unreachableBlocks.add(bb);
             }
+        }
+
+        for (LLVMBasicBlockRef bb : unreachableBlocks) {
+            LLVMDeleteBasicBlock(bb);
         }
     }
 
