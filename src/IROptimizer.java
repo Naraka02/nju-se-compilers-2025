@@ -10,15 +10,16 @@ public class IROptimizer {
     public void optimize(Module module) {
         ConstPropPass constPropPass = new ConstPropPass(module.getRef());
         UnusedVarPass unusedVarPass = new UnusedVarPass(module.getRef());
-        DeadCodePass deadCodePass = new DeadCodePass(module.getRef());
+        DeadCodePass deadCodePass = new DeadCodePass();
 
         optimized = false;
         do {
             constPropPass.run();
             unusedVarPass.run();
-            deadCodePass.run();
+            LLVMModuleRef optimizedModule = new LLVMModuleRef(module.getRef());
+            deadCodePass.run(optimizedModule);
 
-            optimized = constPropPass.isOptimized() || unusedVarPass.isOptimized() || deadCodePass.isOptimized();
+            optimized = constPropPass.isOptimized() || unusedVarPass.isOptimized() || optimizedModule.equals(module.getRef());
         } while (optimized);
 
     }
