@@ -28,7 +28,7 @@ public class DeadCodePass {
         checkBranches();
         removeUnreachableBlocks();
         removeTrivialBranches();
-        removeUnreachableInsts();
+        //removeUnreachableInsts();
     }
 
     private void removeUnreachableInsts() {
