@@ -16,7 +16,7 @@ public class DeadCodePass {
     private ArrayList<LLVMValueRef> connectInst = new ArrayList<>();
     private Set<LLVMValueRef> deadInst = new HashSet<>();
 
-    public void run(LLVMModuleRef module) {
+    public LLVMModuleRef run(LLVMModuleRef module) {
         reachable.clear();
         tobeDelete.clear();
         successors.clear();
@@ -40,6 +40,7 @@ public class DeadCodePass {
             cutUnreachable(func);
         }
 
+        return module;
     }
 
     private void removeTrivialBranch(LLVMValueRef func) {
@@ -148,22 +149,12 @@ public class DeadCodePass {
         predecessors.clear();
         successors.clear();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            predecessors.put(bb, new ArrayList<>());
-            successors.put(bb, new ArrayList<>());
-        }
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef inst = LLVMGetBasicBlockTerminator(bb);
-            if (inst != null) {
-                if (LLVMIsABranchInst(inst) != null) {
-                    for (int num = 0; num < LLVMGetNumSuccessors(inst); num++) {
-                        LLVMBasicBlockRef succ = LLVMGetSuccessor(inst, num);
-
-                        // System.out.println(predecessors.get(succ));
-                        // System.out.println(LLVMGetBasicBlockName(succ).getString());
-
-                        predecessors.get(succ).add(bb);
-                        successors.get(bb).add(succ);
-                    }
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predecessors.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
                 }
             }
         }
@@ -184,6 +175,21 @@ public class DeadCodePass {
                 LLVMRemoveBasicBlockFromParent(inst);
             }
         }
+    }
+
+    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> getPredMap(LLVMValueRef mainFunc) {
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
+        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
+                }
+            }
+        }
+        return predMap;
     }
 
     private void mergeBlocks(LLVMValueRef func) {
@@ -217,21 +223,6 @@ public class DeadCodePass {
         for (LLVMBasicBlockRef bb : blocksToRemove) {
             LLVMDeleteBasicBlock(bb);
         }
-    }
-
-    private Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> getPredMap(LLVMValueRef func) {
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = new HashMap<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
-            if (term != null) {
-                int numSucc = LLVMGetNumSuccessors(term);
-                for (int i = 0; i < numSucc; i++) {
-                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
-                    predMap.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
-                }
-            }
-        }
-        return predMap;
     }
 
     private void merge(LLVMBasicBlockRef rootBlock, LLVMBasicBlockRef targetBlock) {

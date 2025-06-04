@@ -19,7 +19,7 @@ public class IROptimizer {
             LLVMModuleRef optimizedModule = new LLVMModuleRef(module.getRef());
             deadCodePass.run(optimizedModule);
 
-            optimized = constPropPass.isOptimized() || unusedVarPass.isOptimized() || optimizedModule.equals(module.getRef());
+            optimized = constPropPass.isOptimized() || unusedVarPass.isOptimized() || !optimizedModule.equals(module.getRef());
         } while (optimized);
 
     }
