@@ -200,7 +200,16 @@ public class DeadCodePass {
                 if (predTerm == null) continue;
                 if (LLVMGetInstructionOpcode(predTerm) == LLVMBr && LLVMGetNumSuccessors(predTerm) == 1) {
                     LLVMInstructionRemoveFromParent(predTerm);
-                    merge(predBB, bb);
+                    LLVMBuilderRef builder = LLVMCreateBuilder();
+                    LLVMPositionBuilderAtEnd(builder, predBB);
+                    List<LLVMValueRef> instructionsToMove = new ArrayList<>();
+                    for (LLVMValueRef inst = LLVMGetFirstInstruction(bb); inst != null; inst = LLVMGetNextInstruction(inst)) {
+                        instructionsToMove.add(inst);
+                    }
+                    for (LLVMValueRef inst : instructionsToMove) {
+                        LLVMInstructionRemoveFromParent(inst);
+                        LLVMInsertIntoBuilderWithName(builder, inst, LLVMGetValueName(inst).getString());
+                    }
                     blocksToRemove.add(bb);
                 }
             }
