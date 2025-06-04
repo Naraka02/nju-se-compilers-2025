@@ -149,22 +149,12 @@ public class DeadCodePass {
         predecessors.clear();
         successors.clear();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            predecessors.put(bb, new ArrayList<>());
-            successors.put(bb, new ArrayList<>());
-        }
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            LLVMValueRef inst = LLVMGetBasicBlockTerminator(bb);
-            if (inst != null) {
-                if (LLVMIsABranchInst(inst) != null) {
-                    for (int num = 0; num < LLVMGetNumSuccessors(inst); num++) {
-                        LLVMBasicBlockRef succ = LLVMGetSuccessor(inst, num);
-
-                        // System.out.println(predecessors.get(succ));
-                        // System.out.println(LLVMGetBasicBlockName(succ).getString());
-
-                        predecessors.get(succ).add(bb);
-                        successors.get(bb).add(succ);
-                    }
+            LLVMValueRef term = LLVMGetBasicBlockTerminator(bb);
+            if (term != null) {
+                int numSucc = LLVMGetNumSuccessors(term);
+                for (int i = 0; i < numSucc; i++) {
+                    LLVMBasicBlockRef succ = LLVMGetSuccessor(term, i);
+                    predecessors.computeIfAbsent(succ, k -> new ArrayList<>()).add(bb);
                 }
             }
         }
