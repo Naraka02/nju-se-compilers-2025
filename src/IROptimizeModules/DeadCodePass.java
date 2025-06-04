@@ -8,7 +8,6 @@ import org.bytedeco.llvm.LLVM.LLVMValueRef;
 import java.util.*;
 
 import static org.bytedeco.llvm.global.LLVM.*;
-import static org.bytedeco.llvm.global.LLVM.LLVMRemoveBasicBlockFromParent;
 
 public class DeadCodePass {
     private final LLVMValueRef mainFunc;
@@ -29,10 +28,10 @@ public class DeadCodePass {
         checkBranches();
         removeUnreachableBlocks();
         removeTrivialBranches();
-        removeEmptyBlocks();
+        removeUnreachableInsts();
     }
 
-    private void removeEmptyBlocks() {
+    private void removeUnreachableInsts() {
         List<LLVMValueRef> instructionsToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             boolean foundTerminator = false;
