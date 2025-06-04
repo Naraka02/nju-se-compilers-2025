@@ -195,7 +195,6 @@ public class DeadCodePass {
                 LLVMBasicBlockRef succ = successors.get(block).get(0);
                 if (predecessors.get(succ).size() == 1 && predecessors.get(succ).get(0).equals(block)) {
                     LLVMValueRef lastInst = LLVMGetBasicBlockTerminator(block);
-                    LLVMInstructionEraseFromParent(lastInst);
                     merge(block, succ);
                     blocksToRemove.add(succ);
                 }
