@@ -28,7 +28,7 @@ public class DeadCodePass {
             if (LLVMCountBasicBlocks(func) == 1) {
                 continue;
             }
-            cutUnreachable(func);
+
 
             judgeBranch(func);
 
@@ -37,7 +37,7 @@ public class DeadCodePass {
             mergeBlocks(func);
 
             removeTrivialBranch(func);
-
+            cutUnreachable(func);
         }
 
         return module;
