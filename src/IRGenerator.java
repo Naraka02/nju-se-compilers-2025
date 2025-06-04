@@ -341,9 +341,10 @@ public class IRGenerator extends SysYParserBaseVisitor<Value> {
         builder.positionAfter(trueBlock);
         currentBlockStack.push(trueBlock);
         visit(ctx.stmt(0));
-        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
-            builder.buildBranch(exitBlock);
-        }
+//        if (!blockTerminatorMap.get(currentBlockStack.peek())) {
+//            builder.buildBranch(exitBlock);
+//        }
+        builder.buildBranch(exitBlock);
         currentBlockStack.pop();
 
         currentFunction.addBasicBlock(falseBlock);
