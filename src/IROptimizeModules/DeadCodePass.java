@@ -34,15 +34,15 @@ public class DeadCodePass {
 
     private void removeEmptyBlocks() {
         List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
-        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
-            if (LLVMGetFirstInstruction(bb) == null && LLVMGetBasicBlockTerminator(bb) == null) {
-                blocksToRemove.add(bb);
-                optimized = true;
-            }
-        }
-        for (LLVMBasicBlockRef bb : blocksToRemove) {
-            LLVMRemoveBasicBlockFromParent(bb);
-        }
+//        for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
+//            if (LLVMGetFirstInstruction(bb) == null && LLVMGetBasicBlockTerminator(bb) == null) {
+//                blocksToRemove.add(bb);
+//                optimized = true;
+//            }
+//        }
+//        for (LLVMBasicBlockRef bb : blocksToRemove) {
+//            LLVMRemoveBasicBlockFromParent(bb);
+//        }
 
         List<LLVMValueRef> instructionsToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(mainFunc); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
