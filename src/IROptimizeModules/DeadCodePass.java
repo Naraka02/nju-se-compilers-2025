@@ -189,6 +189,7 @@ public class DeadCodePass {
 
     private void mergeBlocks(LLVMValueRef func) {
         flowRecord(func);
+        List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
         for (LLVMBasicBlockRef block = LLVMGetFirstBasicBlock(func); block != null; block = LLVMGetNextBasicBlock(block)) {
             if (successors.get(block).size() == 1) {
                 LLVMBasicBlockRef succ = successors.get(block).get(0);
@@ -196,12 +197,15 @@ public class DeadCodePass {
                     LLVMValueRef lastInst = LLVMGetBasicBlockTerminator(block);
                     connectInst.add(lastInst);
                     merge(block, succ);
-                    LLVMRemoveBasicBlockFromParent(succ);
+                    blocksToRemove.add(succ);
                 }
             }
         }
         for (LLVMValueRef inst : connectInst) {
             LLVMInstructionEraseFromParent(inst);
+        }
+        for (LLVMBasicBlockRef block : blocksToRemove) {
+            LLVMRemoveBasicBlockFromParent(block);
         }
         connectInst.clear();
     }
