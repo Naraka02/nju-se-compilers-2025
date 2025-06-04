@@ -189,7 +189,7 @@ public class DeadCodePass {
     private void mergeBlocks(LLVMValueRef func) {
         List<LLVMBasicBlockRef> blocksToRemove = new ArrayList<>();
 
-        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap();
+        Map<LLVMBasicBlockRef, List<LLVMBasicBlockRef>> predMap = getPredMap(func);
         LLVMBasicBlockRef entry = LLVMGetEntryBasicBlock(func);
         for (LLVMBasicBlockRef bb = LLVMGetFirstBasicBlock(func); bb != null; bb = LLVMGetNextBasicBlock(bb)) {
             if (bb.equals(entry)) continue;
